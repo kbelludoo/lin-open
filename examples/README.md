@@ -172,6 +172,14 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### Maker End snip/skip clone ([`maker_end_snip/`](./maker_end_snip/))
+* **O que faz:** Provas externas (C11 wrap-detect XOR `__int128`, `lin_c0` VM, Python bigint) do clone uint64-scale de `End` settlement (`snip` art = tab/rate, `skip` bid refund).
+* **Clone-LIN (repo separado):** https://github.com/kbelludoo/clone-lin-maker-end-snip
+* **Classe:** EXPERIMENTAL. Sem alegação de TVL, uint256, ou substituição do End.
+* **Como reproduzir:** `make maker-end-snip-proof`
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 

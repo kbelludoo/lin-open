@@ -4,7 +4,7 @@
   purpose="extract_pure_math_solidity_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V2"
-  changelog="v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
+  changelog="v2.4: fail-close End snip/skip vat.suck/clip.yank/flip.yank/vat.hope/vat.grab/dog.ilks (auction host+storage, not LIN emit). v2: emit LIN for eligible pure functions; expand 1eN; OK_VIEW reason (storage lift is src/lin_sol_view_lift.lin)"
 }
 
 !sol_is_kw(nm: string): int {
@@ -39,6 +39,12 @@
 
 !sol_reason(sig: string, body: string): string {
   ?(rg_count_lit(sig, "payable") > 0) { ^"REJ_SOLIDITY_PAYABLE" };
+  ?(rg_count_lit(body, "vat.suck(") > 0) { ^"REJ_SOLIDITY_VATSUCK" };
+  ?(rg_count_lit(body, "clip.yank(") > 0) { ^"REJ_SOLIDITY_CLIPYANK" };
+  ?(rg_count_lit(body, "flip.yank(") > 0) { ^"REJ_SOLIDITY_FLIPYANK" };
+  ?(rg_count_lit(body, "vat.hope(") > 0) { ^"REJ_SOLIDITY_VATHOPE" };
+  ?(rg_count_lit(body, "vat.grab(") > 0) { ^"REJ_SOLIDITY_VATGRAB" };
+  ?(rg_count_lit(body, "dog.ilks(") > 0) { ^"REJ_SOLIDITY_DOGILKS" };
   ?(rg_count_lit(body, "msg.value") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "msg.sender") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "block.timestamp") > 0) { ^"REJ_SOLIDITY_ENV" };
@@ -64,6 +70,25 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_snip = "function snip(bytes32 ilk, uint id) external";
+  body_suck = "vat.suck(vow, vow, tab); return tab;";
+  r4 = sol_reason(sig_snip, body_suck);
+  ?(starts_lit(r4, 0, "REJ_SOLIDITY_VATSUCK") == 0) { ^0 };
+  body_clip = "clip.yank(id); return id;";
+  r5 = sol_reason(sig_snip, body_clip);
+  ?(starts_lit(r5, 0, "REJ_SOLIDITY_CLIPYANK") == 0) { ^0 };
+  body_flip = "flip.yank(id); return id;";
+  r6 = sol_reason(sig_snip, body_flip);
+  ?(starts_lit(r6, 0, "REJ_SOLIDITY_FLIPYANK") == 0) { ^0 };
+  body_hope = "vat.hope(flip); return 1;";
+  r7 = sol_reason(sig_snip, body_hope);
+  ?(starts_lit(r7, 0, "REJ_SOLIDITY_VATHOPE") == 0) { ^0 };
+  body_grab = "vat.grab(ilk, usr, dst, vow, lot, art); return art;";
+  r8 = sol_reason(sig_snip, body_grab);
+  ?(starts_lit(r8, 0, "REJ_SOLIDITY_VATGRAB") == 0) { ^0 };
+  body_dog = "address clip = dog.ilks(ilk); return 1;";
+  r9 = sol_reason(sig_snip, body_dog);
+  ?(starts_lit(r9, 0, "REJ_SOLIDITY_DOGILKS") == 0) { ^0 };
   ^1;
 }
 
