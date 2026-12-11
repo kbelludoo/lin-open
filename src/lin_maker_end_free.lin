@@ -1,0 +1,169 @@
+@LIN:L1c:0.2
+@MAKER_DSS_END_FREE{
+  version=1
+  repo="makerdao/dss"
+  source="src/end.sol free"
+  license="AGPL-3.0-or-later"
+  commit="fa4f6630afb0624d04a003e920b0d71a00331d98"
+  end_sol_sha256="40eca7c82e6794a4dabfa9b6ae41f177dd3c0bafacefc14f060b88f52667adef"
+  end_sol_blob="14e17b195c82bf0266db7bb78252b7b689f8b42f"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_maker_end_free_leftover_ink"
+  note="Not mainnet uint256. WAD'=1e6. live/ink/art are arguments. vat.urns/vat.grab/emit Free/2**255 are not executed. add/mul wrap fail-closes. Distinct from cage/skim/flow, thaw/pack/cash, and snip/skip. Upstream Solidity is not vendored."
+}
+
+!lefr_wad() -> int {
+  ^ 1000000;
+}
+
+!lefr_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!lefr_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(lefr_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!lefr_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(lefr_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!lefr_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!lefr_add(x: int, y: int) -> int {
+  ?(lefr_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!lefr_sub(x: int, y: int) -> int {
+  ?(lefr_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!lefr_mul(x: int, y: int) -> int {
+  ?(lefr_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!lefr_uses_vaturns() -> int {
+  ^ 0;
+}
+
+!lefr_uses_vatgrab() -> int {
+  ^ 0;
+}
+
+!lefr_uses_emitfree() -> int {
+  ^ 0;
+}
+
+!lefr_uses_int255() -> int {
+  ^ 0;
+}
+
+!lefr_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lefr_ok(live: int, ink: int, art: int) -> int {
+  ?(live != 0) { ^ 0; };
+  ?(art != 0) { ^ 0; };
+  ?(ink < 0) { ^ 0; };
+  ^ 1;
+}
+
+!lefr_ink(live: int, ink: int, art: int) -> int {
+  ?(lefr_ok(live, ink, art) == 0) { ^ 0; };
+  ^ ink;
+}
+
+!lefr_dink(live: int, ink: int, art: int) -> int {
+  ?(lefr_ok(live, ink, art) == 0) { ^ 0; };
+  ^ 0 - ink;
+}
+
+!lefr_dart(live: int, ink: int, art: int) -> int {
+  ?(lefr_ok(live, ink, art) == 0) { ^ 0; };
+  ^ 0;
+}
+
+!lefr_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!lefr_test_suite() -> int {
+  ?(lefr_uses_vaturns() != 0) { ^ -1; };
+  ?(lefr_uses_vatgrab() != 0) { ^ -2; };
+  ?(lefr_uses_emitfree() != 0) { ^ -3; };
+  ?(lefr_uses_int255() != 0) { ^ -4; };
+  ?(lefr_uses_uint256() != 0) { ^ -5; };
+  ?(lefr_wad() != 1000000) { ^ -6; };
+  ?(lefr_ok(0, 50000000, 0) != 1) { ^ -7; };
+  ?(lefr_ink(0, 50000000, 0) != 50000000) { ^ -8; };
+  ?(lefr_dink(0, 50000000, 0) != -50000000) { ^ -9; };
+  ?(lefr_dart(0, 50000000, 0) != 0) { ^ -10; };
+  ?(lefr_ok(1, 50000000, 0) != 0) { ^ -11; };
+  ?(lefr_ink(1, 50000000, 0) != 0) { ^ -12; };
+  ?(lefr_ok(0, 50000000, 1) != 0) { ^ -13; };
+  ?(lefr_ink(0, 50000000, 1) != 0) { ^ -14; };
+  ?(lefr_ok(0, 100000000, 0) != 1) { ^ -15; };
+  ?(lefr_ink(0, 100000000, 0) != 100000000) { ^ -16; };
+  ?(lefr_ok(0, 0, 0) != 1) { ^ -17; };
+  ?(lefr_ink(0, 0, 0) != 0) { ^ -18; };
+  ?(lefr_ok(0, -1, 0) != 0) { ^ -19; };
+  ?(lefr_ink(0, -1, 0) != 0) { ^ -20; };
+  ?(lefr_dink(0, 100000000, 0) != -100000000) { ^ -21; };
+  ?(lefr_dink(1, 100000000, 0) != 0) { ^ -22; };
+  ?(lefr_dart(0, 100000000, 1) != 0) { ^ -23; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(lefr_add_ok(wrap_a, wrap_b) != 0) { ^ -30; };
+  ?(lefr_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -31; };
+  ?(lefr_mul_ok(wrap_a, 2) != 0) { ^ -32; };
+  ?(lefr_add(3, 5) != 8) { ^ -33; };
+  ?(lefr_sub(9, 4) != 5) { ^ -34; };
+  ^ 1;
+}
+
+=ex{
+  lefr_wad,
+  lefr_u_lt,
+  lefr_add_ok,
+  lefr_sub_ok,
+  lefr_mul_ok,
+  lefr_add,
+  lefr_sub,
+  lefr_mul,
+  lefr_uses_vaturns,
+  lefr_uses_vatgrab,
+  lefr_uses_emitfree,
+  lefr_uses_int255,
+  lefr_uses_uint256,
+  lefr_ok,
+  lefr_ink,
+  lefr_dink,
+  lefr_dart,
+  lefr_naive_i64_add,
+  lefr_test_suite
+}

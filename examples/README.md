@@ -172,6 +172,13 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### 9. MakerDAO End.free leftover ink ([`maker_end_free/`](./maker_end_free/))
+* **O que faz:** Clone experimental do `End.free` (saída de colateral residual após `art == 0`) do MakerDAO, com oráculo C11 e provas em `make maker-end-free-proof`.
+* **Clone-LIN (repositório separado):** https://github.com/kbelludoo/clone-lin-maker-end-free
+* **Classe:** EXPERIMENTAL uint64-scale (`WAD'=1e6`). Não é `vat.grab`. Não é TVL.
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 

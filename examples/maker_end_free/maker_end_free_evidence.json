@@ -1,0 +1,208 @@
+{
+  "schema": "LIN_MAKER_END_FREE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect End.free add/mul and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned makerdao/dss end.sol matches hash pin",
+      "note": "commit=fa4f6630afb0624d04a003e920b0d71a00331d98 blob=14e17b195c82bf0266db7bb78252b7b689f8b42f"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned end.sol: free live==0, vat.urns, art==0, 2**255, vat.grab -ink (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of src/end.sol",
+      "note": "14e17b195c82bf0266db7bb78252b7b689f8b42f"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_maker_end_free.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lefr_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects vat.urns / art-not-zero / still-live",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / vat.urns",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / vat.urns / still-live",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "24/24 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "24/24 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "leftover 50 WAD'=50000000; 100 WAD'=100000000; still-live=0; art-not-zero=0; empty ok=1 ink=0; dink=-50e6; neg ink fail-closes",
+      "note": "golden=(50000000, 100000000, 0, 0, 1, 0, -50000000, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Maker End leftover collateral after skim (not TVL): art=0 leftover 50 WAD' is the only path for the CDP owner to retrieve gems; still-live and remaining art fail-close without vat.grab",
+      "note": "unit=WAD_1e6 leftover_50=50000000 leftover_100=100000000 dink=-50000000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes live/ink/art as arguments (no vat.urns SLOADs)",
+      "note": ""
+    },
+    {
+      "id": "NO-VATURNS",
+      "status": "PASS",
+      "description": "vat.urns is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-VATGRAB",
+      "status": "PASS",
+      "description": "vat.grab is not executed; dink is the signed leftover",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "WAD' is the int 1000000; uint256 / 2**255 are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit Free is fail-closed to 0, not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close vat.urns / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ARTLIVE",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes art-not-zero and still-live",
+      "note": ""
+    },
+    {
+      "id": "TR-C-HOST",
+      "status": "PASS",
+      "description": "C transpiler fail-closes vat.urns and still-live",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (maker_end_free_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host vat.urns/grab/2**255 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/makerdao/dss",
+    "commit": "fa4f6630afb0624d04a003e920b0d71a00331d98",
+    "path": "src/end.sol",
+    "git_blob_sha": "14e17b195c82bf0266db7bb78252b7b689f8b42f",
+    "file_sha256": "40eca7c82e6794a4dabfa9b6ae41f177dd3c0bafacefc14f060b88f52667adef",
+    "license": "AGPL-3.0-or-later",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_maker_end_free.lin",
+  "c11_oracle": "test/oracles/maker_end_free_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/maker_end_free_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "leftover_50wad": 50000000,
+    "leftover_100wad": 100000000,
+    "still_live": 0,
+    "art_not_zero": 0,
+    "empty_ok": 1,
+    "empty_ink": 0,
+    "dink_neg50wad": -50000000,
+    "neg_ink": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-maker-end-free",
+  "clone_lin_head": "f81fceb51790a5cba14104e9947c51bd7d55a280",
+  "clone_lin_lin_commit": "f81fceb51790a5cba14104e9947c51bd7d55a280",
+  "clone_lin_lin_blob": "4bf2ce05c99f42436559912a2212836cf1b052b5",
+  "clone_lin_c_blob": "645fe4f2bf7f8f186eb92f7e31c84b1627d32204"
+}
