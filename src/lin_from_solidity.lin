@@ -46,6 +46,12 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(body, "unchecked") > 0 || rg_count_lit(sig, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
+  ?(rg_count_lit(body, "365 days") > 0 || rg_count_lit(sig, "365 days") > 0) { ^"REJ_SOLIDITY_DAYS" };
+  ?(rg_count_lit(body, "1e27") > 0 || rg_count_lit(body, "10**27") > 0 || rg_count_lit(body, "10 ** 27") > 0) { ^"REJ_SOLIDITY_RAY27" };
+  ?(rg_count_lit(sig, "uint96") > 0 || rg_count_lit(body, "uint96") > 0) { ^"REJ_SOLIDITY_UINT96" };
+  ?(rg_count_lit(sig, "uint120") > 0 || rg_count_lit(body, "uint120") > 0) { ^"REJ_SOLIDITY_UINT120" };
+  ?(rg_count_lit(sig, "uint40") > 0 || rg_count_lit(body, "uint40") > 0) { ^"REJ_SOLIDITY_UINT40" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +70,10 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_host = "function getAPR() external view returns (uint256)";
+  body_host = "unchecked { return (_data.ssr - 1e27) * 365 days; }";
+  r4 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

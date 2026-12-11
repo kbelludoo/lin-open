@@ -305,10 +305,14 @@ else
 	@python3 test/prove_all_claims_external.py --iterations 10000
 endif
 
-.PHONY: compound-jumprate-proof independent-reproof
+.PHONY: compound-jumprate-proof independent-reproof spark-ssr-oracle-proof
 compound-jumprate-proof: c0
 	@chmod +x test/verify_compound_jumprate.sh test/prove_compound_jumprate_external.py
 	@test/verify_compound_jumprate.sh
+
+spark-ssr-oracle-proof: c0
+	@chmod +x test/verify_spark_ssr_oracle.sh test/prove_spark_ssr_oracle_external.py
+	@test/verify_spark_ssr_oracle.sh
 
 independent-reproof: c0
 	@chmod +x test/prove_melhorias_independent.py

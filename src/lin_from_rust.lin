@@ -50,6 +50,10 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "u128") > 0 || rg_count_lit(body, "u128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(body, "1e27") > 0 || rg_count_lit(body, "10**27") > 0) { ^"REJ_RUST_RAY27" };
+  ?(rg_count_lit(body, "365 days") > 0) { ^"REJ_RUST_DAYS" };
   ^"OK";
 }
 
@@ -66,6 +70,11 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_host = "pub fn get_apr(ssr: u64) -> u64";
+  body_host = "let z: i128 = ssr as i128; return (ssr - 1e27) * 365 days;";
+  r3 = rs_reason(sig_host, body_host);
+  ?(starts_lit(r3, 0, "REJ_") == 0) { ^0 };
 
   ^1;
 }

@@ -40,7 +40,31 @@
   ?(rg_count_lit(sig, "float") > 0 || rg_count_lit(body, "float") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(sig, "double") > 0 || rg_count_lit(body, "double") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(body, "goto") > 0){ ^"REJ_C_GOTO" };
+  ?(rg_count_lit(sig, "__int128") > 0 || rg_count_lit(body, "__int128") > 0){ ^"REJ_C_WIDE_INT" };
+  ?(rg_count_lit(body, "unchecked") > 0 || rg_count_lit(sig, "unchecked") > 0){ ^"REJ_C_UNCHECKED" };
+  ?(rg_count_lit(body, "365 days") > 0 || rg_count_lit(sig, "365 days") > 0){ ^"REJ_C_DAYS" };
+  ?(rg_count_lit(body, "1e27") > 0 || rg_count_lit(body, "10**27") > 0 || rg_count_lit(body, "10 ** 27") > 0){ ^"REJ_C_RAY27" };
   ^"OK";
+}
+
+!cfs_parse_test_gate(): int {
+  sig_ok = "int add_u(int a, int b)";
+  body_ok = "return a + b;";
+  r1 = cfs_reason(sig_ok, body_ok);
+  ?(r1.length != 2){ ^0 };
+  sig_ptr = "int load(int *p)";
+  body_ptr = "return *p;";
+  r2 = cfs_reason(sig_ptr, body_ptr);
+  ?(starts_lit(r2, 0, "REJ_") == 0){ ^0 };
+  sig_host = "int get_apr(int ssr)";
+  body_host = "unchecked { return (ssr - 1e27) * 365 days; }";
+  r3 = cfs_reason(sig_host, body_host);
+  ?(starts_lit(r3, 0, "REJ_") == 0){ ^0 };
+  sig_wide = "int mul_wide(int x, int y)";
+  body_wide = "__int128 z = x; return (int)z;";
+  r4 = cfs_reason(sig_wide, body_wide);
+  ?(starts_lit(r4, 0, "REJ_") == 0){ ^0 };
+  ^1;
 }
 
 !cfs_atom_left(s: string, at: int): int {
@@ -756,4 +780,4 @@
   ^out;
 }
 
-=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type}
+=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type, cfs_parse_test_gate}
