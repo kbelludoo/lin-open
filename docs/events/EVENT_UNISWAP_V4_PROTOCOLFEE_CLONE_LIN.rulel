@@ -1,0 +1,63 @@
+@RULEL:UNISWAP_V4_PROTOCOLFEE_CLONE_LIN:1.0.0
+@CHALLENGE_ID="LIN-UNISWAP-V4-PROTOCOLFEE"
+@TITLE="Clone-lin of Uniswap v4 ProtocolFeeLibrary packed+compose with C11 Compiler 0 proofs"
+@STATUS="EXPERIMENTAL"
+@DATE="2026-12-11"
+@CLONE_LIN="https://github.com/kbelludoo/clone-lin-uniswap-v4-protocolfee"
+
+~R{.s=spec .u=upstream .l=lin .c=compiler0 .p=proofs .n=non_goals .v=verdict}
+
+.s{
+  purpose="transpile Uniswap v4 ProtocolFeeLibrary packed-fee decode and swap-fee composition into deterministic LIN, compile in memory with C11 compiler 0, and publish only auditable results in lin-open"
+  class="EXPERIMENTAL"
+  class_definition="TOY = sized down for teaching | EXPERIMENTAL = real published algorithm on a deliberately reduced operand width or without host/Yul | REAL_WORLD = as deployed on Ethereum mainnet"
+  operand_width="pips are native (PIPS=1e6 and uint24 packed fees fit i64); Yul 256-bit wrapping mul/add/sub is NOT claimed"
+  commercial_hook="Uniswap v4 takes the protocol fee from the input first, then the LP fee from the remainder, so 0.1%+0.3% composes to 3997 pips not 4000; making Yul assembly and packed uint24 explicit is an audit improvement, not a TVL claim"
+}
+
+.u{
+  repo="https://github.com/Uniswap/v4-core"
+  path="src/libraries/ProtocolFeeLibrary.sol"
+  license="MIT"
+  commit="0f17b65aa61edee384d5129b7ea080f22905faa0"
+  git_blob_sha="c155b86aae9b4aee580db976f77582f7b52d3579"
+  file_sha256="f8d96d9c8b5d12ab927b34551699bd7086750475f70254c9505e636f2cafe56a"
+  vendored=false
+}
+
+.l{
+  clone="src/lin_uniswap_v4_protocolfee.lin"
+  transpiler_delta="src/lin_from_solidity.lin v2.6: uint24 type + REJ_SOLIDITY_PACKEDFEE/YULASM; src/lin_from_c.lin: REJ_C_WIDE_INT/PACKEDFEE/ASM + cfs_parse_test_gate; src/lin_from_rust.lin: REJ_RUST_WIDE_INT/PACKEDFEE"
+  improvement_1="calculateSwapFee/isValidProtocolFee are Yul assembly in Solidity; LIN is checked integer pips math"
+  improvement_2="packed uint24 self becomes an int argument; 12-bit halves are explicit masks"
+  improvement_3="wrapping Yul mul/add/sub fail-close when the product does not fit i64"
+  improvement_4="uint24 is now a recognized Solidity type in lin_from_solidity (Uniswap v4 fee width)"
+}
+
+.c{
+  host="transpile/c/bin/lin_c0 (C11, no Zig)"
+  in_memory_jit="libtcc via lin_c0 jit / roundtrip-jit"
+  oracle="test/oracles/uniswap_v4_protocolfee_c11.c (gcc -O2 -std=c11, wrap-detect XOR __int128)"
+  kernel="test/oracles/uniswap_v4_protocolfee_kernel.c (pointer-free, eligible for lin_from_c)"
+  gate="make uniswap-v4-protocolfee-proof"
+}
+
+.p{
+  harness="test/prove_uniswap_v4_protocolfee_external.py"
+  evidence_json="examples/uniswap_v4_protocolfee/uniswap_v4_protocolfee_evidence.json"
+  clone_lin_repo="https://github.com/kbelludoo/clone-lin-uniswap-v4-protocolfee"
+}
+
+.n{
+  not_claimed_1="Pool.swap / hook dynamic fee / PoolManager storage parity"
+  not_claimed_2="LIN is faster than the EVM or solc"
+  not_claimed_3="this clone is a production Uniswap v4 replacement"
+  not_claimed_4="zk / computational soundness of Merkle receipts"
+  not_claimed_5="LIN replaces Uniswap or the EVM"
+  not_claimed_6="Uniswap V2 x*y=k or V3 sqrtPrice/tick math"
+}
+
+.v{
+  method="PINNED_BYTES && C11_WRAP_EQ_I128 && LIN_C0_VM_EQ_C11 && PY_BIGINT && OPTIONAL_JIT_CONSENSUS"
+  on_fail="do not publish a PASS status"
+}
