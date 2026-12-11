@@ -50,6 +50,11 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(body, "vat_suck") > 0) { ^"REJ_RUST_VATSUCK" };
+  ?(rg_count_lit(body, "clip_yank") > 0) { ^"REJ_RUST_CLIPYANK" };
+  ?(rg_count_lit(body, "flip_yank") > 0) { ^"REJ_RUST_FLIPYANK" };
+  ?(rg_count_lit(body, "vat_grab") > 0) { ^"REJ_RUST_VATGRAB" };
   ^"OK";
 }
 
@@ -66,6 +71,27 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_wide = "pub fn snip_art(d: i128) -> u64";
+  body_wide = "let z = d as u64;";
+  r3 = rs_reason(sig_wide, body_wide);
+  ?(starts_lit(r3, 0, "REJ_RUST_WIDE_INT") == 0) { ^0 };
+
+  body_suck = "let _ = vat_suck(vow, tab);";
+  r4 = rs_reason(sig_ok, body_suck);
+  ?(starts_lit(r4, 0, "REJ_RUST_VATSUCK") == 0) { ^0 };
+
+  body_clip = "let _ = clip_yank(id);";
+  r5 = rs_reason(sig_ok, body_clip);
+  ?(starts_lit(r5, 0, "REJ_RUST_CLIPYANK") == 0) { ^0 };
+
+  body_flip = "let _ = flip_yank(id);";
+  r6 = rs_reason(sig_ok, body_flip);
+  ?(starts_lit(r6, 0, "REJ_RUST_FLIPYANK") == 0) { ^0 };
+
+  body_grab = "let _ = vat_grab(ilk, usr, lot, art);";
+  r7 = rs_reason(sig_ok, body_grab);
+  ?(starts_lit(r7, 0, "REJ_RUST_VATGRAB") == 0) { ^0 };
 
   ^1;
 }

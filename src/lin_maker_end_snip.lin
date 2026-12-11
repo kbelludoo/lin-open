@@ -1,0 +1,211 @@
+@LIN:L1c:0.2
+@MAKER_DSS_END_SNIP_SKIP{
+  version=1
+  repo="makerdao/dss"
+  source="src/end.sol snip skip"
+  license="AGPL-3.0-or-later"
+  commit="fa4f6630afb0624d04a003e920b0d71a00331d98"
+  end_sol_sha256="40eca7c82e6794a4dabfa9b6ae41f177dd3c0bafacefc14f060b88f52667adef"
+  end_sol_blob="14e17b195c82bf0266db7bb78252b7b689f8b42f"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_maker_end_snip_art_skip_bid"
+  note="Not mainnet uint256. WAD'=1e6 RAY'=1e9. tag/rate/tab/lot/Art/bid are arguments. vat.suck/clip.yank/flip.yank/vat.hope/vat.grab/dog.ilks/cat.ilks are not executed. add/mul wrap fail-closes. Distinct from cage/skim/flow and thaw/pack/cash. Upstream Solidity is not vendored."
+}
+
+!lesn_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!lesn_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(lesn_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!lesn_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(lesn_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!lesn_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!lesn_add(x: int, y: int) -> int {
+  ?(lesn_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!lesn_sub(x: int, y: int) -> int {
+  ?(lesn_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!lesn_mul(x: int, y: int) -> int {
+  ?(lesn_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!lesn_uses_vatsuck() -> int {
+  ^ 0;
+}
+
+!lesn_uses_clipyank() -> int {
+  ^ 0;
+}
+
+!lesn_uses_flipyank() -> int {
+  ^ 0;
+}
+
+!lesn_uses_vathope() -> int {
+  ^ 0;
+}
+
+!lesn_uses_vatgrab() -> int {
+  ^ 0;
+}
+
+!lesn_uses_dogilks() -> int {
+  ^ 0;
+}
+
+!lesn_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lesn_art(tab: int, rate: int) -> int {
+  ?(tab < 0) { ^ 0; };
+  ?(rate <= 0) { ^ 0; };
+  ^ tab / rate;
+}
+
+!lesn_snip_ok(tag: int, rate: int, tab: int, lot: int, art_tot: int) -> int {
+  ?(tag <= 0) { ^ 0; };
+  ?(rate <= 0) { ^ 0; };
+  ?(tab < 0) { ^ 0; };
+  ?(lot < 0) { ^ 0; };
+  ?(art_tot < 0) { ^ 0; };
+  art = tab / rate;
+  ?(lesn_add_ok(art_tot, art) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!lesn_snip_art(tag: int, rate: int, tab: int, lot: int, art_tot: int) -> int {
+  ?(lesn_snip_ok(tag, rate, tab, lot, art_tot) == 0) { ^ 0; };
+  ^ tab / rate;
+}
+
+!lesn_snip_art_next(tag: int, rate: int, tab: int, lot: int, art_tot: int) -> int {
+  ?(lesn_snip_ok(tag, rate, tab, lot, art_tot) == 0) { ^ 0; };
+  ^ lesn_add(art_tot, tab / rate);
+}
+
+!lesn_skip_ok(tag: int, rate: int, tab: int, lot: int, art_tot: int, bid: int) -> int {
+  ?(bid < 0) { ^ 0; };
+  ^ lesn_snip_ok(tag, rate, tab, lot, art_tot);
+}
+
+!lesn_skip_art(tag: int, rate: int, tab: int, lot: int, art_tot: int, bid: int) -> int {
+  ?(lesn_skip_ok(tag, rate, tab, lot, art_tot, bid) == 0) { ^ 0; };
+  ^ tab / rate;
+}
+
+!lesn_skip_art_next(tag: int, rate: int, tab: int, lot: int, art_tot: int, bid: int) -> int {
+  ?(lesn_skip_ok(tag, rate, tab, lot, art_tot, bid) == 0) { ^ 0; };
+  ^ lesn_add(art_tot, tab / rate);
+}
+
+!lesn_skip_bid(tag: int, rate: int, tab: int, lot: int, art_tot: int, bid: int) -> int {
+  ?(lesn_skip_ok(tag, rate, tab, lot, art_tot, bid) == 0) { ^ 0; };
+  ^ bid;
+}
+
+!lesn_skip_tab(tag: int, rate: int, tab: int, lot: int, art_tot: int, bid: int) -> int {
+  ?(lesn_skip_ok(tag, rate, tab, lot, art_tot, bid) == 0) { ^ 0; };
+  ^ tab;
+}
+
+!lesn_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!lesn_test_suite() -> int {
+  ?(lesn_uses_vatsuck() != 0) { ^ -1; };
+  ?(lesn_uses_clipyank() != 0) { ^ -2; };
+  ?(lesn_uses_flipyank() != 0) { ^ -3; };
+  ?(lesn_uses_vathope() != 0) { ^ -4; };
+  ?(lesn_uses_vatgrab() != 0) { ^ -5; };
+  ?(lesn_uses_dogilks() != 0) { ^ -6; };
+  ?(lesn_uses_uint256() != 0) { ^ -7; };
+  ?(lesn_art(110000000000000000, 1000000000) != 110000000) { ^ -8; };
+  ?(lesn_art(110000000000000000, 1100000000) != 100000000) { ^ -9; };
+  ?(lesn_art(100000000000000001, 1000000000) != 100000000) { ^ -10; };
+  ?(lesn_art(100, 0) != 0) { ^ -11; };
+  ?(lesn_snip_art(1, 1000000000, 110000000000000000, 50000000, 1000000000) != 110000000) { ^ -12; };
+  ?(lesn_snip_art(0, 1000000000, 110000000000000000, 50000000, 1000000000) != 0) { ^ -13; };
+  ?(lesn_snip_art(1, 0, 110000000000000000, 50000000, 1000000000) != 0) { ^ -14; };
+  ?(lesn_snip_art_next(1, 1000000000, 110000000000000000, 50000000, 1000000000) != 1110000000) { ^ -15; };
+  ?(lesn_snip_ok(1, 1000000000, 110000000000000000, -1, 1000000000) != 0) { ^ -16; };
+  ?(lesn_snip_art_next(1, 1, 3000000000000000000, 1, 7000000000000000000) != 0) { ^ -17; };
+  ?(lesn_skip_ok(1, 1000000000, 110000000000000000, 50000000, 1000000000, 80000000000000000) != 1) { ^ -18; };
+  ?(lesn_skip_ok(0, 1000000000, 110000000000000000, 50000000, 1000000000, 80000000000000000) != 0) { ^ -19; };
+  ?(lesn_skip_bid(1, 1000000000, 110000000000000000, 50000000, 1000000000, 80000000000000000) != 80000000000000000) { ^ -20; };
+  ?(lesn_skip_bid(0, 1000000000, 110000000000000000, 50000000, 1000000000, 80000000000000000) != 0) { ^ -21; };
+  ?(lesn_skip_tab(1, 1000000000, 110000000000000000, 50000000, 1000000000, 80000000000000000) != 110000000000000000) { ^ -22; };
+  ?(lesn_skip_art(1, 1000000000, 110000000000000000, 50000000, 1000000000, 80000000000000000) != 110000000) { ^ -23; };
+  ?(lesn_skip_art_next(1, 1000000000, 110000000000000000, 50000000, 1000000000, 80000000000000000) != 1110000000) { ^ -24; };
+  ?(lesn_skip_ok(1, 1000000000, 110000000000000000, 50000000, 1000000000, -1) != 0) { ^ -25; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(lesn_add_ok(wrap_a, wrap_b) != 0) { ^ -30; };
+  ?(lesn_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -31; };
+  ?(lesn_mul_ok(wrap_a, 2) != 0) { ^ -32; };
+  ?(lesn_add(3, 5) != 8) { ^ -33; };
+  ?(lesn_sub(9, 4) != 5) { ^ -34; };
+  ^ 1;
+}
+
+=ex{
+  lesn_u_lt,
+  lesn_add_ok,
+  lesn_sub_ok,
+  lesn_mul_ok,
+  lesn_add,
+  lesn_sub,
+  lesn_mul,
+  lesn_uses_vatsuck,
+  lesn_uses_clipyank,
+  lesn_uses_flipyank,
+  lesn_uses_vathope,
+  lesn_uses_vatgrab,
+  lesn_uses_dogilks,
+  lesn_uses_uint256,
+  lesn_art,
+  lesn_snip_ok,
+  lesn_snip_art,
+  lesn_snip_art_next,
+  lesn_skip_ok,
+  lesn_skip_art,
+  lesn_skip_art_next,
+  lesn_skip_bid,
+  lesn_skip_tab,
+  lesn_naive_i64_add,
+  lesn_test_suite
+}
