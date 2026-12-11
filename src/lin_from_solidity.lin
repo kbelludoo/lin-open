@@ -46,6 +46,12 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(body, "ECDSA") > 0 || rg_count_lit(sig, "ECDSA") > 0 || rg_count_lit(body, "ecrecover") > 0) { ^"REJ_SOLIDITY_ECDSA" };
+  ?(rg_count_lit(body, "EIP712") > 0 || rg_count_lit(sig, "EIP712") > 0 || rg_count_lit(body, "keccak256") > 0) { ^"REJ_SOLIDITY_EIP712" };
+  ?(rg_count_lit(body, "EnumerableSet") > 0 || rg_count_lit(sig, "EnumerableSet") > 0) { ^"REJ_SOLIDITY_ENUMERABLE" };
+  ?(rg_count_lit(body, "mapping") > 0 || rg_count_lit(sig, "mapping") > 0) { ^"REJ_SOLIDITY_MAPPING" };
+  ?(rg_count_lit(body, "SafeERC20") > 0 || rg_count_lit(sig, "SafeERC20") > 0) { ^"REJ_SOLIDITY_SAFEERC20" };
+  ?(rg_count_lit(body, "block.number") > 0 || rg_count_lit(sig, "block.number") > 0) { ^"REJ_SOLIDITY_BLOCKNUM" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +70,10 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_host = "function mint() external returns (uint256)";
+  body_host = "return ECDSA.recover(EIP712);";
+  r4 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
