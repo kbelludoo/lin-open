@@ -172,6 +172,13 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### 9. Uniswap v4 LPFeeLibrary ([`uniswap_v4_lpfee/`](./uniswap_v4_lpfee/))
+* **O que faz:** Clone experimental do sentinel de taxa dinâmica (`0x800000`), validação `<= 1e6` pips e flag de override (`0x400000`) da `LPFeeLibrary` do Uniswap v4, com oráculo C11 e provas em `make uniswap-v4-lpfee-proof`.
+* **Clone-LIN (repositório separado):** https://github.com/kbelludoo/clone-lin-uniswap-v4-lpfee
+* **Classe:** EXPERIMENTAL. Não é `Pool.swap`. Não é TVL.
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 

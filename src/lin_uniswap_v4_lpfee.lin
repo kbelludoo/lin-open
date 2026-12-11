@@ -1,0 +1,216 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_LP_FEE{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/LPFeeLibrary.sol"
+  license="MIT"
+  commit="0f17b65aa61edee384d5129b7ea080f22905faa0"
+  lpfeelibrary_sol_sha256="e96c3fa7deac991dc09b6c5e560a340d01d6c68ccba483d4b29f8a66e5aa44e0"
+  lpfeelibrary_sol_blob="5a68f963e6346082ebf5633c8c5cc7ce5501cc22"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="i64_uniswap_v4_lp_fee_dynamic_flag_and_override"
+  note="Not Pool.swap / hook beforeSwap / PoolManager storage. CustomRevert is fail-closed to 0. uint24 self is an argument. Pips are native (MAX_LP_FEE=1e6 fits i64). Distinct from ProtocolFeeLibrary packed 12+12 compose. Upstream Solidity is not vendored."
+}
+
+!v4lp_max_fee() -> int {
+  ^ 1000000;
+}
+
+!v4lp_dynamic_flag() -> int {
+  ^ 8388608;
+}
+
+!v4lp_override_flag() -> int {
+  ^ 4194304;
+}
+
+!v4lp_remove_override_mask() -> int {
+  ^ 12582911;
+}
+
+!v4lp_mask24() -> int {
+  ^ 16777215;
+}
+
+!v4lp_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!v4lp_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(v4lp_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!v4lp_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(v4lp_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!v4lp_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!v4lp_add(x: int, y: int) -> int {
+  ?(v4lp_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!v4lp_sub(x: int, y: int) -> int {
+  ?(v4lp_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!v4lp_mul(x: int, y: int) -> int {
+  ?(v4lp_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!v4lp_uses_yul() -> int {
+  ^ 0;
+}
+
+!v4lp_uses_assembly() -> int {
+  ^ 0;
+}
+
+!v4lp_uses_uint256() -> int {
+  ^ 0;
+}
+
+!v4lp_uses_poolmanager() -> int {
+  ^ 0;
+}
+
+!v4lp_uses_customrevert() -> int {
+  ^ 0;
+}
+
+!v4lp_mask(self: int) -> int {
+  ?(self < 0) { ^ 0; };
+  ^ self & 16777215;
+}
+
+!v4lp_dynamic(self: int) -> int {
+  ?(self < 0) { ^ 0; };
+  ?(v4lp_mask(self) == 8388608) { ^ 1; };
+  ^ 0;
+}
+
+!v4lp_valid(self: int) -> int {
+  ?(self < 0) { ^ 0; };
+  f = v4lp_mask(self);
+  ?(f > 1000000) { ^ 0; };
+  ^ 1;
+}
+
+!v4lp_initial(self: int) -> int {
+  ?(v4lp_dynamic(self) == 1) { ^ 0; };
+  ?(v4lp_valid(self) == 0) { ^ 0; };
+  ^ v4lp_mask(self);
+}
+
+!v4lp_override(self: int) -> int {
+  ?(self < 0) { ^ 0; };
+  ?( (v4lp_mask(self) & 4194304) != 0) { ^ 1; };
+  ^ 0;
+}
+
+!v4lp_remove_override(self: int) -> int {
+  ?(self < 0) { ^ 0; };
+  ^ v4lp_mask(self) & 12582911;
+}
+
+!v4lp_remove_validate(self: int) -> int {
+  fee = v4lp_remove_override(self);
+  ?(v4lp_valid(fee) == 0) { ^ 0; };
+  ^ fee;
+}
+
+!v4lp_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!v4lp_test_suite() -> int {
+  ?(v4lp_uses_yul() != 0) { ^ -1; };
+  ?(v4lp_uses_assembly() != 0) { ^ -2; };
+  ?(v4lp_uses_uint256() != 0) { ^ -3; };
+  ?(v4lp_uses_poolmanager() != 0) { ^ -4; };
+  ?(v4lp_uses_customrevert() != 0) { ^ -5; };
+  ?(v4lp_max_fee() != 1000000) { ^ -6; };
+  ?(v4lp_dynamic_flag() != 8388608) { ^ -7; };
+  ?(v4lp_override_flag() != 4194304) { ^ -8; };
+  ?(v4lp_remove_override_mask() != 12582911) { ^ -9; };
+  ?(v4lp_dynamic(0) != 0) { ^ -10; };
+  ?(v4lp_dynamic(3000) != 0) { ^ -11; };
+  ?(v4lp_dynamic(8388608) != 1) { ^ -12; };
+  ?(v4lp_valid(0) != 1) { ^ -13; };
+  ?(v4lp_valid(500) != 1) { ^ -14; };
+  ?(v4lp_valid(3000) != 1) { ^ -15; };
+  ?(v4lp_valid(1000000) != 1) { ^ -16; };
+  ?(v4lp_valid(1000001) != 0) { ^ -17; };
+  ?(v4lp_valid(8388608) != 0) { ^ -18; };
+  ?(v4lp_initial(8388608) != 0) { ^ -19; };
+  ?(v4lp_initial(3000) != 3000) { ^ -20; };
+  ?(v4lp_initial(1000001) != 0) { ^ -21; };
+  ?(v4lp_initial(500) != 500) { ^ -22; };
+  ?(v4lp_override(3000) != 0) { ^ -23; };
+  ?(v4lp_override(4197304) != 1) { ^ -24; };
+  ?(v4lp_remove_override(4197304) != 3000) { ^ -25; };
+  ?(v4lp_remove_validate(4197304) != 3000) { ^ -26; };
+  ?(v4lp_remove_validate(5194305) != 0) { ^ -27; };
+  ?(v4lp_remove_override(3000) != 3000) { ^ -28; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(v4lp_add_ok(wrap_a, wrap_b) != 0) { ^ -29; };
+  ?(v4lp_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -30; };
+  ?(v4lp_mul_ok(wrap_a, 2) != 0) { ^ -31; };
+  ?(v4lp_add(3, 5) != 8) { ^ -32; };
+  ?(v4lp_sub(9, 4) != 5) { ^ -33; };
+  ^ 1;
+}
+
+=ex{
+  v4lp_max_fee,
+  v4lp_dynamic_flag,
+  v4lp_override_flag,
+  v4lp_remove_override_mask,
+  v4lp_mask24,
+  v4lp_u_lt,
+  v4lp_add_ok,
+  v4lp_sub_ok,
+  v4lp_mul_ok,
+  v4lp_add,
+  v4lp_sub,
+  v4lp_mul,
+  v4lp_uses_yul,
+  v4lp_uses_assembly,
+  v4lp_uses_uint256,
+  v4lp_uses_poolmanager,
+  v4lp_uses_customrevert,
+  v4lp_mask,
+  v4lp_dynamic,
+  v4lp_valid,
+  v4lp_initial,
+  v4lp_override,
+  v4lp_remove_override,
+  v4lp_remove_validate,
+  v4lp_naive_i64_add,
+  v4lp_test_suite
+}
