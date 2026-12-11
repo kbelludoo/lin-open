@@ -1,0 +1,288 @@
+@LIN:L1c:0.2
+@SPARK_PSM3_SWAP_QUOTE{
+  version=1
+  repo="sparkdotfi/spark-psm"
+  source="src/PSM3.sol _getSwapQuote / _convertOneToOne / _convertToSUsds / _convertFromSUsds"
+  license="AGPL-3.0-or-later"
+  commit="2b1a72a7c24f95db0c4bda13ea9062ce9824577b"
+  sps_sol_sha256="3cba3f2a68149d6f486b20cd28a374c4f8c254f3c17f67bec90c41a98cdd7e3d"
+  sps_sol_blob="3298e9734a5012220e0e6ed0bff17df89285ef27"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_spark_psm3_swap_quote_usdc_usds_susds"
+  note="Not mainnet uint256. Not 1e18 token decimals (clone uses USDC=1e6, USDS/sUSDS=1e9). Not 1e27 RAY (clone uses 1e9 as 1.0). IERC20.balanceOf, SafeERC20, pocket, rateProvider.getConversionRate, and Math.ceilDiv are not executed. Rate, amounts, and asset tags are arguments. Exact-in floors; exact-out ceils. Upstream Solidity is not vendored. Distinct from DssLitePsm sellGem/buyGem and sUSDS ERC-4626 convert."
+}
+
+!sps_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!sps_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(sps_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!sps_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(sps_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!sps_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!sps_add(x: int, y: int) -> int {
+  ?(sps_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!sps_sub(x: int, y: int) -> int {
+  ?(sps_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!sps_mul(x: int, y: int) -> int {
+  ?(sps_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!sps_div(a: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(a < 0) { ^ 0; };
+  ^ a / d;
+}
+
+!sps_ceil_div(a: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(a < 0) { ^ 0; };
+  ?(sps_add_ok(a, d - 1) == 0) { ^ 0; };
+  ^ (a + (d - 1)) / d;
+}
+
+!sps_usdc() -> int {
+  ^ 1000000;
+}
+
+!sps_usds() -> int {
+  ^ 1000000000;
+}
+
+!sps_susds() -> int {
+  ^ 1000000000;
+}
+
+!sps_ray() -> int {
+  ^ 1000000000;
+}
+
+!sps_rate_105() -> int {
+  ^ 1050000000;
+}
+
+!sps_asset_usdc() -> int {
+  ^ 0;
+}
+
+!sps_asset_usds() -> int {
+  ^ 1;
+}
+
+!sps_asset_susds() -> int {
+  ^ 2;
+}
+
+!sps_uses_uint256() -> int {
+  ^ 0;
+}
+
+!sps_uses_ierc20() -> int {
+  ^ 0;
+}
+
+!sps_uses_rateprovider() -> int {
+  ^ 0;
+}
+
+!sps_uses_ray27() -> int {
+  ^ 0;
+}
+
+!sps_uses_ceildiv_oz() -> int {
+  ^ 0;
+}
+
+!sps_prec(asset: int) -> int {
+  ?(asset == 0) { ^ sps_usdc(); };
+  ?(asset == 1) { ^ sps_usds(); };
+  ?(asset == 2) { ^ sps_susds(); };
+  ^ 0;
+}
+
+!sps_convert_one(amount: int, src_prec: int, dst_prec: int, round_up: int) -> int {
+  ?(amount < 0) { ^ 0; };
+  ?(src_prec <= 0) { ^ 0; };
+  ?(dst_prec <= 0) { ^ 0; };
+  ?(sps_mul_ok(amount, dst_prec) == 0) { ^ 0; };
+  p = amount * dst_prec;
+  ?(round_up != 0) { ^ sps_ceil_div(p, src_prec); };
+  ^ sps_div(p, src_prec);
+}
+
+!sps_to_susds(amount: int, asset_prec: int, rate: int, round_up: int) -> int {
+  ?(amount < 0) { ^ 0; };
+  ?(asset_prec <= 0) { ^ 0; };
+  ?(rate <= 0) { ^ 0; };
+  ?(sps_mul_ok(amount, sps_ray()) == 0) { ^ 0; };
+  p1 = amount * sps_ray();
+  ?(round_up != 0) {
+    inner = sps_ceil_div(p1, rate);
+    ?(sps_mul_ok(inner, sps_susds()) == 0) { ^ 0; };
+    ^ sps_ceil_div(inner * sps_susds(), asset_prec);
+  };
+  inner2 = sps_div(p1, rate);
+  ?(sps_mul_ok(inner2, sps_susds()) == 0) { ^ 0; };
+  ^ sps_div(inner2 * sps_susds(), asset_prec);
+}
+
+!sps_from_susds(amount: int, asset_prec: int, rate: int, round_up: int) -> int {
+  ?(amount < 0) { ^ 0; };
+  ?(asset_prec <= 0) { ^ 0; };
+  ?(rate <= 0) { ^ 0; };
+  ?(sps_mul_ok(amount, rate) == 0) { ^ 0; };
+  p1 = amount * rate;
+  ?(round_up != 0) {
+    inner = sps_ceil_div(p1, sps_ray());
+    ?(sps_mul_ok(inner, asset_prec) == 0) { ^ 0; };
+    ^ sps_ceil_div(inner * asset_prec, sps_susds());
+  };
+  inner2 = sps_div(p1, sps_ray());
+  ?(sps_mul_ok(inner2, asset_prec) == 0) { ^ 0; };
+  ^ sps_div(inner2 * asset_prec, sps_susds());
+}
+
+!sps_quote(asset: int, quote: int, amount: int, rate: int, round_up: int) -> int {
+  ?(amount < 0) { ^ 0; };
+  ?(rate <= 0) { ^ 0; };
+  ?(asset == quote) { ^ 0; };
+  ?(asset == 0 && quote == 1) { ^ sps_convert_one(amount, sps_usdc(), sps_usds(), round_up); };
+  ?(asset == 0 && quote == 2) { ^ sps_to_susds(amount, sps_usdc(), rate, round_up); };
+  ?(asset == 1 && quote == 0) { ^ sps_convert_one(amount, sps_usds(), sps_usdc(), round_up); };
+  ?(asset == 1 && quote == 2) { ^ sps_to_susds(amount, sps_usds(), rate, round_up); };
+  ?(asset == 2 && quote == 0) { ^ sps_from_susds(amount, sps_usdc(), rate, round_up); };
+  ?(asset == 2 && quote == 1) { ^ sps_from_susds(amount, sps_usds(), rate, round_up); };
+  ^ 0;
+}
+
+!sps_exact_in(asset_in: int, asset_out: int, amount_in: int, rate: int) -> int {
+  ?(amount_in <= 0) { ^ 0; };
+  ^ sps_quote(asset_in, asset_out, amount_in, rate, 0);
+}
+
+!sps_exact_out(asset_in: int, asset_out: int, amount_out: int, rate: int) -> int {
+  ?(amount_out <= 0) { ^ 0; };
+  ^ sps_quote(asset_out, asset_in, amount_out, rate, 1);
+}
+
+!sps_to_shares(asset_value: int, total_shares: int, total_assets: int) -> int {
+  ?(asset_value < 0) { ^ 0; };
+  ?(total_shares < 0) { ^ 0; };
+  ?(total_assets < 0) { ^ 0; };
+  ?(total_assets == 0) { ^ asset_value; };
+  ?(sps_mul_ok(asset_value, total_shares) == 0) { ^ 0; };
+  ^ sps_div(asset_value * total_shares, total_assets);
+}
+
+!sps_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!sps_test_suite() -> int {
+  ?(sps_uses_uint256() != 0) { ^ -1; };
+  ?(sps_uses_ierc20() != 0) { ^ -2; };
+  ?(sps_uses_rateprovider() != 0) { ^ -3; };
+  ?(sps_uses_ray27() != 0) { ^ -4; };
+  ?(sps_uses_ceildiv_oz() != 0) { ^ -5; };
+  ?(sps_usdc() != 1000000) { ^ -6; };
+  ?(sps_usds() != 1000000000) { ^ -7; };
+  ?(sps_susds() != 1000000000) { ^ -8; };
+  ?(sps_ray() != 1000000000) { ^ -9; };
+  ?(sps_rate_105() != 1050000000) { ^ -10; };
+  ?(sps_exact_in(0, 1, 1000000, 1000000000) != 1000000000) { ^ -11; };
+  ?(sps_exact_in(1, 0, 1000000000, 1000000000) != 1000000) { ^ -12; };
+  ?(sps_convert_one(1500, 1000000000, 1000000, 0) != 1) { ^ -13; };
+  ?(sps_convert_one(1500, 1000000000, 1000000, 1) != 2) { ^ -14; };
+  ?(sps_exact_in(1, 2, 1000000000, 1050000000) != 952380952) { ^ -15; };
+  ?(sps_to_susds(1000000000, 1000000000, 1050000000, 1) != 952380953) { ^ -16; };
+  ?(sps_exact_in(2, 1, 1000000000, 1050000000) != 1050000000) { ^ -17; };
+  ?(sps_exact_in(0, 2, 1000000, 1000000000) != 1000000000) { ^ -18; };
+  ?(sps_exact_in(2, 0, 1000000000, 1000000000) != 1000000) { ^ -19; };
+  ?(sps_exact_in(0, 2, 1000000, 1050000000) != 952380000) { ^ -20; };
+  ?(sps_exact_out(0, 2, 1000000000, 1050000000) != 1050000) { ^ -21; };
+  ?(sps_exact_in(0, 1, 0, 1000000000) != 0) { ^ -22; };
+  ?(sps_exact_in(0, 1, 1000000, 0) != 0) { ^ -23; };
+  ?(sps_quote(0, 0, 1000000, 1000000000, 0) != 0) { ^ -24; };
+  ?(sps_quote(9, 1, 1000000, 1000000000, 0) != 0) { ^ -25; };
+  ?(sps_to_shares(100, 200, 400) != 50) { ^ -26; };
+  ?(sps_to_shares(100, 200, 0) != 100) { ^ -27; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(sps_add_ok(wrap_a, wrap_b) != 0) { ^ -30; };
+  ?(sps_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -31; };
+  ?(sps_mul_ok(wrap_a, 2) != 0) { ^ -32; };
+  ?(sps_add(3, 5) != 8) { ^ -33; };
+  ?(sps_sub(9, 4) != 5) { ^ -34; };
+  ?(sps_mul_ok(10000000000, 1000000000) != 0) { ^ -35; };
+  ?(sps_to_susds(10000000000, 1000000000, 1000000000, 0) != 0) { ^ -36; };
+  ^ 1;
+}
+
+=ex{
+  sps_u_lt,
+  sps_add_ok,
+  sps_sub_ok,
+  sps_mul_ok,
+  sps_add,
+  sps_sub,
+  sps_mul,
+  sps_div,
+  sps_ceil_div,
+  sps_usdc,
+  sps_usds,
+  sps_susds,
+  sps_ray,
+  sps_rate_105,
+  sps_asset_usdc,
+  sps_asset_usds,
+  sps_asset_susds,
+  sps_uses_uint256,
+  sps_uses_ierc20,
+  sps_uses_rateprovider,
+  sps_uses_ray27,
+  sps_uses_ceildiv_oz,
+  sps_prec,
+  sps_convert_one,
+  sps_to_susds,
+  sps_from_susds,
+  sps_quote,
+  sps_exact_in,
+  sps_exact_out,
+  sps_to_shares,
+  sps_naive_i64_add,
+  sps_test_suite
+}

@@ -1,0 +1,61 @@
+@RULEL:SPARK_PSM_QUOTE_CLONE_LIN:1.0.0
+@CHALLENGE_ID="LIN-SPARK-PSM-QUOTE"
+@TITLE="Clone-lin of Spark PSM3 swap quotes with C11 Compiler 0 proofs"
+@STATUS="EXPERIMENTAL_UINT64_SCALE"
+@DATE="2026-12-11"
+@CLONE_LIN="https://github.com/kbelludoo/clone-lin-spark-psm-quote"
+
+~R{.s=spec .u=upstream .l=lin .c=compiler0 .p=proofs .n=non_goals .v=verdict}
+
+.s{
+  purpose="transpile Spark PSM3 _getSwapQuote / _convertOneToOne / _convertToSUsds / _convertFromSUsds into deterministic LIN, compile in memory with C11 compiler 0, and publish only auditable results in lin-open"
+  class="EXPERIMENTAL"
+  class_definition="TOY = sized down for teaching | EXPERIMENTAL = real published algorithm on a deliberately reduced operand width | REAL_WORLD = as deployed on Ethereum mainnet"
+  operand_width="uint64-scale; USDC keeps 1e6; USDS/sUSDS use 1e9 not 1e18; RAY 1e9 is 1.0 (not Solidity 1e27)"
+  commercial_hook="Spark L2 PSM3 swaps USDC/USDS/sUSDS at 1:1 USD value using sUSDS chi; exact-in floors, exact-out ceils. Not TVL."
+}
+
+.u{
+  repo="https://github.com/sparkdotfi/spark-psm"
+  path="src/PSM3.sol"
+  license="AGPL-3.0-or-later"
+  commit="2b1a72a7c24f95db0c4bda13ea9062ce9824577b"
+  git_blob_sha="3298e9734a5012220e0e6ed0bff17df89285ef27"
+  file_sha256="3cba3f2a68149d6f486b20cd28a374c4f8c254f3c17f67bec90c41a98cdd7e3d"
+  vendored=false
+}
+
+.l{
+  clone="src/lin_spark_psm_quote.lin"
+  transpiler_delta="src/lin_from_solidity.lin: REJ_SOLIDITY_IERC20/SAFEERC20/RATEPROVIDER/CEILDIV/RAY27; src/lin_from_c.lin: REJ_C_WIDE_INT/IERC20/RATEPROVIDER/RAY27 + cfs_parse_test_gate; src/lin_from_rust.lin: REJ_RUST_WIDE_INT/IERC20"
+  improvement_1="asset tags, amounts and chi are arguments; IERC20.balanceOf, SafeERC20, pocket and rateProvider SLOADs are not executed"
+  improvement_2="1e27 RAY fail-closes at the host transpiler; clone uses 1e9 as 1.0"
+  improvement_3="wrapping i64 add/mul of 7e18+3e18 fail-close; naive signed add wraps"
+  improvement_4="exact-in floors; exact-out ceils (same direction as PSM3 previewSwapExactIn/Out) on uint64-scale"
+}
+
+.c{
+  host="transpile/c/bin/lin_c0 (C11, no Zig)"
+  in_memory_jit="libtcc via lin_c0 jit / roundtrip-jit"
+  oracle="test/oracles/spark_psm_quote_c11.c (gcc -O2 -std=c11, wrap-detect XOR __int128)"
+  gate="make spark-psm-quote-proof"
+}
+
+.p{
+  harness="test/prove_spark_psm_quote_external.py"
+  evidence_json="examples/spark_psm_quote/spark_psm_quote_evidence.json"
+  clone_lin_repo="https://github.com/kbelludoo/clone-lin-spark-psm-quote"
+}
+
+.n{
+  not_claimed_1="IERC20.balanceOf / SafeERC20 / pocket / getConversionRate / Math.ceilDiv / 1e27 RAY / 1e18 decimals execution"
+  not_claimed_2="LIN replacing Spark, Sky, Maker PSM, or the EVM"
+  not_claimed_3="TVL or dollar savings"
+  not_claimed_4="zk / computational soundness of Merkle receipts"
+  not_claimed_5="mainnet uint256 / live PSM3 SLOADs / deposit-withdraw share math beyond explicit convertToShares"
+}
+
+.v{
+  method="PINNED_BYTES && C11_WRAP_EQ_I128 && LIN_C0_VM_EQ_C11 && OPTIONAL_JIT_CONSENSUS"
+  on_fail="do not publish a PASS status"
+}

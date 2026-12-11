@@ -172,6 +172,13 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### 9. Spark PSM3 swap quotes ([`spark_psm_quote/`](./spark_psm_quote/))
+* **O que faz:** Clone experimental de `PSM3._getSwapQuote` (USDC/USDS/sUSDS, exact-in floor + exact-out ceil, uint64-scale) do Spark L2 PSM, com oráculo C11 e provas em `make spark-psm-quote-proof`.
+* **Clone-LIN (repositório separado):** https://github.com/kbelludoo/clone-lin-spark-psm-quote
+* **Classe:** EXPERIMENTAL uint64-scale. Não é uint256. Não é TVL.
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 
