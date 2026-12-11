@@ -1,0 +1,268 @@
+@LIN:L1c:0.2
+@FLUID_LIQUIDITY_EXCHANGE_PRICE{
+  version=1
+  repo="Instadapp/fluid-contracts-public"
+  source="contracts/libraries/liquidityCalcs.sol calcExchangePrices"
+  license="BUSL-1.1"
+  commit="404d73f91e6806f881f8dabeb30494f93f9e99b7"
+  flx_sol_sha256="fe6830ff3b2f44cd174b047e973a64a3c8da73607ea13cd306743e68953fc377"
+  flx_sol_blob="5f637b4a2567ed25af69394d421f28cde5b699d8"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_fluid_liquidity_exchange_price_borrow_ceil_supply_floor"
+  note="Not mainnet uint256. Not 1e12 EXCHANGE_PRICES_PRECISION (clone uses 1e6 as 1.0). Packed exchangePricesAndConfig, block.timestamp, BigMathMinified, and inverted 1e27 interest-free-majority ratios are not executed. Prices/rate/fee/util/dt/ratios are arguments. Borrow increase rounds up; supply increase rounds down. Upstream Solidity is not vendored."
+}
+
+!flx_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!flx_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(flx_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!flx_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(flx_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!flx_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!flx_add(x: int, y: int) -> int {
+  ?(flx_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!flx_sub(x: int, y: int) -> int {
+  ?(flx_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!flx_mul(x: int, y: int) -> int {
+  ?(flx_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!flx_div(a: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(a < 0) { ^ 0; };
+  ^ a / d;
+}
+
+!flx_ceil_div(a: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(a < 0) { ^ 0; };
+  ?(flx_add_ok(a, d - 1) == 0) { ^ 0; };
+  ^ (a + (d - 1)) / d;
+}
+
+!flx_four() -> int {
+  ^ 10000;
+}
+
+!flx_year() -> int {
+  ^ 31536000;
+}
+
+!flx_half_year() -> int {
+  ^ 15768000;
+}
+
+!flx_one() -> int {
+  ^ 1000000;
+}
+
+!flx_uses_uint256() -> int {
+  ^ 0;
+}
+
+!flx_uses_bitpack() -> int {
+  ^ 0;
+}
+
+!flx_uses_timestamp() -> int {
+  ^ 0;
+}
+
+!flx_uses_bigmath() -> int {
+  ^ 0;
+}
+
+!flx_uses_precision12() -> int {
+  ^ 0;
+}
+
+!flx_den() -> int {
+  ^ flx_mul(flx_year(), flx_four());
+}
+
+!flx_borrow_xprice(price: int, rate: int, dt: int) -> int {
+  ?(price <= 0) { ^ 0; };
+  ?(rate < 0) { ^ 0; };
+  ?(dt < 0) { ^ 0; };
+  ?(rate == 0) { ^ price; };
+  ?(dt == 0) { ^ price; };
+  ?(flx_mul_ok(price, rate) == 0) { ^ 0; };
+  p1 = price * rate;
+  ?(flx_mul_ok(p1, dt) == 0) { ^ 0; };
+  p2 = p1 * dt;
+  den = flx_den();
+  ?(den == 0) { ^ 0; };
+  inc = flx_ceil_div(p2, den);
+  ^ flx_add(price, inc);
+}
+
+!flx_ratio_yield(util: int, sratio: int) -> int {
+  ?(util < 0) { ^ 0; };
+  ?(util > flx_four()) { ^ 0; };
+  ?(sratio < 0) { ^ 0; };
+  ?(sratio >= flx_four()) { ^ 0; };
+  inner = flx_add(flx_four(), sratio);
+  ?(flx_mul_ok(util, inner) == 0) { ^ 0; };
+  ^ flx_div(util * inner, flx_four());
+}
+
+!flx_borrow_paying(bratio: int) -> int {
+  ?(bratio < 0) { ^ 0; };
+  ?(bratio >= flx_four()) { ^ 0; };
+  den = flx_add(flx_four(), bratio);
+  ?(den == 0) { ^ 0; };
+  ?(flx_mul_ok(bratio, flx_four()) == 0) { ^ 0; };
+  part = flx_div(bratio * flx_four(), den);
+  ^ flx_sub(flx_four(), part);
+}
+
+!flx_supply_rate(rate: int, fee: int, util: int, sratio: int, bratio: int) -> int {
+  ?(rate < 0) { ^ 0; };
+  ?(fee < 0) { ^ 0; };
+  ?(fee > flx_four()) { ^ 0; };
+  ry = flx_ratio_yield(util, sratio);
+  bp = flx_borrow_paying(bratio);
+  ?(ry == 0) { ^ 0; };
+  ?(bp == 0) { ^ 0; };
+  ?(flx_mul_ok(ry, bp) == 0) { ^ 0; };
+  t = flx_div(ry * bp, flx_four());
+  ?(flx_mul_ok(rate, t) == 0) { ^ 0; };
+  n = rate * t;
+  net = flx_sub(flx_four(), fee);
+  ?(flx_mul_ok(n, net) == 0) { ^ 0; };
+  n2 = n * net;
+  n3 = flx_div(n2, flx_four());
+  ^ flx_div(n3, flx_four());
+}
+
+!flx_supply_xprice(price: int, rate: int, fee: int, util: int, dt: int, sratio: int, bratio: int) -> int {
+  ?(price <= 0) { ^ 0; };
+  ?(rate < 0) { ^ 0; };
+  ?(dt < 0) { ^ 0; };
+  ?(sratio < 0) { ^ 0; };
+  ?(bratio < 0) { ^ 0; };
+  ?(sratio >= flx_four()) { ^ 0; };
+  ?(bratio >= flx_four()) { ^ 0; };
+  ?(fee < 0) { ^ 0; };
+  ?(fee > flx_four()) { ^ 0; };
+  ?(rate == 0) { ^ price; };
+  ?(dt == 0) { ^ price; };
+  sr = flx_supply_rate(rate, fee, util, sratio, bratio);
+  ?(sr == 0) { ^ price; };
+  ?(flx_mul_ok(price, sr) == 0) { ^ 0; };
+  p1 = price * sr;
+  ?(flx_mul_ok(p1, dt) == 0) { ^ 0; };
+  p2 = p1 * dt;
+  den = flx_den();
+  ?(den == 0) { ^ 0; };
+  inc = flx_div(p2, den);
+  ^ flx_add(price, inc);
+}
+
+!flx_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!flx_test_suite() -> int {
+  ?(flx_uses_uint256() != 0) { ^ -1; };
+  ?(flx_uses_bitpack() != 0) { ^ -2; };
+  ?(flx_uses_timestamp() != 0) { ^ -3; };
+  ?(flx_uses_bigmath() != 0) { ^ -4; };
+  ?(flx_uses_precision12() != 0) { ^ -5; };
+  ?(flx_four() != 10000) { ^ -6; };
+  ?(flx_year() != 31536000) { ^ -7; };
+  ?(flx_half_year() != 15768000) { ^ -8; };
+  ?(flx_one() != 1000000) { ^ -9; };
+  ?(flx_den() != 315360000000) { ^ -10; };
+  ?(flx_borrow_xprice(1000000, 4000, 15768000) != 1200000) { ^ -11; };
+  ?(flx_borrow_xprice(1000000, 4000, 0) != 1000000) { ^ -12; };
+  ?(flx_borrow_xprice(1000000, 0, 15768000) != 1000000) { ^ -13; };
+  ?(flx_borrow_xprice(0, 4000, 15768000) != 0) { ^ -14; };
+  ?(flx_supply_xprice(1000000, 4000, 0, 10000, 15768000, 0, 0) != 1200000) { ^ -15; };
+  ?(flx_supply_xprice(1000000, 4000, 1000, 6000, 15768000, 0, 0) != 1108000) { ^ -16; };
+  ?(flx_supply_xprice(1000000, 4000, 1000, 6000, 15768000, 2500, 2000) != 1112500) { ^ -17; };
+  ?(flx_supply_xprice(1000000, 4000, 1000, 6000, 0, 0, 0) != 1000000) { ^ -18; };
+  ?(flx_supply_xprice(1000000, 0, 1000, 6000, 15768000, 0, 0) != 1000000) { ^ -19; };
+  ?(flx_supply_xprice(0, 4000, 1000, 6000, 15768000, 0, 0) != 0) { ^ -20; };
+  ?(flx_supply_xprice(1000000, 4000, 1000, 6000, 15768000, -1, 0) != 0) { ^ -21; };
+  ?(flx_supply_xprice(1000000, 4000, 1000, 6000, 15768000, 0, 10000) != 0) { ^ -22; };
+  ?(flx_supply_rate(4000, 1000, 6000, 0, 0) != 2160) { ^ -23; };
+  ?(flx_supply_rate(4000, 1000, 6000, 2500, 2000) != 2250) { ^ -24; };
+  ?(flx_ratio_yield(6000, 2500) != 7500) { ^ -25; };
+  ?(flx_borrow_paying(2000) != 8334) { ^ -26; };
+  ?(flx_borrow_xprice(100, 4000, 15768000) != 120) { ^ -27; };
+  ?(flx_supply_xprice(100, 4000, 1000, 6000, 15768000, 0, 0) != 110) { ^ -28; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(flx_add_ok(wrap_a, wrap_b) != 0) { ^ -30; };
+  ?(flx_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -31; };
+  ?(flx_mul_ok(wrap_a, 2) != 0) { ^ -32; };
+  ?(flx_add(3, 5) != 8) { ^ -33; };
+  ?(flx_sub(9, 4) != 5) { ^ -34; };
+  ?(flx_supply_xprice(1000000, 4000, 1000, 0, 15768000, 0, 0) != 1000000) { ^ -35; };
+  ^ 1;
+}
+
+=ex{
+  flx_u_lt,
+  flx_add_ok,
+  flx_sub_ok,
+  flx_mul_ok,
+  flx_add,
+  flx_sub,
+  flx_mul,
+  flx_div,
+  flx_ceil_div,
+  flx_four,
+  flx_year,
+  flx_half_year,
+  flx_one,
+  flx_den,
+  flx_uses_uint256,
+  flx_uses_bitpack,
+  flx_uses_timestamp,
+  flx_uses_bigmath,
+  flx_uses_precision12,
+  flx_borrow_xprice,
+  flx_ratio_yield,
+  flx_borrow_paying,
+  flx_supply_rate,
+  flx_supply_xprice,
+  flx_naive_i64_add,
+  flx_test_suite
+}

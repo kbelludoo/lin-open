@@ -172,6 +172,13 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### 9. Fluid Liquidity exchange prices ([`fluid_xprice/`](./fluid_xprice/))
+* **O que faz:** Clone experimental de `LiquidityCalcs.calcExchangePrices` (borrow ceil + supply floor, uint64-scale) do Fluid/Instadapp, com oráculo C11 e provas em `make fluid-xprice-proof`.
+* **Clone-LIN (repositório separado):** https://github.com/kbelludoo/clone-lin-fluid-xprice
+* **Classe:** EXPERIMENTAL uint64-scale. Não é uint256. Não é TVL.
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 

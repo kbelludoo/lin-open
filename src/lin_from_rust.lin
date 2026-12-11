@@ -50,6 +50,8 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(body, "exchangePricesAndConfig") > 0) { ^"REJ_RUST_BITPACK" };
   ^"OK";
 }
 
@@ -66,6 +68,16 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_wide = "pub fn wide(x: i128) -> i128";
+  body_wide = "return x;";
+  r3 = rs_reason(sig_wide, body_wide);
+  ?(starts_lit(r3, 0, "REJ_RUST_WIDE_INT") == 0) { ^0 };
+
+  sig_pack = "pub fn xprice(a: u64) -> u64";
+  body_pack = "let t = exchangePricesAndConfig & 0xffff; return t;";
+  r4 = rs_reason(sig_pack, body_pack);
+  ?(starts_lit(r4, 0, "REJ_RUST_BITPACK") == 0) { ^0 };
 
   ^1;
 }
