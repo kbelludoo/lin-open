@@ -4,7 +4,7 @@
   purpose="extract_pure_math_solidity_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V2"
-  changelog="v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
+  changelog="v2.11: fail-close IERC20/SafeERC20, getConversionRate, Math.ceilDiv, 1e27 RAY (Spark PSM3 host, not LIN emit). v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
 }
 
 !sol_is_kw(nm: string): int {
@@ -39,6 +39,11 @@
 
 !sol_reason(sig: string, body: string): string {
   ?(rg_count_lit(sig, "payable") > 0) { ^"REJ_SOLIDITY_PAYABLE" };
+  ?(rg_count_lit(sig, "IERC20") > 0 || rg_count_lit(body, "IERC20") > 0) { ^"REJ_SOLIDITY_IERC20" };
+  ?(rg_count_lit(body, "SafeERC20") > 0) { ^"REJ_SOLIDITY_SAFEERC20" };
+  ?(rg_count_lit(body, "getConversionRate") > 0) { ^"REJ_SOLIDITY_RATEPROVIDER" };
+  ?(rg_count_lit(body, "Math.ceilDiv") > 0) { ^"REJ_SOLIDITY_CEILDIV" };
+  ?(rg_count_lit(sig, "1e27") > 0 || rg_count_lit(body, "1e27") > 0) { ^"REJ_SOLIDITY_RAY27" };
   ?(rg_count_lit(body, "msg.value") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "msg.sender") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "block.timestamp") > 0) { ^"REJ_SOLIDITY_ENV" };
@@ -64,6 +69,22 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_erc = "function totalAssets() public view returns (uint256)";
+  body_erc = "return _getUsdcValue(usdc.balanceOf(pocket)) + IERC20(usds).balanceOf(address(this));";
+  r4 = sol_reason(sig_erc, body_erc);
+  ?(starts_lit(r4, 0, "REJ_SOLIDITY_IERC20") == 0) { ^0 };
+  sig_rate = "function _getSUsdsValue(uint256 amount, bool roundUp) internal view returns (uint256)";
+  body_rate = "return amount * IRateProviderLike(rateProvider).getConversionRate() / 1e9;";
+  r5 = sol_reason(sig_rate, body_rate);
+  ?(starts_lit(r5, 0, "REJ_SOLIDITY_RATEPROVIDER") == 0) { ^0 };
+  sig_ceil = "function _convertOneToOne(uint256 amount, uint256 assetPrecision, uint256 convertAssetPrecision, bool roundUp) internal pure returns (uint256)";
+  body_ceil = "return Math.ceilDiv(amount * convertAssetPrecision, assetPrecision);";
+  r6 = sol_reason(sig_ceil, body_ceil);
+  ?(starts_lit(r6, 0, "REJ_SOLIDITY_CEILDIV") == 0) { ^0 };
+  sig_ray = "function _convertToSUsds(uint256 amount, uint256 assetPrecision, bool roundUp) internal view returns (uint256)";
+  body_ray = "return amount * 1e27 / rate * _susdsPrecision / assetPrecision;";
+  r7 = sol_reason(sig_ray, body_ray);
+  ?(starts_lit(r7, 0, "REJ_SOLIDITY_RAY27") == 0) { ^0 };
   ^1;
 }
 

@@ -1,0 +1,216 @@
+{
+  "schema": "LIN_SPARK_PSM_QUOTE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect Spark PSM quote add/mul and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned sparkdotfi/spark-psm PSM3.sol matches hash pin",
+      "note": "commit=2b1a72a7c24f95db0c4bda13ea9062ce9824577b blob=3298e9734a5012220e0e6ed0bff17df89285ef27"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned PSM3.sol: _getSwapQuote exact-in floor + exact-out ceil (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of src/PSM3.sol",
+      "note": "3298e9734a5012220e0e6ed0bff17df89285ef27"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_spark_psm_quote.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "sps_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects IERC20 / getConversionRate / Math.ceilDiv / 1e27",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / IERC20",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / IERC20 / getConversionRate / 1e27",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "29/29 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "29/29 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "1 USDC->1 USDS; 1500 USDS'->1/2 USDC floor/ceil; 1 USDS@1.05->952380952 sUSDS; exact-out 1 sUSDS needs 1.05 USDC",
+      "note": "golden=(1000000000, 1000000, 1, 2, 952380952, 1050000000, 952380000, 1050000, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Spark L2 PSM3 quote path (not TVL): 1 USDC (1e6) -> 1 USDS (1e9); 1 USDS at chi=1.05 floors to 952380952 sUSDS while exact-out of 1 sUSDS ceils 1050000 USDC in",
+      "note": "unit=int64_scale usdc=1000000 usds=1000000000 rate105=1050000000 usds_to_susds=952380952 exact_out_usdc=1050000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes asset tags, amounts and rate as arguments (no IERC20 SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; quotes are int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-IERC20",
+      "status": "PASS",
+      "description": "IERC20.balanceOf / SafeERC20 are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-RATEPROVIDER",
+      "status": "PASS",
+      "description": "rateProvider.getConversionRate is not executed; rate is an argument",
+      "note": ""
+    },
+    {
+      "id": "NO-RAY27",
+      "status": "PASS",
+      "description": "1e27 RAY is not executed; 1e9 is 1.0",
+      "note": ""
+    },
+    {
+      "id": "NO-CEILDIV-OZ",
+      "status": "PASS",
+      "description": "OpenZeppelin Math.ceilDiv is not executed; clone uses checked ceil_div",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close IERC20 / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-RATE",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close getConversionRate",
+      "note": ""
+    },
+    {
+      "id": "TR-RAY27",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close host 1e27 RAY",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (spark_psm_quote_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host IERC20/rateProvider/1e27 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/sparkdotfi/spark-psm",
+    "commit": "2b1a72a7c24f95db0c4bda13ea9062ce9824577b",
+    "path": "src/PSM3.sol",
+    "git_blob_sha": "3298e9734a5012220e0e6ed0bff17df89285ef27",
+    "file_sha256": "3cba3f2a68149d6f486b20cd28a374c4f8c254f3c17f67bec90c41a98cdd7e3d",
+    "license": "AGPL-3.0-or-later",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_spark_psm_quote.lin",
+  "c11_oracle": "test/oracles/spark_psm_quote_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/spark_psm_quote_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "usdc_to_usds": 1000000000,
+    "usds_to_usdc": 1000000,
+    "dust_floor": 1,
+    "dust_ceil": 2,
+    "usds_to_susds_105": 952380952,
+    "susds_to_usds_105": 1050000000,
+    "usdc_to_susds_105": 952380000,
+    "exact_out_usdc_for_susds": 1050000,
+    "zero_in": 0,
+    "rate0": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-spark-psm-quote",
+  "clone_lin_head": "362f83ce5f45edc0993ec88274f2b4f356851b1d",
+  "clone_lin_lin_commit": "362f83ce5f45edc0993ec88274f2b4f356851b1d",
+  "clone_lin_lin_blob": "2ccefcfc67a528fc13f059e0f211624ad180408e",
+  "clone_lin_c_blob": "d45daff0893a11526ade4411c2af89be256696c1"
+}

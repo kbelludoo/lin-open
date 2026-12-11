@@ -4,6 +4,7 @@
   purpose="extract_pure_math_rust_no_std_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V1"
+  changelog="fail-close i128 and IERC20 (Spark PSM3 host, not LIN emit)"
 }
 
 // 1. Identificação de palavras-chave Rust (subconjunto puramente determinístico)
@@ -50,6 +51,8 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(sig, "IERC20") > 0 || rg_count_lit(body, "IERC20") > 0) { ^"REJ_RUST_IERC20" };
   ^"OK";
 }
 
@@ -66,6 +69,16 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_wide = "pub fn mul_wide(a: i128, b: i128) -> i128";
+  body_wide = "return a * b;";
+  r3 = rs_reason(sig_wide, body_wide);
+  ?(starts_lit(r3, 0, "REJ_RUST_WIDE_INT") == 0) { ^0 };
+
+  sig_erc = "pub fn total_assets() -> u64";
+  body_erc = "return IERC20_balance_of();";
+  r4 = rs_reason(sig_erc, body_erc);
+  ?(starts_lit(r4, 0, "REJ_RUST_IERC20") == 0) { ^0 };
 
   ^1;
 }
