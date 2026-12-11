@@ -1,0 +1,208 @@
+{
+  "schema": "LIN_UNISWAP_V4_LPFEE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect LP-fee add/mul and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core LPFeeLibrary.sol matches hash pin",
+      "note": "commit=0f17b65aa61edee384d5129b7ea080f22905faa0 blob=5a68f963e6346082ebf5633c8c5cc7ce5501cc22"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned LPFeeLibrary.sol: dynamic flag, isValid, getInitialLPFee, override, CustomRevert (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of src/libraries/LPFeeLibrary.sol",
+      "note": "5a68f963e6346082ebf5633c8c5cc7ce5501cc22"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_lpfee.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "v4lp_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects 0x800000 / 0x400000 / revertWith / knows uint24",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / 0x800000",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / 0x800000 / asm",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "25/25 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "25/25 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "dyn flag=1; 0.30% static not dyn; dyn initial=0; 0.30% initial=3000; 100% valid; 1000001 invalid; override|3000=3000; override|1000001 fail-closes",
+      "note": "golden=(1, 0, 0, 3000, 1, 0, 3000, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 LP-fee sentinel (not TVL): 0x800000 is a dynamic-pool flag, not an 838.8608% static fee; override 0x400000 strips without writing PoolManager",
+      "note": "unit=pips_1e6 static_0.30%=3000 dyn_flag=8388608 override_strip=3000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes packed self as an argument (no PoolManager SLOADs)",
+      "note": ""
+    },
+    {
+      "id": "NOT-YUL",
+      "status": "PASS",
+      "description": "clone is pips flag math, not Yul assembly",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "MAX_LP_FEE is the int 1000000; uint256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-POOL",
+      "status": "PASS",
+      "description": "Pool.swap / hook beforeSwap / PoolManager are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-REVERT",
+      "status": "PASS",
+      "description": "CustomRevert.revertWith is fail-closed to 0, not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close 0x800000 / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-OVERRIDE",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes 0x400000 override flag and CustomRevert",
+      "note": ""
+    },
+    {
+      "id": "TR-UINT24",
+      "status": "PASS",
+      "description": "Solidity transpiler recognizes uint24 (Uniswap v4 LP fee width)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_lpfee_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host flag-hex/uint24/CustomRevert or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "0f17b65aa61edee384d5129b7ea080f22905faa0",
+    "path": "src/libraries/LPFeeLibrary.sol",
+    "git_blob_sha": "5a68f963e6346082ebf5633c8c5cc7ce5501cc22",
+    "file_sha256": "e96c3fa7deac991dc09b6c5e560a340d01d6c68ccba483d4b29f8a66e5aa44e0",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_lpfee.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_lpfee_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_lpfee_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "dyn_flag": 1,
+    "static_not_dyn": 0,
+    "dyn_initial_0": 0,
+    "lp_3000": 3000,
+    "cap_1e6_valid": 1,
+    "over_max_invalid": 0,
+    "override_strip_3000": 3000,
+    "override_too_large": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-lpfee",
+  "clone_lin_head": "c8b59b1b1375f671aec9e81ee2ed1dfaa887fd66",
+  "clone_lin_lin_commit": "c8b59b1b1375f671aec9e81ee2ed1dfaa887fd66",
+  "clone_lin_lin_blob": "0c3c8ffb77019ec35f1aa375e1132669d5f96133",
+  "clone_lin_c_blob": "b92903f1deefbb10f3e55a98bad543ad0961783e"
+}

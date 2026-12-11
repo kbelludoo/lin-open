@@ -4,7 +4,7 @@
   purpose="extract_pure_math_solidity_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V2"
-  changelog="v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
+  changelog="v2.7: uint24 type + fail-close 0x800000 dynamic-fee / 0x400000 override / CustomRevert (Uniswap v4 LPFeeLibrary host, not LIN emit). v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
 }
 
 !sol_is_kw(nm: string): int {
@@ -28,6 +28,7 @@
   ?(starts_lit(nm, 0, "uint128") == 1 && nm.length == 7) { ^1 };
   ?(starts_lit(nm, 0, "uint64") == 1 && nm.length == 6) { ^1 };
   ?(starts_lit(nm, 0, "uint32") == 1 && nm.length == 6) { ^1 };
+  ?(starts_lit(nm, 0, "uint24") == 1 && nm.length == 6) { ^1 };
   ?(starts_lit(nm, 0, "uint16") == 1 && nm.length == 6) { ^1 };
   ?(starts_lit(nm, 0, "uint8") == 1 && nm.length == 5) { ^1 };
   ?(starts_lit(nm, 0, "uint") == 1 && nm.length == 4) { ^1 };
@@ -39,6 +40,9 @@
 
 !sol_reason(sig: string, body: string): string {
   ?(rg_count_lit(sig, "payable") > 0) { ^"REJ_SOLIDITY_PAYABLE" };
+  ?(rg_count_lit(body, "0x800000") > 0) { ^"REJ_SOLIDITY_DYNAMICFEE" };
+  ?(rg_count_lit(body, "0x400000") > 0) { ^"REJ_SOLIDITY_OVERRIDEFEE" };
+  ?(rg_count_lit(body, "revertWith") > 0) { ^"REJ_SOLIDITY_CUSTOMREVERT" };
   ?(rg_count_lit(body, "msg.value") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "msg.sender") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "block.timestamp") > 0) { ^"REJ_SOLIDITY_ENV" };
@@ -64,6 +68,18 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_dyn = "function isDynamicFee(uint24 self) internal pure returns (bool)";
+  body_dyn = "return self == 0x800000;";
+  r4 = sol_reason(sig_dyn, body_dyn);
+  ?(starts_lit(r4, 0, "REJ_SOLIDITY_DYNAMICFEE") == 0) { ^0 };
+  sig_ovr = "function isOverride(uint24 self) internal pure returns (bool)";
+  body_ovr = "return self & 0x400000 != 0;";
+  r5 = sol_reason(sig_ovr, body_ovr);
+  ?(starts_lit(r5, 0, "REJ_SOLIDITY_OVERRIDEFEE") == 0) { ^0 };
+  sig_rev = "function validate(uint24 self) internal pure";
+  body_rev = "if (!self.isValid()) LPFeeTooLarge.selector.revertWith(self);";
+  r6 = sol_reason(sig_rev, body_rev);
+  ?(starts_lit(r6, 0, "REJ_SOLIDITY_CUSTOMREVERT") == 0) { ^0 };
   ^1;
 }
 

@@ -1,0 +1,61 @@
+@RULEL:UNISWAP_V4_LPFEE_CLONE_LIN:1.0.0
+@CHALLENGE_ID="LIN-UNISWAP-V4-LPFEE"
+@TITLE="Clone-lin of Uniswap v4 LPFeeLibrary dynamic-flag + override with C11 Compiler 0 proofs"
+@STATUS="EXPERIMENTAL_UINT64_SCALE"
+@DATE="2026-12-11"
+@CLONE_LIN="https://github.com/kbelludoo/clone-lin-uniswap-v4-lpfee"
+
+~R{.s=spec .u=upstream .l=lin .c=compiler0 .p=proofs .n=non_goals .v=verdict}
+
+.s{
+  purpose="transpile Uniswap v4 LPFeeLibrary flag/validate math into deterministic LIN, compile in memory with C11 compiler 0, and publish only auditable results in lin-open"
+  class="EXPERIMENTAL"
+  class_definition="TOY = sized down for teaching | EXPERIMENTAL = real published algorithm on a deliberately reduced operand width | REAL_WORLD = as deployed on Ethereum mainnet"
+  operand_width="uint24-width flags fit i64; MAX_LP_FEE=1e6 pips is native; Solidity uint256 is NOT claimed"
+  commercial_hook="Uniswap v4 LP fees are hundredths of a bip; 0x800000 is a dynamic-pool sentinel not a static 838.8608 percent fee; override 0x400000 strips a one-swap hook fee without writing PoolManager. Measured pips, not TVL."
+}
+
+.u{
+  repo="https://github.com/Uniswap/v4-core"
+  path="src/libraries/LPFeeLibrary.sol"
+  license="MIT"
+  commit="0f17b65aa61edee384d5129b7ea080f22905faa0"
+  git_blob_sha="5a68f963e6346082ebf5633c8c5cc7ce5501cc22"
+  file_sha256="e96c3fa7deac991dc09b6c5e560a340d01d6c68ccba483d4b29f8a66e5aa44e0"
+  vendored=false
+}
+
+.l{
+  clone="src/lin_uniswap_v4_lpfee.lin"
+  transpiler_delta="src/lin_from_solidity.lin: uint24 + REJ_SOLIDITY_DYNAMICFEE/OVERRIDEFEE/CUSTOMREVERT; src/lin_from_c.lin: REJ_C_WIDE_INT/DYNAMICFEE/ASM + cfs_parse_test_gate; src/lin_from_rust.lin: REJ_RUST_WIDE_INT/DYNAMICFEE"
+  improvement_1="self is an argument; PoolManager SLOADs and hook beforeSwap are not executed"
+  improvement_2="invalid static fees fail-close to 0 instead of CustomRevert.revertWith"
+  improvement_3="wrapping i64 add/mul of 7e18+3e18 fail-close; naive signed add wraps"
+  improvement_4="0x800000 is compared as a sentinel, never treated as a static 838.8608 percent fee"
+}
+
+.c{
+  host="transpile/c/bin/lin_c0 (C11, no Zig)"
+  in_memory_jit="libtcc via lin_c0 jit / roundtrip-jit"
+  oracle="test/oracles/uniswap_v4_lpfee_c11.c (gcc -O2 -std=c11, wrap-detect XOR __int128)"
+  gate="make uniswap-v4-lpfee-proof"
+}
+
+.p{
+  harness="test/prove_uniswap_v4_lpfee_external.py"
+  evidence_json="examples/uniswap_v4_lpfee/uniswap_v4_lpfee_evidence.json"
+  clone_lin_repo="https://github.com/kbelludoo/clone-lin-uniswap-v4-lpfee"
+}
+
+.n{
+  not_claimed_1="Pool.swap / hook beforeSwap / PoolManager storage"
+  not_claimed_2="LIN replacing Uniswap or the EVM"
+  not_claimed_3="TVL or dollar savings"
+  not_claimed_4="zk / computational soundness of Merkle receipts"
+  not_claimed_5="host CustomRevert / uint24 / uint256 execution"
+}
+
+.v{
+  method="PINNED_BYTES && C11_WRAP_EQ_I128 && LIN_C0_VM_EQ_C11 && OPTIONAL_JIT_CONSENSUS"
+  on_fail="do not publish a PASS status"
+}
