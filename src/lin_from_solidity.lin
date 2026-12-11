@@ -4,7 +4,7 @@
   purpose="extract_pure_math_solidity_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V2"
-  changelog="v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
+  changelog="v2.8: fail-close vat.urns / art-not-zero / still-live (Maker End.free host, not LIN emit). v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
 }
 
 !sol_is_kw(nm: string): int {
@@ -39,6 +39,9 @@
 
 !sol_reason(sig: string, body: string): string {
   ?(rg_count_lit(sig, "payable") > 0) { ^"REJ_SOLIDITY_PAYABLE" };
+  ?(rg_count_lit(body, "vat.urns") > 0) { ^"REJ_SOLIDITY_VATURNS" };
+  ?(rg_count_lit(body, "art-not-zero") > 0) { ^"REJ_SOLIDITY_ARTNOTZERO" };
+  ?(rg_count_lit(body, "still-live") > 0) { ^"REJ_SOLIDITY_STILLLIVE" };
   ?(rg_count_lit(body, "msg.value") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "msg.sender") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "block.timestamp") > 0) { ^"REJ_SOLIDITY_ENV" };
@@ -64,6 +67,18 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_urns = "function free(bytes32 ilk) external";
+  body_urns = "(uint256 ink, uint256 art) = vat.urns(ilk, msg.sender);";
+  r4 = sol_reason(sig_urns, body_urns);
+  ?(starts_lit(r4, 0, "REJ_SOLIDITY_VATURNS") == 0) { ^0 };
+  sig_art = "function free(bytes32 ilk) external";
+  body_art = "require(art == 0, \"End/art-not-zero\");";
+  r5 = sol_reason(sig_art, body_art);
+  ?(starts_lit(r5, 0, "REJ_SOLIDITY_ARTNOTZERO") == 0) { ^0 };
+  sig_live = "function free(bytes32 ilk) external";
+  body_live = "require(live == 0, \"End/still-live\");";
+  r6 = sol_reason(sig_live, body_live);
+  ?(starts_lit(r6, 0, "REJ_SOLIDITY_STILLLIVE") == 0) { ^0 };
   ^1;
 }
 

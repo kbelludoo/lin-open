@@ -1,5 +1,5 @@
 @LIN:L1c:0.2
-@LIN_FROM_C{version=1 purpose=extract_scalar_and_fixed_int_array_c_functions emits=LIN}
+@LIN_FROM_C{version=1.3 purpose=extract_scalar_and_fixed_int_array_c_functions emits=LIN note="v1.3 fail-close __int128 / vat.urns / still-live (Maker End.free host, not LIN emit)"}
 
 !cfs_kw(nm: string): int {
   ?(starts_lit(nm, 0, "if") == 1 && nm.length == 2){ ^1 };
@@ -40,7 +40,28 @@
   ?(rg_count_lit(sig, "float") > 0 || rg_count_lit(body, "float") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(sig, "double") > 0 || rg_count_lit(body, "double") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(body, "goto") > 0){ ^"REJ_C_GOTO" };
+  ?(rg_count_lit(sig, "__int128") > 0 || rg_count_lit(body, "__int128") > 0){ ^"REJ_C_WIDE_INT" };
+  ?(rg_count_lit(body, "vat.urns") > 0){ ^"REJ_C_VATURNS" };
+  ?(rg_count_lit(body, "still-live") > 0){ ^"REJ_C_STILLLIVE" };
   ^"OK";
+}
+
+!cfs_parse_test_gate(): int {
+  sig_ok = "int lefr_ink(int live, int ink, int art)";
+  body_ok = "if (live != 0) { return 0; } return ink;";
+  r1 = cfs_reason(sig_ok, body_ok);
+  ?(r1.length != 2){ ^0 };
+  sig_wide = "int wide(__int128 x)";
+  body_wide = "return (int)x;";
+  r2 = cfs_reason(sig_wide, body_wide);
+  ?(starts_lit(r2, 0, "REJ_C_WIDE_INT") == 0){ ^0 };
+  body_urns = "return vat.urns(ilk, usr);";
+  r3 = cfs_reason(sig_ok, body_urns);
+  ?(starts_lit(r3, 0, "REJ_C_VATURNS") == 0){ ^0 };
+  body_live = "if (live != 0) { /* still-live */ return 0; } return 1;";
+  r4 = cfs_reason(sig_ok, body_live);
+  ?(starts_lit(r4, 0, "REJ_C_STILLLIVE") == 0){ ^0 };
+  ^1;
 }
 
 !cfs_atom_left(s: string, at: int): int {
@@ -756,4 +777,4 @@
   ^out;
 }
 
-=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type}
+=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type, cfs_parse_test_gate}
