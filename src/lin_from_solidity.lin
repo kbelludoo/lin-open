@@ -4,7 +4,7 @@
   purpose="extract_pure_math_solidity_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V2"
-  changelog="v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
+  changelog="v2.3: fail-close End thaw/pack vat.dai/vat.debt/cure.tell/vat.move/vat.flux (settlement host+storage, not LIN emit). v2: emit LIN for eligible pure functions; expand 1eN; OK_VIEW reason (storage lift is src/lin_sol_view_lift.lin)"
 }
 
 !sol_is_kw(nm: string): int {
@@ -39,6 +39,11 @@
 
 !sol_reason(sig: string, body: string): string {
   ?(rg_count_lit(sig, "payable") > 0) { ^"REJ_SOLIDITY_PAYABLE" };
+  ?(rg_count_lit(body, "vat.dai(") > 0) { ^"REJ_SOLIDITY_VATDAI" };
+  ?(rg_count_lit(body, "vat.debt(") > 0) { ^"REJ_SOLIDITY_VATDEBT" };
+  ?(rg_count_lit(body, "cure.tell(") > 0) { ^"REJ_SOLIDITY_CURETELL" };
+  ?(rg_count_lit(body, "vat.move(") > 0) { ^"REJ_SOLIDITY_VATMOVE" };
+  ?(rg_count_lit(body, "vat.flux(") > 0) { ^"REJ_SOLIDITY_VATFLUX" };
   ?(rg_count_lit(body, "msg.value") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "msg.sender") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "block.timestamp") > 0) { ^"REJ_SOLIDITY_ENV" };
@@ -64,6 +69,23 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_thaw = "function thaw() external";
+  body_dai = "uint256 d = vat.dai(vow); return d;";
+  r4 = sol_reason(sig_thaw, body_dai);
+  ?(starts_lit(r4, 0, "REJ_SOLIDITY_VATDAI") == 0) { ^0 };
+  body_debt = "uint256 d = vat.debt(); return d;";
+  r5 = sol_reason(sig_thaw, body_debt);
+  ?(starts_lit(r5, 0, "REJ_SOLIDITY_VATDEBT") == 0) { ^0 };
+  body_cure = "uint256 t = cure.tell(); return t;";
+  r6 = sol_reason(sig_thaw, body_cure);
+  ?(starts_lit(r6, 0, "REJ_SOLIDITY_CURETELL") == 0) { ^0 };
+  sig_pack = "function pack(uint wad) external";
+  body_move = "vat.move(src, dst, rad); return wad;";
+  r7 = sol_reason(sig_pack, body_move);
+  ?(starts_lit(r7, 0, "REJ_SOLIDITY_VATMOVE") == 0) { ^0 };
+  body_flux = "vat.flux(ilk, src, dst, wad); return wad;";
+  r8 = sol_reason(sig_pack, body_flux);
+  ?(starts_lit(r8, 0, "REJ_SOLIDITY_VATFLUX") == 0) { ^0 };
   ^1;
 }
 

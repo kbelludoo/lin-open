@@ -40,7 +40,40 @@
   ?(rg_count_lit(sig, "float") > 0 || rg_count_lit(body, "float") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(sig, "double") > 0 || rg_count_lit(body, "double") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(body, "goto") > 0){ ^"REJ_C_GOTO" };
+  ?(rg_count_lit(sig, "__int128") > 0 || rg_count_lit(body, "__int128") > 0){ ^"REJ_C_WIDE_INT" };
+  ?(rg_count_lit(body, "vat_dai(") > 0){ ^"REJ_C_VATDAI" };
+  ?(rg_count_lit(body, "vat_debt(") > 0){ ^"REJ_C_VATDEBT" };
+  ?(rg_count_lit(body, "cure_tell(") > 0){ ^"REJ_C_CURETELL" };
+  ?(rg_count_lit(body, "vat_move(") > 0){ ^"REJ_C_VATMOVE" };
+  ?(rg_count_lit(body, "vat_flux(") > 0){ ^"REJ_C_VATFLUX" };
   ^"OK";
+}
+
+!cfs_parse_test_gate(): int {
+  sig_ok = "int leth_add_ok(int x, int y)";
+  body_ok = "int z = x + y; return z;";
+  r1 = cfs_reason(sig_ok, body_ok);
+  ?(r1.length != 2){ ^0 };
+  sig_wide = "int thaw(__int128 d)";
+  body_wide = "return d;";
+  r2 = cfs_reason(sig_wide, body_wide);
+  ?(starts_lit(r2, 0, "REJ_C_WIDE_INT") == 0){ ^0 };
+  body_dai = "uint64_t d = vat_dai(vow); return d;";
+  r3 = cfs_reason(sig_ok, body_dai);
+  ?(starts_lit(r3, 0, "REJ_C_VATDAI") == 0){ ^0 };
+  body_debt = "uint64_t d = vat_debt(); return d;";
+  r4 = cfs_reason(sig_ok, body_debt);
+  ?(starts_lit(r4, 0, "REJ_C_VATDEBT") == 0){ ^0 };
+  body_cure = "uint64_t t = cure_tell(); return t;";
+  r5 = cfs_reason(sig_ok, body_cure);
+  ?(starts_lit(r5, 0, "REJ_C_CURETELL") == 0){ ^0 };
+  body_move = "vat_move(src, dst, rad); return rad;";
+  r6 = cfs_reason(sig_ok, body_move);
+  ?(starts_lit(r6, 0, "REJ_C_VATMOVE") == 0){ ^0 };
+  body_flux = "vat_flux(ilk, src, dst, wad); return wad;";
+  r7 = cfs_reason(sig_ok, body_flux);
+  ?(starts_lit(r7, 0, "REJ_C_VATFLUX") == 0){ ^0 };
+  ^1;
 }
 
 !cfs_atom_left(s: string, at: int): int {
@@ -756,4 +789,4 @@
   ^out;
 }
 
-=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type}
+=ex{cfs_from_c, cfs_report, cfs_reason, cfs_parse_test_gate, cfs_fn, cfs_strip_casts, cfs_all_type}
