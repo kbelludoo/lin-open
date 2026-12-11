@@ -172,6 +172,13 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### 9. Chainlink OCR OffchainAggregator median ([`chainlink_ocr_median/`](./chainlink_ocr_median/))
+* **O que faz:** Clone experimental do mediano OCR (`observations[n/2]` + `2f+1` + min/max) do Chainlink `OffchainAggregator.transmit`, com oráculo C11 e provas em `make chainlink-ocr-median-proof`.
+* **Clone-LIN (repositório separado):** https://github.com/kbelludoo/clone-lin-chainlink-ocr-median
+* **Classe:** EXPERIMENTAL uint64-scale. Não é int192. Não é TVL.
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 

@@ -1,0 +1,214 @@
+{
+  "schema": "LIN_CHAINLINK_OCR_MEDIAN_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect OCR median add/mul and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned smartcontractkit/libocr OffchainAggregator.sol matches hash pin",
+      "note": "commit=7112dc75ac4720640a4aa9816ded8fc2ee398f7c blob=92beb4771d50b1d6a81b2e8b88c58648b9e61e2f"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned OffchainAggregator.sol: sorted observations, n/2 median, min/max, 2f+1 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of contract/OffchainAggregator.sol",
+      "note": "92beb4771d50b1d6a81b2e8b88c58648b9e61e2f"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_chainlink_ocr_median.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "oag_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects int192 / ecrecover / median min-max",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / ecrecover",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / ecrecover / median min-max",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "30/30 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "30/30 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "median5=10; even n/2 upper-middle=10; median3=10; unsorted=0; f=3 too few=0; out of range=0; transmit=10; ETH/USD 8dec-scale=200100000000",
+      "note": "golden=(10, 10, 10, 0, 0, 0, 10, 200100000000)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Chainlink OCR on-chain price path (not TVL): sorted observations[n/2] with 2f+1 quorum and min/max bound; ETH/USD-like 8-decimal 2001.00e8 is observations[2], not an average",
+      "note": "unit=int64_scale median5=10 even_n4=10 eth8dec=200100000000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes observations/threshold/min/max as arguments (no SLOAD HotVars)",
+      "note": ""
+    },
+    {
+      "id": "NO-INT192",
+      "status": "PASS",
+      "description": "int192 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 report digest is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASM",
+      "status": "PASS",
+      "description": "assembly callWithExactGas is fail-closed to 0, not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; median is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int192 / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ECRECOVER",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close ecrecover",
+      "note": ""
+    },
+    {
+      "id": "TR-MEDIANRANGE",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close host median min-max require",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (chainlink_ocr_median_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host int192/ecrecover/keccak/assembly or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/smartcontractkit/libocr",
+    "commit": "7112dc75ac4720640a4aa9816ded8fc2ee398f7c",
+    "path": "contract/OffchainAggregator.sol",
+    "git_blob_sha": "92beb4771d50b1d6a81b2e8b88c58648b9e61e2f",
+    "file_sha256": "9d32021813adb12add6c68dc733a1a9da19a46dae129574605516a2394d9c0c3",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_chainlink_ocr_median.lin",
+  "c11_oracle": "test/oracles/chainlink_ocr_median_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/chainlink_ocr_median_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "median5_8_12": 10,
+    "even_n4_upper_middle": 10,
+    "median3": 10,
+    "unsorted": 0,
+    "too_few_f3": 0,
+    "out_of_range": 0,
+    "transmit5": 10,
+    "eth_usd_8dec_scale": 200100000000
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-chainlink-ocr-median",
+  "clone_lin_head": "73dad93b82be426e098a53154aa8a92ba61cc41a",
+  "clone_lin_lin_commit": "73dad93b82be426e098a53154aa8a92ba61cc41a",
+  "clone_lin_lin_blob": "b284845b06285b4ec3ccbe05defc25edee7fcdbc",
+  "clone_lin_c_blob": "0d228837973001e53f18ce64a0ae748e5452183a"
+}

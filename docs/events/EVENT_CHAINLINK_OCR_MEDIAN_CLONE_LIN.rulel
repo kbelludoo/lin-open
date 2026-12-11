@@ -1,0 +1,61 @@
+@RULEL:CHAINLINK_OCR_MEDIAN_CLONE_LIN:1.0.0
+@CHALLENGE_ID="LIN-CHAINLINK-OCR-MEDIAN"
+@TITLE="Clone-lin of Chainlink OCR OffchainAggregator sorted median with C11 Compiler 0 proofs"
+@STATUS="EXPERIMENTAL_UINT64_SCALE"
+@DATE="2026-12-11"
+@CLONE_LIN="https://github.com/kbelludoo/clone-lin-chainlink-ocr-median"
+
+~R{.s=spec .u=upstream .l=lin .c=compiler0 .p=proofs .n=non_goals .v=verdict}
+
+.s{
+  purpose="transpile Chainlink OCR OffchainAggregator transmit median into deterministic LIN, compile in memory with C11 compiler 0, and publish only auditable results in lin-open"
+  class="EXPERIMENTAL"
+  class_definition="TOY = sized down for teaching | EXPERIMENTAL = real published algorithm on a deliberately reduced operand width | REAL_WORLD = as deployed on Ethereum mainnet"
+  operand_width="uint64-scale; observations and ETH/USD 8-decimal-scale medians fit i64; Solidity int192 is NOT claimed"
+  commercial_hook="DeFi reads latestAnswer as this OCR median; measuring observations[n/2] with 2f+1 and min/max is the on-chain price path, not TVL"
+}
+
+.u{
+  repo="https://github.com/smartcontractkit/libocr"
+  path="contract/OffchainAggregator.sol"
+  license="MIT"
+  commit="7112dc75ac4720640a4aa9816ded8fc2ee398f7c"
+  git_blob_sha="92beb4771d50b1d6a81b2e8b88c58648b9e61e2f"
+  file_sha256="9d32021813adb12add6c68dc733a1a9da19a46dae129574605516a2394d9c0c3"
+  vendored=false
+}
+
+.l{
+  clone="src/lin_chainlink_ocr_median.lin"
+  transpiler_delta="src/lin_from_solidity.lin: REJ_SOLIDITY_INT192/ECRECOVER/MEDIANRANGE; src/lin_from_c.lin: REJ_C_WIDE_INT/ECRECOVER/MEDIANRANGE + cfs_parse_test_gate; src/lin_from_rust.lin: REJ_RUST_WIDE_INT/ECRECOVER"
+  improvement_1="observations/threshold/minAnswer/maxAnswer are arguments; HotVars SLOADs and ecrecover are not executed"
+  improvement_2="unsorted, too-few (n<=2f), out-of-range, and f<=0 fail-close to 0 instead of reverting"
+  improvement_3="wrapping i64 add/mul of 7e18+3e18 fail-close; naive signed add wraps"
+  improvement_4="even n uses Solidity n/2 truncating index (upper middle), not an average of two middles"
+}
+
+.c{
+  host="transpile/c/bin/lin_c0 (C11, no Zig)"
+  in_memory_jit="libtcc via lin_c0 jit / roundtrip-jit"
+  oracle="test/oracles/chainlink_ocr_median_c11.c (gcc -O2 -std=c11, wrap-detect XOR __int128)"
+  gate="make chainlink-ocr-median-proof"
+}
+
+.p{
+  harness="test/prove_chainlink_ocr_median_external.py"
+  evidence_json="examples/chainlink_ocr_median/chainlink_ocr_median_evidence.json"
+  clone_lin_repo="https://github.com/kbelludoo/clone-lin-chainlink-ocr-median"
+}
+
+.n{
+  not_claimed_1="ecrecover / keccak256 / assembly / configDigest / emit NewTransmission execution"
+  not_claimed_2="LIN replacing Chainlink, OCR, or the EVM"
+  not_claimed_3="TVL or dollar savings"
+  not_claimed_4="zk / computational soundness of Merkle receipts"
+  not_claimed_5="mainnet int192 / live aggregator SLOADs / Data Streams"
+}
+
+.v{
+  method="PINNED_BYTES && C11_WRAP_EQ_I128 && LIN_C0_VM_EQ_C11 && OPTIONAL_JIT_CONSENSUS"
+  on_fail="do not publish a PASS status"
+}
