@@ -1,0 +1,223 @@
+@LIN:L1c:0.2
+@MAKER_DSS_END_THAW_PACK{
+  version=1
+  repo="makerdao/dss"
+  source="src/end.sol thaw pack cash-bag"
+  license="AGPL-3.0-or-later"
+  commit="fa4f6630afb0624d04a003e920b0d71a00331d98"
+  end_sol_sha256="40eca7c82e6794a4dabfa9b6ae41f177dd3c0bafacefc14f060b88f52667adef"
+  end_sol_blob="14e17b195c82bf0266db7bb78252b7b689f8b42f"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_maker_end_thaw_debt_pack_bag_cash_cap"
+  note="Not mainnet uint256. WAD'=1e6 RAY'=1e9. block.timestamp/vat.dai/vat.debt/cure.tell/vat.move/vat.flux are arguments or not executed. add/sub/mul wrap fail-closes. Distinct from cage/skim/flow. Upstream Solidity is not vendored."
+}
+
+!leth_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!leth_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(leth_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!leth_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(leth_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!leth_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!leth_add(x: int, y: int) -> int {
+  ?(leth_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!leth_sub(x: int, y: int) -> int {
+  ?(leth_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!leth_mul(x: int, y: int) -> int {
+  ?(leth_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!leth_rmul(x: int, y: int) -> int {
+  ?(leth_mul_ok(x, y) == 0) { ^ 0; };
+  ^ (x * y) / 1000000000;
+}
+
+!leth_uses_vatdai() -> int {
+  ^ 0;
+}
+
+!leth_uses_vatdebt() -> int {
+  ^ 0;
+}
+
+!leth_uses_curetell() -> int {
+  ^ 0;
+}
+
+!leth_uses_vatmove() -> int {
+  ^ 0;
+}
+
+!leth_uses_vatflux() -> int {
+  ^ 0;
+}
+
+!leth_uses_blockts() -> int {
+  ^ 0;
+}
+
+!leth_uses_uint256() -> int {
+  ^ 0;
+}
+
+!leth_wait_ready(when: int, wait: int, now: int) -> int {
+  ?(when < 0) { ^ 0; };
+  ?(wait < 0) { ^ 0; };
+  ?(now < 0) { ^ 0; };
+  ?(leth_add_ok(when, wait) == 0) { ^ 0; };
+  deadline = when + wait;
+  ?(leth_u_lt(now, deadline) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!leth_thaw_ok(live: int, debt_prev: int, vow_dai: int, wait_ready: int, sys_debt: int, cure: int) -> int {
+  ?(live != 0) { ^ 0; };
+  ?(debt_prev != 0) { ^ 0; };
+  ?(vow_dai != 0) { ^ 0; };
+  ?(wait_ready != 1) { ^ 0; };
+  ?(leth_sub_ok(sys_debt, cure) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!leth_thaw_debt(live: int, debt_prev: int, vow_dai: int, wait_ready: int, sys_debt: int, cure: int) -> int {
+  ?(leth_thaw_ok(live, debt_prev, vow_dai, wait_ready, sys_debt, cure) == 0) { ^ 0; };
+  ^ leth_sub(sys_debt, cure);
+}
+
+!leth_pack_bag(debt: int, bag: int, wad: int) -> int {
+  ?(debt <= 0) { ^ 0; };
+  ?(wad < 0) { ^ 0; };
+  ^ leth_add(bag, wad);
+}
+
+!leth_pack_rad(debt: int, wad: int) -> int {
+  ?(debt <= 0) { ^ 0; };
+  ?(wad < 0) { ^ 0; };
+  ^ leth_mul(wad, 1000000000);
+}
+
+!leth_cash_ok(fix: int, bag: int, out: int, wad: int) -> int {
+  ?(fix <= 0) { ^ 0; };
+  ?(wad < 0) { ^ 0; };
+  ?(bag < 0) { ^ 0; };
+  ?(out < 0) { ^ 0; };
+  ?(leth_add_ok(out, wad) == 0) { ^ 0; };
+  nxt = out + wad;
+  ?(leth_u_lt(bag, nxt) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!leth_cash_out_next(fix: int, bag: int, out: int, wad: int) -> int {
+  ?(leth_cash_ok(fix, bag, out, wad) == 0) { ^ 0; };
+  ^ out + wad;
+}
+
+!leth_cash_gems(wad: int, fix: int) -> int {
+  ?(wad < 0) { ^ 0; };
+  ?(fix <= 0) { ^ 0; };
+  ^ leth_rmul(wad, fix);
+}
+
+!leth_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!leth_test_suite() -> int {
+  ?(leth_uses_vatdai() != 0) { ^ -1; };
+  ?(leth_uses_vatdebt() != 0) { ^ -2; };
+  ?(leth_uses_curetell() != 0) { ^ -3; };
+  ?(leth_uses_vatmove() != 0) { ^ -4; };
+  ?(leth_uses_vatflux() != 0) { ^ -5; };
+  ?(leth_uses_blockts() != 0) { ^ -6; };
+  ?(leth_uses_uint256() != 0) { ^ -7; };
+  ?(leth_wait_ready(1000, 3600, 5000) != 1) { ^ -8; };
+  ?(leth_wait_ready(1000, 3600, 2000) != 0) { ^ -9; };
+  ?(leth_wait_ready(1000, 3600, 4600) != 1) { ^ -10; };
+  ?(leth_wait_ready(1000, 3600, 4599) != 0) { ^ -11; };
+  ?(leth_thaw_debt(0, 0, 0, 1, 100000000000000000, 0) != 100000000000000000) { ^ -12; };
+  ?(leth_thaw_debt(1, 0, 0, 1, 100000000000000000, 0) != 0) { ^ -13; };
+  ?(leth_thaw_debt(0, 0, 1, 1, 100000000000000000, 0) != 0) { ^ -14; };
+  ?(leth_thaw_debt(0, 0, 0, 0, 100000000000000000, 0) != 0) { ^ -15; };
+  ?(leth_thaw_debt(0, 1, 0, 1, 100000000000000000, 0) != 0) { ^ -16; };
+  ?(leth_thaw_debt(0, 0, 0, 1, 100000000000000000, 20000000000000000) != 80000000000000000) { ^ -17; };
+  ?(leth_pack_bag(100000000000000000, 0, 100000000) != 100000000) { ^ -18; };
+  ?(leth_pack_bag(0, 0, 100000000) != 0) { ^ -19; };
+  ?(leth_pack_rad(100000000000000000, 100000000) != 100000000000000000) { ^ -20; };
+  ?(leth_pack_rad(0, 100000000) != 0) { ^ -21; };
+  ?(leth_cash_ok(500000, 100000000, 0, 100000000) != 1) { ^ -22; };
+  ?(leth_cash_ok(500000, 100000000, 50000000, 60000000) != 0) { ^ -23; };
+  ?(leth_cash_ok(0, 100000000, 0, 100000000) != 0) { ^ -24; };
+  ?(leth_cash_out_next(500000, 100000000, 0, 40000000) != 40000000) { ^ -25; };
+  ?(leth_cash_gems(100000000, 500000) != 50000) { ^ -26; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(leth_add_ok(wrap_a, wrap_b) != 0) { ^ -30; };
+  ?(leth_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -31; };
+  ?(leth_mul_ok(wrap_a, 2) != 0) { ^ -32; };
+  ?(leth_add(3, 5) != 8) { ^ -33; };
+  ?(leth_sub(9, 4) != 5) { ^ -34; };
+  ^ 1;
+}
+
+=ex{
+  leth_u_lt,
+  leth_add_ok,
+  leth_sub_ok,
+  leth_mul_ok,
+  leth_add,
+  leth_sub,
+  leth_mul,
+  leth_rmul,
+  leth_uses_vatdai,
+  leth_uses_vatdebt,
+  leth_uses_curetell,
+  leth_uses_vatmove,
+  leth_uses_vatflux,
+  leth_uses_blockts,
+  leth_uses_uint256,
+  leth_wait_ready,
+  leth_thaw_ok,
+  leth_thaw_debt,
+  leth_pack_bag,
+  leth_pack_rad,
+  leth_cash_ok,
+  leth_cash_out_next,
+  leth_cash_gems,
+  leth_naive_i64_add,
+  leth_test_suite
+}

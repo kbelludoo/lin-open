@@ -50,6 +50,10 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(body, "vat_dai") > 0) { ^"REJ_RUST_VATDAI" };
+  ?(rg_count_lit(body, "vat_debt") > 0) { ^"REJ_RUST_VATDEBT" };
+  ?(rg_count_lit(body, "cure_tell") > 0) { ^"REJ_RUST_CURETELL" };
   ^"OK";
 }
 
@@ -66,6 +70,23 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_wide = "pub fn thaw_debt(d: i128) -> u64";
+  body_wide = "let z = d as u64;";
+  r3 = rs_reason(sig_wide, body_wide);
+  ?(starts_lit(r3, 0, "REJ_RUST_WIDE_INT") == 0) { ^0 };
+
+  body_dai = "let d = vat_dai(vow);";
+  r4 = rs_reason(sig_ok, body_dai);
+  ?(starts_lit(r4, 0, "REJ_RUST_VATDAI") == 0) { ^0 };
+
+  body_debt = "let d = vat_debt();";
+  r5 = rs_reason(sig_ok, body_debt);
+  ?(starts_lit(r5, 0, "REJ_RUST_VATDEBT") == 0) { ^0 };
+
+  body_cure = "let t = cure_tell();";
+  r6 = rs_reason(sig_ok, body_cure);
+  ?(starts_lit(r6, 0, "REJ_RUST_CURETELL") == 0) { ^0 };
 
   ^1;
 }

@@ -1,0 +1,63 @@
+@RULEL:MAKER_END_THAW_PACK_CLONE_LIN:1.0.0
+@CHALLENGE_ID="LIN-MAKER-END-THAW-PACK"
+@TITLE="Clone-lin of Maker End thaw/pack/cash-bag with C11 Compiler 0 proofs"
+@STATUS="EXPERIMENTAL_UINT64_SCALE"
+@DATE="2026-12-11"
+@CLONE_LIN="https://github.com/kbelludoo/clone-lin-maker-end-thaw"
+
+~R{.s=spec .u=upstream .l=lin .c=compiler0 .p=proofs .n=non_goals .v=verdict}
+
+.s{
+  purpose="transpile MakerDAO End thaw/pack/cash bag-cap math into deterministic LIN, compile in memory with C11 compiler 0, and publish only auditable results in lin-open"
+  class="EXPERIMENTAL"
+  class_definition="TOY = sized down for teaching | EXPERIMENTAL = real published algorithm on a deliberately reduced operand width | REAL_WORLD = as deployed on Ethereum mainnet"
+  operand_width="uint64 inputs, wrap-detect add/mul plus independent __int128; Solidity uint256 is NOT claimed"
+  commercial_hook="End.thaw freezes outstanding DAI after the settlement wait; pack bags DAI; cash is capped by the bag. Making when/wait/now/vow_dai/sys_debt/cure/bag/out arguments and replacing wrapping i64 mul with fail-closed mul is an audit improvement, not a TVL claim. Measured: after 3600s wait, 100 DAI packs 1e17 rad; cashing 100 DAI from a 100 DAI bag succeeds; cashing 60 after 50 already out fail-closes."
+}
+
+.u{
+  repo="https://github.com/makerdao/dss"
+  path="src/end.sol"
+  license="AGPL-3.0-or-later"
+  commit="fa4f6630afb0624d04a003e920b0d71a00331d98"
+  git_blob_sha="14e17b195c82bf0266db7bb78252b7b689f8b42f"
+  file_sha256="40eca7c82e6794a4dabfa9b6ae41f177dd3c0bafacefc14f060b88f52667adef"
+  vendored=false
+}
+
+.l{
+  clone="src/lin_maker_end_thaw.lin"
+  transpiler_delta="src/lin_from_solidity.lin REJ_SOLIDITY_VATDAI/VATDEBT/CURETELL/VATMOVE/VATFLUX; src/lin_from_c.lin REJ_C_WIDE_INT/VATDAI/VATDEBT/CURETELL/VATMOVE/VATFLUX; src/lin_from_rust.lin REJ_RUST_WIDE_INT/VATDAI/VATDEBT/CURETELL"
+  improvement_1="live, debt_prev, vow_dai, when, wait, now, sys_debt, cure, bag, out, fix are function arguments, not End/Vat/Cure storage or block.timestamp"
+  improvement_2="add/mul use wrap-detect; 7e18+3e18 fail-closes while naive i64 wraps to -8446744073709551616"
+  improvement_3="thaw while live, before wait, with leftover vow DAI, or with debt already set fail-closes; pack with debt==0 fail-closes"
+  improvement_4="vat.dai, vat.debt, cure.tell, vat.move and vat.flux are not executed; the clone returns debt, bag, rad, cash-ok and gems"
+}
+
+.c{
+  host="transpile/c/bin/lin_c0 (C11, no Zig)"
+  in_memory_jit="libtcc via lin_c0 jit / roundtrip-jit"
+  oracle="test/oracles/maker_end_thaw_c11.c (gcc -O2 -std=c11, wrap-detect XOR __int128)"
+  kernel="test/oracles/maker_end_thaw_kernel.c (pointer-free, eligible for lin_from_c)"
+  gate="make maker-end-thaw-proof"
+}
+
+.p{
+  harness="test/prove_maker_end_thaw_external.py"
+  evidence_json="examples/maker_end_thaw/maker_end_thaw_evidence.json"
+  clone_lin_repo="https://github.com/kbelludoo/clone-lin-maker-end-thaw"
+}
+
+.n{
+  not_claimed_1="full uint256 / mainnet WAD=1e18 / RAY=1e27 parity"
+  not_claimed_2="LIN is faster than the EVM or solc"
+  not_claimed_3="this clone is a production End replacement"
+  not_claimed_4="zk / computational soundness of Merkle receipts"
+  not_claimed_5="LIN replaces Maker, Sky, or the EVM"
+  not_claimed_6="End cage(ilk)/skim/flow (distinct kernel in clone-lin-maker-end)"
+}
+
+.v{
+  method="PINNED_BYTES && C11_WRAP_EQ_I128 && LIN_C0_VM_EQ_C11 && PY_BIGINT && OPTIONAL_JIT_CONSENSUS"
+  on_fail="do not publish a PASS status"
+}

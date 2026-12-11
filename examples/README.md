@@ -172,6 +172,14 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### Maker End thaw/pack/cash-bag clone ([`maker_end_thaw/`](./maker_end_thaw/))
+* **O que faz:** Provas externas (C11 wrap-detect XOR `__int128`, `lin_c0` VM, Python bigint) do clone uint64-scale de `End` settlement (`thaw` debt, `pack` bag, `cash` bag-cap).
+* **Clone-LIN (repo separado):** https://github.com/kbelludoo/clone-lin-maker-end-thaw
+* **Classe:** EXPERIMENTAL. Sem alegação de TVL, uint256, ou substituição do End.
+* **Como reproduzir:** `make maker-end-thaw-proof`
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 
