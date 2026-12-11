@@ -1,5 +1,5 @@
 @LIN:L1c:0.2
-@LIN_FROM_C{version=1 purpose=extract_scalar_and_fixed_int_array_c_functions emits=LIN}
+@LIN_FROM_C{version=1.4 purpose=extract_scalar_and_fixed_int_array_c_functions emits=LIN note="v1.4 fail-close __int128 / ecrecover / median min-max (Chainlink OCR host, not LIN emit)"}
 
 !cfs_kw(nm: string): int {
   ?(starts_lit(nm, 0, "if") == 1 && nm.length == 2){ ^1 };
@@ -40,7 +40,29 @@
   ?(rg_count_lit(sig, "float") > 0 || rg_count_lit(body, "float") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(sig, "double") > 0 || rg_count_lit(body, "double") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(body, "goto") > 0){ ^"REJ_C_GOTO" };
+  ?(rg_count_lit(sig, "__int128") > 0 || rg_count_lit(body, "__int128") > 0){ ^"REJ_C_WIDE_INT" };
+  ?(rg_count_lit(sig, "int192") > 0 || rg_count_lit(body, "int192") > 0){ ^"REJ_C_WIDE_INT" };
+  ?(rg_count_lit(body, "ecrecover") > 0){ ^"REJ_C_ECRECOVER" };
+  ?(rg_count_lit(body, "median is out of min-max range") > 0){ ^"REJ_C_MEDIANRANGE" };
   ^"OK";
+}
+
+!cfs_parse_test_gate(): int {
+  sig_ok = "int oag_median5(int a, int b, int c, int d, int e)";
+  body_ok = "if (a > b) { return 0; } return c;";
+  r1 = cfs_reason(sig_ok, body_ok);
+  ?(r1.length != 2){ ^0 };
+  sig_wide = "int wide(__int128 x)";
+  body_wide = "return (int)x;";
+  r2 = cfs_reason(sig_wide, body_wide);
+  ?(starts_lit(r2, 0, "REJ_C_WIDE_INT") == 0){ ^0 };
+  body_ecr = "return ecrecover(h, v, r, s);";
+  r3 = cfs_reason(sig_ok, body_ecr);
+  ?(starts_lit(r3, 0, "REJ_C_ECRECOVER") == 0){ ^0 };
+  body_mm = "if (median < min_a) { /* median is out of min-max range */ return 0; } return 1;";
+  r4 = cfs_reason(sig_ok, body_mm);
+  ?(starts_lit(r4, 0, "REJ_C_MEDIANRANGE") == 0){ ^0 };
+  ^1;
 }
 
 !cfs_atom_left(s: string, at: int): int {
@@ -756,4 +778,4 @@
   ^out;
 }
 
-=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type}
+=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type, cfs_parse_test_gate}

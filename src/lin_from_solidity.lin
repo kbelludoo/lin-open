@@ -4,7 +4,7 @@
   purpose="extract_pure_math_solidity_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V2"
-  changelog="v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
+  changelog="v2.9: fail-close int192 / ecrecover / median min-max (Chainlink OCR host, not LIN emit). v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
 }
 
 !sol_is_kw(nm: string): int {
@@ -39,6 +39,9 @@
 
 !sol_reason(sig: string, body: string): string {
   ?(rg_count_lit(sig, "payable") > 0) { ^"REJ_SOLIDITY_PAYABLE" };
+  ?(rg_count_lit(sig, "int192") > 0 || rg_count_lit(body, "int192") > 0) { ^"REJ_SOLIDITY_INT192" };
+  ?(rg_count_lit(body, "ecrecover") > 0) { ^"REJ_SOLIDITY_ECRECOVER" };
+  ?(rg_count_lit(body, "median is out of min-max range") > 0) { ^"REJ_SOLIDITY_MEDIANRANGE" };
   ?(rg_count_lit(body, "msg.value") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "msg.sender") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "block.timestamp") > 0) { ^"REJ_SOLIDITY_ENV" };
@@ -64,6 +67,18 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_i192 = "function median(int192[] memory observations) external view returns (int192)";
+  body_i192 = "int192 median = observations[observations.length/2]; return median;";
+  r4 = sol_reason(sig_i192, body_i192);
+  ?(starts_lit(r4, 0, "REJ_SOLIDITY_INT192") == 0) { ^0 };
+  sig_ecr = "function transmit(bytes calldata report) external";
+  body_ecr = "address signer = ecrecover(h, uint8(vs[i])+27, rs[i], ss[i]);";
+  r5 = sol_reason(sig_ecr, body_ecr);
+  ?(starts_lit(r5, 0, "REJ_SOLIDITY_ECRECOVER") == 0) { ^0 };
+  sig_mm = "function transmit(bytes calldata report) external";
+  body_mm = "require(minAnswer <= median && median <= maxAnswer, \"median is out of min-max range\");";
+  r6 = sol_reason(sig_mm, body_mm);
+  ?(starts_lit(r6, 0, "REJ_SOLIDITY_MEDIANRANGE") == 0) { ^0 };
   ^1;
 }
 
