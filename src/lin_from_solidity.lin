@@ -4,7 +4,7 @@
   purpose="extract_pure_math_solidity_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V2"
-  changelog="v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
+  changelog="v2.10: fail-close packed exchangePricesAndConfig / BigMathMinified (Fluid host, not LIN emit). v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
 }
 
 !sol_is_kw(nm: string): int {
@@ -39,6 +39,8 @@
 
 !sol_reason(sig: string, body: string): string {
   ?(rg_count_lit(sig, "payable") > 0) { ^"REJ_SOLIDITY_PAYABLE" };
+  ?(rg_count_lit(sig, "exchangePricesAndConfig") > 0 || rg_count_lit(body, "exchangePricesAndConfig") > 0) { ^"REJ_SOLIDITY_BITPACK" };
+  ?(rg_count_lit(body, "BigMathMinified") > 0) { ^"REJ_SOLIDITY_BIGMATH" };
   ?(rg_count_lit(body, "msg.value") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "msg.sender") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "block.timestamp") > 0) { ^"REJ_SOLIDITY_ENV" };
@@ -64,6 +66,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_pack = "function calcExchangePrices(uint256 exchangePricesAndConfig_) internal view returns (uint256, uint256)";
+  body_pack = "uint256 temp_ = exchangePricesAndConfig_ & X16; return temp_;";
+  r4 = sol_reason(sig_pack, body_pack);
+  ?(starts_lit(r4, 0, "REJ_SOLIDITY_BITPACK") == 0) { ^0 };
+  sig_bm = "function calcRevenue(uint256 totalAmounts_) internal view returns (uint256)";
+  body_bm = "return BigMathMinified.fromBigNumber(totalAmounts_, DEFAULT_EXPONENT_SIZE, DEFAULT_EXPONENT_MASK);";
+  r5 = sol_reason(sig_bm, body_bm);
+  ?(starts_lit(r5, 0, "REJ_SOLIDITY_BIGMATH") == 0) { ^0 };
   ^1;
 }
 

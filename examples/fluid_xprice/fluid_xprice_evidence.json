@@ -1,0 +1,214 @@
+{
+  "schema": "LIN_FLUID_XPRICE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect Fluid xprice add/mul and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Instadapp/fluid-contracts-public liquidityCalcs.sol matches hash pin",
+      "note": "commit=404d73f91e6806f881f8dabeb30494f93f9e99b7 blob=5f637b4a2567ed25af69394d421f28cde5b699d8"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned liquidityCalcs.sol: calcExchangePrices borrow-ceil + supply-floor (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of contracts/libraries/liquidityCalcs.sol",
+      "note": "5f637b4a2567ed25af69394d421f28cde5b699d8"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_fluid_xprice.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "flx_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects packed exchangePricesAndConfig / BigMathMinified",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / exchangePricesAndConfig",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / exchangePricesAndConfig / BigMathMinified",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "27/27 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "27/27 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "borrow40=1200000; supply100=1200000; supply60fee=1108000; ratios=1112500; dt0=1000000; zero=0; inverted=0; tiny=110",
+      "note": "golden=(1200000, 1200000, 1108000, 1112500, 1000000, 0, 0, 110)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Fluid Liquidity exchange-price path (not TVL): half-year 40% borrow ceil 1.00e6->1.20e6 while 10% fee 60% util supply floor 1.00e6->1.108e6 (borrow grows at least as fast)",
+      "note": "unit=int64_scale one=1000000 borrow40=1200000 supply60fee=1108000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes prices/rate/fee/util/dt/ratios as arguments (no packed SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; prices are int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-BITPACK",
+      "status": "PASS",
+      "description": "packed exchangePricesAndConfig is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TIMESTAMP",
+      "status": "PASS",
+      "description": "block.timestamp is not executed; dt is an argument",
+      "note": ""
+    },
+    {
+      "id": "NO-BIGMATH",
+      "status": "PASS",
+      "description": "BigMathMinified is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-PREC12",
+      "status": "PASS",
+      "description": "1e12 EXCHANGE_PRICES_PRECISION is not executed; 1e6 is 1.0",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close packed config / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-BIGMATH",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close BigMathMinified",
+      "note": ""
+    },
+    {
+      "id": "TR-BITPACK",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close host exchangePricesAndConfig",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (fluid_xprice_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host bitpack/bigmath/timestamp or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Instadapp/fluid-contracts-public",
+    "commit": "404d73f91e6806f881f8dabeb30494f93f9e99b7",
+    "path": "contracts/libraries/liquidityCalcs.sol",
+    "git_blob_sha": "5f637b4a2567ed25af69394d421f28cde5b699d8",
+    "file_sha256": "fe6830ff3b2f44cd174b047e973a64a3c8da73607ea13cd306743e68953fc377",
+    "license": "BUSL-1.1",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_fluid_xprice.lin",
+  "c11_oracle": "test/oracles/fluid_xprice_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/fluid_xprice_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "borrow40_half": 1200000,
+    "supply100_half": 1200000,
+    "supply60_fee": 1108000,
+    "comment_ratios": 1112500,
+    "dt0": 1000000,
+    "zero_price": 0,
+    "inverted": 0,
+    "tiny100": 110
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-fluid-xprice",
+  "clone_lin_head": "7e8781aedab3dfc5b810e783e0a3c655acad5d29",
+  "clone_lin_lin_commit": "7e8781aedab3dfc5b810e783e0a3c655acad5d29",
+  "clone_lin_lin_blob": "bb820f07feff3777b52e0b5bbde1540db16eac81",
+  "clone_lin_c_blob": "7da0a67f70e6f7030ffda494cf90a1b4869fee98"
+}

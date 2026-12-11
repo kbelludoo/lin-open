@@ -1,0 +1,61 @@
+@RULEL:FLUID_XPRICE_CLONE_LIN:1.0.0
+@CHALLENGE_ID="LIN-FLUID-XPRICE"
+@TITLE="Clone-lin of Fluid LiquidityCalcs.calcExchangePrices with C11 Compiler 0 proofs"
+@STATUS="EXPERIMENTAL_UINT64_SCALE"
+@DATE="2026-12-11"
+@CLONE_LIN="https://github.com/kbelludoo/clone-lin-fluid-xprice"
+
+~R{.s=spec .u=upstream .l=lin .c=compiler0 .p=proofs .n=non_goals .v=verdict}
+
+.s{
+  purpose="transpile Fluid LiquidityCalcs.calcExchangePrices into deterministic LIN, compile in memory with C11 compiler 0, and publish only auditable results in lin-open"
+  class="EXPERIMENTAL"
+  class_definition="TOY = sized down for teaching | EXPERIMENTAL = real published algorithm on a deliberately reduced operand width | REAL_WORLD = as deployed on Ethereum mainnet"
+  operand_width="uint64-scale; 1e6 is 1.0 (not Solidity 1e12 EXCHANGE_PRICES_PRECISION); FOUR=1e4 and YEAR=31536000 kept"
+  commercial_hook="Fluid Liquidity converts raw supply/borrow shares via these exchange prices; borrow-ceil vs supply-floor is the protocol solvency bias, not TVL"
+}
+
+.u{
+  repo="https://github.com/Instadapp/fluid-contracts-public"
+  path="contracts/libraries/liquidityCalcs.sol"
+  license="BUSL-1.1"
+  commit="404d73f91e6806f881f8dabeb30494f93f9e99b7"
+  git_blob_sha="5f637b4a2567ed25af69394d421f28cde5b699d8"
+  file_sha256="fe6830ff3b2f44cd174b047e973a64a3c8da73607ea13cd306743e68953fc377"
+  vendored=false
+}
+
+.l{
+  clone="src/lin_fluid_xprice.lin"
+  transpiler_delta="src/lin_from_solidity.lin: REJ_SOLIDITY_BITPACK/BIGMATH; src/lin_from_c.lin: REJ_C_WIDE_INT/BITPACK/BIGMATH + cfs_parse_test_gate; src/lin_from_rust.lin: REJ_RUST_WIDE_INT/BITPACK"
+  improvement_1="prices/rate/fee/util/dt/ratios are arguments; packed exchangePricesAndConfig SLOADs and block.timestamp are not executed"
+  improvement_2="inverted 1e27 interest-free-majority ratios fail-close to 0 instead of a 1e27 host scale"
+  improvement_3="wrapping i64 add/mul of 7e18+3e18 fail-close; naive signed add wraps"
+  improvement_4="borrow increase rounds up; supply increase rounds down (protocol solvency bias) on uint64-scale FOUR"
+}
+
+.c{
+  host="transpile/c/bin/lin_c0 (C11, no Zig)"
+  in_memory_jit="libtcc via lin_c0 jit / roundtrip-jit"
+  oracle="test/oracles/fluid_xprice_c11.c (gcc -O2 -std=c11, wrap-detect XOR __int128)"
+  gate="make fluid-xprice-proof"
+}
+
+.p{
+  harness="test/prove_fluid_xprice_external.py"
+  evidence_json="examples/fluid_xprice/fluid_xprice_evidence.json"
+  clone_lin_repo="https://github.com/kbelludoo/clone-lin-fluid-xprice"
+}
+
+.n{
+  not_claimed_1="packed uint256 exchangePricesAndConfig / block.timestamp / BigMathMinified / 1e12 precision / 1e27 inverted ratios execution"
+  not_claimed_2="LIN replacing Fluid, Instadapp, or the EVM"
+  not_claimed_3="TVL or dollar savings"
+  not_claimed_4="zk / computational soundness of Merkle receipts"
+  not_claimed_5="mainnet uint256 / live Liquidity SLOADs / DEX vault math"
+}
+
+.v{
+  method="PINNED_BYTES && C11_WRAP_EQ_I128 && LIN_C0_VM_EQ_C11 && OPTIONAL_JIT_CONSENSUS"
+  on_fail="do not publish a PASS status"
+}

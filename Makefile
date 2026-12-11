@@ -305,7 +305,11 @@ else
 	@python3 test/prove_all_claims_external.py --iterations 10000
 endif
 
-.PHONY: compound-jumprate-proof independent-reproof
+.PHONY: compound-jumprate-proof independent-reproof fluid-xprice-proof
+fluid-xprice-proof: c0
+	@chmod +x test/prove_fluid_xprice_external.py
+	@python3 test/prove_fluid_xprice_external.py
+
 compound-jumprate-proof: c0
 	@chmod +x test/verify_compound_jumprate.sh test/prove_compound_jumprate_external.py
 	@test/verify_compound_jumprate.sh
