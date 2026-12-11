@@ -1,0 +1,210 @@
+{
+  "schema": "LIN_MAKER_LITEPSM_FILE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect LitePSM file mul/add and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned sky-ecosystem/dss-lite-psm DssLitePsm.sol matches hash pin",
+      "note": "commit=dbf0022225f645f5697e5517d0cf00810471bccf blob=8e18705eed287cfdf7f6b6e0a74b398b792cc243"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned DssLitePsm.sol: file tin/tout/buf, HALTED, wards, emit File (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of src/DssLitePsm.sol",
+      "note": "8e18705eed287cfdf7f6b6e0a74b398b792cc243"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_maker_litepsm_file.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "psmf_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects wards / type(uint256).max / file(bytes32)",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / wards / psm_file",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / wards / psm_file_host",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "32/32 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "32/32 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "tin 0.1%=1e6; tin0=0; tin WAD=1e9; over=0; tin HALTED=-1; tout HALTED=-1; buf=50e9; buf HALTED fail; no-auth=0; unknown=0",
+      "note": "golden=(1000000, 0, 1000000000, 0, -1, -1, 50000000000, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Sky LitePSM governance file (not TVL): tin 0.1% writes 1e6; HALTED sentinel -1 stops sell; buf 50e9 has no WAD cap; unauthorized and tin>WAD fail-close",
+      "note": "unit=WAD_1e9 HALTED=-1 tin=1000000 buf=50000000000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes auth/what/data as arguments (no hidden wards SLOADs)",
+      "note": ""
+    },
+    {
+      "id": "NOT-WARDS",
+      "status": "PASS",
+      "description": "clone is file range math, not wards mapping or type(uint256).max",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "file returns next tin/tout/buf only; emit File is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "what is an int code (1=tin,2=tout,3=buf); bytes32 what is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close wards / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-TYPEMAX",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close type(uint256).max (HALTED'=-1 in LIN)",
+      "note": ""
+    },
+    {
+      "id": "TR-PSMFILE",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close file(bytes32) host form",
+      "note": ""
+    },
+    {
+      "id": "TR-WARDS",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close wards[msg.sender] (explicit auth in LIN)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (maker_litepsm_file_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host wards/emit File/bytes32/type(uint256) or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/sky-ecosystem/dss-lite-psm",
+    "commit": "dbf0022225f645f5697e5517d0cf00810471bccf",
+    "path": "src/DssLitePsm.sol",
+    "git_blob_sha": "8e18705eed287cfdf7f6b6e0a74b398b792cc243",
+    "file_sha256": "502eed38778ac29758959cadbb3d2f36aa3af21144e7374483795581a6279ce8",
+    "license": "AGPL-3.0-or-later",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_maker_litepsm_file.lin",
+  "c11_oracle": "test/oracles/maker_litepsm_file_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/maker_litepsm_file_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "tin_bps": 1000000,
+    "tin_zero": 0,
+    "tin_wad": 1000000000,
+    "tin_over": 0,
+    "tin_halted": -1,
+    "tout_halted": -1,
+    "buf_50e9": 50000000000,
+    "buf_halted_fail": 0,
+    "no_auth": 0,
+    "unknown_what": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-maker-litepsm-file",
+  "clone_lin_head": "f2173b38e0e04bf95c4dce2e0ce4008b3f9872da",
+  "clone_lin_lin_commit": "f2173b38e0e04bf95c4dce2e0ce4008b3f9872da",
+  "clone_lin_lin_blob": "6f9c1162ffd8dcf33fb5a00da4acd050cb4068bc",
+  "clone_lin_c_blob": "41a761a29e07e5bfb6657253ff5425420d9aa187"
+}
