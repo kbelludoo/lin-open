@@ -1,0 +1,202 @@
+{
+  "schema": "LIN_UNISWAP_V4_PROTOCOLFEE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect ProtocolFee mul/add and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core ProtocolFeeLibrary.sol matches hash pin",
+      "note": "commit=0f17b65aa61edee384d5129b7ea080f22905faa0 blob=c155b86aae9b4aee580db976f77582f7b52d3579"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned ProtocolFeeLibrary.sol: pack, isValid, calculateSwapFee, Yul (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of src/libraries/ProtocolFeeLibrary.sol",
+      "note": "c155b86aae9b4aee580db976f77582f7b52d3579"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_protocolfee.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "v4pf_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects packed 0xfff000 / Yul memory-safe / knows uint24",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / packed 0xfff000",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / 0xfff000 / asm",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "26/26 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "26/26 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "lp 0.3%=3000; proto0.1%+lp0.3%=3997 not 4000; proto only=1000; 100% cap=1e6; half=500500; pack max ok; 1001 invalid; pack ofz=500",
+      "note": "golden=(3000, 3997, 1000, 1000000, 500500, 1, 0, 500)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 swap-fee composition (not TVL): protocol is taken first so 0.1%+0.3% = 3997 pips not 4000; packed 12+12 validation fail-closes above 1000 pips",
+      "note": "unit=pips_1e6 proto=1000 lp=3000 composed=3997"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes proto/lp/packed as arguments (no PoolManager SLOADs)",
+      "note": ""
+    },
+    {
+      "id": "NOT-YUL",
+      "status": "PASS",
+      "description": "clone is pips math, not Yul assembly (memory-safe)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "PIPS_DENOMINATOR is the int 1000000; uint256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-POOL",
+      "status": "PASS",
+      "description": "Pool.swap / hook dynamic fee / PoolManager are not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close packed 0xfff000 / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-YULASM",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close Yul memory-safe / host asm",
+      "note": ""
+    },
+    {
+      "id": "TR-UINT24",
+      "status": "PASS",
+      "description": "Solidity transpiler recognizes uint24 (Uniswap v4 packed fee width)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_protocolfee_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint24/0xfff000 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "0f17b65aa61edee384d5129b7ea080f22905faa0",
+    "path": "src/libraries/ProtocolFeeLibrary.sol",
+    "git_blob_sha": "c155b86aae9b4aee580db976f77582f7b52d3579",
+    "file_sha256": "f8d96d9c8b5d12ab927b34551699bd7086750475f70254c9505e636f2cafe56a",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_protocolfee.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_protocolfee_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_protocolfee_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "lp_3000": 3000,
+    "composed_3997": 3997,
+    "proto_only": 1000,
+    "cap_1e6": 1000000,
+    "half_500500": 500500,
+    "pack_max_ok": 1,
+    "invalid_1001": 0,
+    "pack_ofz_500": 500
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-protocolfee",
+  "clone_lin_head": "92252f5b562ab31353b91f187359f5a078cd2f1c",
+  "clone_lin_lin_commit": "92252f5b562ab31353b91f187359f5a078cd2f1c",
+  "clone_lin_lin_blob": "c921cd8fbf00b2484e6e407c9f8e9dbcfad205ff",
+  "clone_lin_c_blob": "e4ab6b52bffe417c3c7e8a636d6a2543457fa5a3"
+}

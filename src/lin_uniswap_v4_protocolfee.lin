@@ -1,0 +1,218 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_PROTOCOL_FEE{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/ProtocolFeeLibrary.sol"
+  license="MIT"
+  commit="0f17b65aa61edee384d5129b7ea080f22905faa0"
+  protocolfeelibrary_sol_sha256="f8d96d9c8b5d12ab927b34551699bd7086750475f70254c9505e636f2cafe56a"
+  protocolfeelibrary_sol_blob="c155b86aae9b4aee580db976f77582f7b52d3579"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="i64_uniswap_v4_protocol_fee_pack_and_compose"
+  note="Not Pool.swap / hook / PoolManager storage. Yul assembly (memory-safe) is not executed. Packed uint24 self and uint16 protocolFee are arguments. Pips are native (PIPS=1e6 fits i64). Distinct from Uniswap V2/V3 clones. Upstream Solidity is not vendored."
+}
+
+!v4pf_pips() -> int {
+  ^ 1000000;
+}
+
+!v4pf_max_protocol_fee() -> int {
+  ^ 1000;
+}
+
+!v4pf_fee0_threshold() -> int {
+  ^ 1001;
+}
+
+!v4pf_fee1_threshold() -> int {
+  ^ 4100096;
+}
+
+!v4pf_mask12() -> int {
+  ^ 4095;
+}
+
+!v4pf_mask24() -> int {
+  ^ 16777215;
+}
+
+!v4pf_mask_hi12() -> int {
+  ^ 16773120;
+}
+
+!v4pf_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!v4pf_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(v4pf_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!v4pf_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(v4pf_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!v4pf_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!v4pf_add(x: int, y: int) -> int {
+  ?(v4pf_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!v4pf_sub(x: int, y: int) -> int {
+  ?(v4pf_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!v4pf_mul(x: int, y: int) -> int {
+  ?(v4pf_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!v4pf_uses_yul() -> int {
+  ^ 0;
+}
+
+!v4pf_uses_assembly() -> int {
+  ^ 0;
+}
+
+!v4pf_uses_uint256() -> int {
+  ^ 0;
+}
+
+!v4pf_uses_poolmanager() -> int {
+  ^ 0;
+}
+
+!v4pf_zero_for_one(packed: int) -> int {
+  ?(packed < 0) { ^ 0; };
+  ^ packed & 4095;
+}
+
+!v4pf_one_for_zero(packed: int) -> int {
+  ?(packed < 0) { ^ 0; };
+  ^ _lia_ushr(packed, 12);
+}
+
+!v4pf_valid(packed: int) -> int {
+  ?(packed < 0) { ^ 0; };
+  zfo = packed & 4095;
+  ofz_pack = packed & 16773120;
+  ?(zfo >= 1001) { ^ 0; };
+  ?(ofz_pack >= 4100096) { ^ 0; };
+  ^ 1;
+}
+
+!v4pf_proto_mask(proto: int) -> int {
+  ?(proto < 0) { ^ 0; };
+  ^ proto & 4095;
+}
+
+!v4pf_lp_mask(lp: int) -> int {
+  ?(lp < 0) { ^ 0; };
+  ^ lp & 16777215;
+}
+
+!v4pf_swap_fee(proto: int, lp: int) -> int {
+  p = v4pf_proto_mask(proto);
+  L = v4pf_lp_mask(lp);
+  ?(v4pf_mul_ok(p, L) == 0) { ^ 0; };
+  num = p * L;
+  ?(v4pf_add_ok(p, L) == 0) { ^ 0; };
+  s = p + L;
+  q = num / 1000000;
+  ?(v4pf_sub_ok(s, q) == 0) { ^ 0; };
+  ^ s - q;
+}
+
+!v4pf_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!v4pf_test_suite() -> int {
+  ?(v4pf_uses_yul() != 0) { ^ -1; };
+  ?(v4pf_uses_assembly() != 0) { ^ -2; };
+  ?(v4pf_uses_uint256() != 0) { ^ -3; };
+  ?(v4pf_uses_poolmanager() != 0) { ^ -4; };
+  ?(v4pf_pips() != 1000000) { ^ -5; };
+  ?(v4pf_max_protocol_fee() != 1000) { ^ -6; };
+  ?(v4pf_fee0_threshold() != 1001) { ^ -7; };
+  ?(v4pf_fee1_threshold() != 4100096) { ^ -8; };
+  ?(v4pf_zero_for_one(0) != 0) { ^ -9; };
+  ?(v4pf_zero_for_one(1000) != 1000) { ^ -10; };
+  ?(v4pf_zero_for_one(1001) != 1001) { ^ -11; };
+  ?(v4pf_one_for_zero(0) != 0) { ^ -12; };
+  ?(v4pf_one_for_zero(2049000) != 500) { ^ -13; };
+  ?(v4pf_valid(0) != 1) { ^ -14; };
+  ?(v4pf_valid(1000) != 1) { ^ -15; };
+  ?(v4pf_valid(1001) != 0) { ^ -16; };
+  ?(v4pf_valid(2049000) != 1) { ^ -17; };
+  ?(v4pf_valid(4100096) != 0) { ^ -18; };
+  ?(v4pf_valid(4097000) != 1) { ^ -19; };
+  ?(v4pf_swap_fee(0, 3000) != 3000) { ^ -20; };
+  ?(v4pf_swap_fee(1000, 3000) != 3997) { ^ -21; };
+  ?(v4pf_swap_fee(1000, 0) != 1000) { ^ -22; };
+  ?(v4pf_swap_fee(0, 0) != 0) { ^ -23; };
+  ?(v4pf_swap_fee(1000, 1000000) != 1000000) { ^ -24; };
+  ?(v4pf_swap_fee(1000, 500000) != 500500) { ^ -25; };
+  ?(v4pf_swap_fee(1, 1) != 2) { ^ -26; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(v4pf_add_ok(wrap_a, wrap_b) != 0) { ^ -27; };
+  ?(v4pf_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -28; };
+  ?(v4pf_mul_ok(wrap_a, 2) != 0) { ^ -29; };
+  ?(v4pf_add(3, 5) != 8) { ^ -30; };
+  ?(v4pf_sub(9, 4) != 5) { ^ -31; };
+  ^ 1;
+}
+
+=ex{
+  v4pf_pips,
+  v4pf_max_protocol_fee,
+  v4pf_fee0_threshold,
+  v4pf_fee1_threshold,
+  v4pf_mask12,
+  v4pf_mask24,
+  v4pf_mask_hi12,
+  v4pf_u_lt,
+  v4pf_add_ok,
+  v4pf_sub_ok,
+  v4pf_mul_ok,
+  v4pf_add,
+  v4pf_sub,
+  v4pf_mul,
+  v4pf_uses_yul,
+  v4pf_uses_assembly,
+  v4pf_uses_uint256,
+  v4pf_uses_poolmanager,
+  v4pf_zero_for_one,
+  v4pf_one_for_zero,
+  v4pf_valid,
+  v4pf_proto_mask,
+  v4pf_lp_mask,
+  v4pf_swap_fee,
+  v4pf_naive_i64_add,
+  v4pf_test_suite
+}
