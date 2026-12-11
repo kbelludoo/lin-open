@@ -172,6 +172,13 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### Spark UsdcVault convert/preview ([`spark_usdc_vault/`](./spark_usdc_vault/))
+* **O que faz:** clone experimental uint64-scale de `UsdcVault.convertToShares` / `previewDeposit` / `previewMint` (USDC 6-dec → sUSDS chi, PSM tin/tout). Provas em `make spark-usdc-vault-proof`.
+* **Clone-LIN:** https://github.com/kbelludoo/clone-lin-spark-usdc-vault
+* **Onde o Lin é melhor:** 1 USDC em chi=1.0 converte para **1000000000** shares (sem taxa); com tin=0.1% o `previewDeposit` rende **999000000** shares; mint ceil **1001002** vs floor **1001001**. Não é TVL.
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 

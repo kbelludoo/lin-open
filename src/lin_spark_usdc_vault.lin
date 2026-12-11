@@ -1,0 +1,370 @@
+@LIN:L1c:0.2
+@SPARK_USDC_VAULT{
+  version=1
+  repo="sparkdotfi/spark-vaults"
+  source="src/UsdcVault.sol convertToShares / convertToAssets / previewDeposit / previewMint / previewWithdraw / previewRedeem / _psmGemInToUsdsOut / _psmUsdsOutToGemInRoundingUp / _divup"
+  license="AGPL-3.0-or-later"
+  commit="78d37c8919f0d8c9943db02b9bca7077b6c38c10"
+  suv_sol_sha256="cf100c0d5faefec0576673f53189363ec2e78d02d3730d9d65c7ec1a3794ba57"
+  suv_sol_blob="0a5b3c0bea4cea92da1ef827650fa09d40edf6a6"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_spark_usdc_vault_usdc6_to_susds_chi_psm_tin_tout"
+  note="Not mainnet uint256. Not 1e18 WAD (clone uses WAD'=1e9). Not 10**12 scale (clone uses SCALE=1e3 so 1 USDC 1e6 -> 1e9 USDS'). chi is an argument, not SUsdsLike SLOAD. UUPSUpgradeable, ecrecover, IERC1271 permit, GemLike.transferFrom and type(uint256).max HALTED are not executed. convertToShares ignores PSM fees (EIP-4626 choice in upstream); previewDeposit includes tin. Upstream Solidity is not vendored. Distinct from Spark PSM3 swap quotes and Sky sUSDS convert."
+}
+
+!suv_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!suv_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(suv_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!suv_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(suv_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!suv_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!suv_add(x: int, y: int) -> int {
+  ?(suv_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!suv_sub(x: int, y: int) -> int {
+  ?(suv_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!suv_mul(x: int, y: int) -> int {
+  ?(suv_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!suv_div(a: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(a < 0) { ^ 0; };
+  ^ a / d;
+}
+
+!suv_ceil_div(a: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(a < 0) { ^ 0; };
+  ?(suv_add_ok(a, d - 1) == 0) { ^ 0; };
+  ^ (a + (d - 1)) / d;
+}
+
+!suv_divup(x: int, y: int) -> int {
+  ?(y <= 0) { ^ 0; };
+  ?(x < 0) { ^ 0; };
+  ?(x == 0) { ^ 0; };
+  ?(suv_sub_ok(x, 1) == 0) { ^ 0; };
+  q = (x - 1) / y;
+  ?(suv_add_ok(q, 1) == 0) { ^ 0; };
+  ^ q + 1;
+}
+
+!suv_scale() -> int {
+  ^ 1000;
+}
+
+!suv_wad() -> int {
+  ^ 1000000000;
+}
+
+!suv_ray() -> int {
+  ^ 1000000000;
+}
+
+!suv_usdc() -> int {
+  ^ 1000000;
+}
+
+!suv_chi1() -> int {
+  ^ 1000000000;
+}
+
+!suv_chi105() -> int {
+  ^ 1050000000;
+}
+
+!suv_tin01() -> int {
+  ^ 1000000;
+}
+
+!suv_tout01() -> int {
+  ^ 1000000;
+}
+
+!suv_halted() -> int {
+  ^ 9223372036854775807;
+}
+
+!suv_gem_mul() -> int {
+  ^ 1000000;
+}
+
+!suv_uses_uint256() -> int {
+  ^ 0;
+}
+
+!suv_uses_uups() -> int {
+  ^ 0;
+}
+
+!suv_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!suv_uses_wad18() -> int {
+  ^ 0;
+}
+
+!suv_uses_scale12() -> int {
+  ^ 0;
+}
+
+!suv_uses_uint192() -> int {
+  ^ 0;
+}
+
+!suv_uses_permit() -> int {
+  ^ 0;
+}
+
+!suv_uses_ierc1271() -> int {
+  ^ 0;
+}
+
+!suv_gem_in_to_usds_out(gem: int, tin: int) -> int {
+  ?(gem < 0) { ^ 0; };
+  ?(tin < 0) { ^ 0; };
+  ?(suv_u_lt(tin, suv_wad()) == 0) { ^ 0; };
+  ?(suv_mul_ok(gem, suv_scale()) == 0) { ^ 0; };
+  usds = gem * suv_scale();
+  ?(suv_mul_ok(usds, tin) == 0) { ^ 0; };
+  fee = suv_div(usds * tin, suv_wad());
+  ^ suv_sub(usds, fee);
+}
+
+!suv_gem_out_to_usds_in(gem: int, tout: int) -> int {
+  ?(gem < 0) { ^ 0; };
+  ?(tout < 0) { ^ 0; };
+  ?(tout == suv_halted()) { ^ 0; };
+  ?(suv_mul_ok(gem, suv_scale()) == 0) { ^ 0; };
+  usds = gem * suv_scale();
+  ?(suv_mul_ok(usds, tout) == 0) { ^ 0; };
+  fee = suv_div(usds * tout, suv_wad());
+  ^ suv_add(usds, fee);
+}
+
+!suv_usds_in_to_gem_out(usds: int, tout: int) -> int {
+  ?(usds < 0) { ^ 0; };
+  ?(tout < 0) { ^ 0; };
+  ?(tout == suv_halted()) { ^ 0; };
+  ?(suv_add_ok(suv_wad(), tout) == 0) { ^ 0; };
+  den = suv_wad() + tout;
+  ?(suv_mul_ok(usds, suv_gem_mul()) == 0) { ^ 0; };
+  ^ suv_div(usds * suv_gem_mul(), den);
+}
+
+!suv_usds_out_to_gem_in_up(usds: int, tin: int) -> int {
+  ?(usds < 0) { ^ 0; };
+  ?(tin < 0) { ^ 0; };
+  ?(suv_u_lt(tin, suv_wad()) == 0) { ^ 0; };
+  ?(suv_sub_ok(suv_wad(), tin) == 0) { ^ 0; };
+  den = suv_wad() - tin;
+  ?(suv_mul_ok(usds, suv_gem_mul()) == 0) { ^ 0; };
+  ^ suv_divup(usds * suv_gem_mul(), den);
+}
+
+!suv_usds_out_to_gem_in_down(usds: int, tin: int) -> int {
+  ?(usds < 0) { ^ 0; };
+  ?(tin < 0) { ^ 0; };
+  ?(suv_u_lt(tin, suv_wad()) == 0) { ^ 0; };
+  ?(suv_sub_ok(suv_wad(), tin) == 0) { ^ 0; };
+  den = suv_wad() - tin;
+  ?(suv_mul_ok(usds, suv_gem_mul()) == 0) { ^ 0; };
+  ^ suv_div(usds * suv_gem_mul(), den);
+}
+
+!suv_to_shares(usds: int, chi: int) -> int {
+  ?(usds < 0) { ^ 0; };
+  ?(chi <= 0) { ^ 0; };
+  ?(suv_mul_ok(usds, suv_ray()) == 0) { ^ 0; };
+  ^ suv_div(usds * suv_ray(), chi);
+}
+
+!suv_to_assets(shares: int, chi: int) -> int {
+  ?(shares < 0) { ^ 0; };
+  ?(chi <= 0) { ^ 0; };
+  ?(suv_mul_ok(shares, chi) == 0) { ^ 0; };
+  ^ suv_div(shares * chi, suv_ray());
+}
+
+!suv_preview_mint_usds(shares: int, chi: int) -> int {
+  ?(shares < 0) { ^ 0; };
+  ?(chi <= 0) { ^ 0; };
+  ?(suv_mul_ok(shares, chi) == 0) { ^ 0; };
+  ^ suv_divup(shares * chi, suv_ray());
+}
+
+!suv_preview_withdraw_shares(usds: int, chi: int) -> int {
+  ?(usds < 0) { ^ 0; };
+  ?(chi <= 0) { ^ 0; };
+  ?(suv_mul_ok(usds, suv_ray()) == 0) { ^ 0; };
+  ^ suv_divup(usds * suv_ray(), chi);
+}
+
+!suv_convert_to_shares(assets: int, chi: int) -> int {
+  ?(suv_mul_ok(assets, suv_scale()) == 0) { ^ 0; };
+  ^ suv_to_shares(assets * suv_scale(), chi);
+}
+
+!suv_convert_to_assets(shares: int, chi: int) -> int {
+  usds = suv_to_assets(shares, chi);
+  ^ suv_div(usds, suv_scale());
+}
+
+!suv_preview_deposit(assets: int, tin: int, chi: int) -> int {
+  usds = suv_gem_in_to_usds_out(assets, tin);
+  ?(usds == 0 && assets != 0) { ^ 0; };
+  ^ suv_to_shares(usds, chi);
+}
+
+!suv_preview_mint(shares: int, tin: int, chi: int) -> int {
+  usds = suv_preview_mint_usds(shares, chi);
+  ?(usds == 0 && shares != 0) { ^ 0; };
+  ^ suv_usds_out_to_gem_in_up(usds, tin);
+}
+
+!suv_preview_withdraw(assets: int, tout: int, chi: int) -> int {
+  usds = suv_gem_out_to_usds_in(assets, tout);
+  ?(usds == 0 && assets != 0) { ^ 0; };
+  ^ suv_preview_withdraw_shares(usds, chi);
+}
+
+!suv_preview_redeem(shares: int, tout: int, chi: int) -> int {
+  usds = suv_to_assets(shares, chi);
+  ?(usds == 0 && shares != 0) { ^ 0; };
+  ^ suv_usds_in_to_gem_out(usds, tout);
+}
+
+!suv_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!suv_test_suite() -> int {
+  ?(suv_uses_uint256() != 0) { ^ -1; };
+  ?(suv_uses_uups() != 0) { ^ -2; };
+  ?(suv_uses_ecrecover() != 0) { ^ -3; };
+  ?(suv_uses_wad18() != 0) { ^ -4; };
+  ?(suv_uses_scale12() != 0) { ^ -5; };
+  ?(suv_uses_uint192() != 0) { ^ -6; };
+  ?(suv_uses_permit() != 0) { ^ -7; };
+  ?(suv_uses_ierc1271() != 0) { ^ -8; };
+  ?(suv_scale() != 1000) { ^ -9; };
+  ?(suv_wad() != 1000000000) { ^ -10; };
+  ?(suv_ray() != 1000000000) { ^ -11; };
+  ?(suv_usdc() != 1000000) { ^ -12; };
+  ?(suv_convert_to_shares(1000000, 1000000000) != 1000000000) { ^ -13; };
+  ?(suv_convert_to_shares(1000000, 1050000000) != 952380952) { ^ -14; };
+  ?(suv_convert_to_assets(1000000000, 1050000000) != 1050000) { ^ -15; };
+  ?(suv_convert_to_assets(1000000000, 1000000000) != 1000000) { ^ -16; };
+  ?(suv_preview_deposit(1000000, 0, 1000000000) != 1000000000) { ^ -17; };
+  ?(suv_preview_deposit(1000000, 1000000, 1000000000) != 999000000) { ^ -18; };
+  ?(suv_preview_deposit(1000000, 1000000, 1050000000) != 951428571) { ^ -19; };
+  ?(suv_preview_mint(1000000000, 0, 1000000000) != 1000000) { ^ -20; };
+  ?(suv_preview_mint(1000000000, 1000000, 1000000000) != 1001002) { ^ -21; };
+  ?(suv_preview_mint(1000000000, 1000000, 1050000000) != 1051052) { ^ -22; };
+  ?(suv_preview_redeem(1000000000, 0, 1000000000) != 1000000) { ^ -23; };
+  ?(suv_preview_redeem(1000000000, 1000000, 1000000000) != 999000) { ^ -24; };
+  ?(suv_preview_redeem(1000000000, 1000000, 1050000000) != 1048951) { ^ -25; };
+  ?(suv_preview_withdraw(1000000, 0, 1000000000) != 1000000000) { ^ -26; };
+  ?(suv_preview_withdraw(1000000, 1000000, 1000000000) != 1001000000) { ^ -27; };
+  ?(suv_usds_out_to_gem_in_down(1000000000, 1000000) != 1001001) { ^ -28; };
+  ?(suv_preview_deposit(1000000, 1000000000, 1000000000) != 0) { ^ -29; };
+  ?(suv_preview_redeem(1000000000, 9223372036854775807, 1000000000) != 0) { ^ -30; };
+  ?(suv_convert_to_shares(0, 1000000000) != 0) { ^ -31; };
+  ?(suv_convert_to_shares(1000000, 0) != 0) { ^ -32; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(suv_add_ok(wrap_a, wrap_b) != 0) { ^ -33; };
+  ?(suv_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -34; };
+  ?(suv_mul_ok(wrap_a, 2) != 0) { ^ -35; };
+  ?(suv_add(3, 5) != 8) { ^ -36; };
+  ?(suv_sub(9, 4) != 5) { ^ -37; };
+  ?(suv_mul_ok(10000000000, 1000) != 1) { ^ -38; };
+  ?(suv_mul_ok(10000000000000, 1000000000) != 0) { ^ -39; };
+  ?(suv_convert_to_shares(10000000000, 1000000000) != 0) { ^ -40; };
+  ^ 1;
+}
+
+=ex{
+  suv_u_lt,
+  suv_add_ok,
+  suv_sub_ok,
+  suv_mul_ok,
+  suv_add,
+  suv_sub,
+  suv_mul,
+  suv_div,
+  suv_ceil_div,
+  suv_divup,
+  suv_scale,
+  suv_wad,
+  suv_ray,
+  suv_usdc,
+  suv_chi1,
+  suv_chi105,
+  suv_tin01,
+  suv_tout01,
+  suv_halted,
+  suv_gem_mul,
+  suv_uses_uint256,
+  suv_uses_uups,
+  suv_uses_ecrecover,
+  suv_uses_wad18,
+  suv_uses_scale12,
+  suv_uses_uint192,
+  suv_uses_permit,
+  suv_uses_ierc1271,
+  suv_gem_in_to_usds_out,
+  suv_gem_out_to_usds_in,
+  suv_usds_in_to_gem_out,
+  suv_usds_out_to_gem_in_up,
+  suv_usds_out_to_gem_in_down,
+  suv_to_shares,
+  suv_to_assets,
+  suv_preview_mint_usds,
+  suv_preview_withdraw_shares,
+  suv_convert_to_shares,
+  suv_convert_to_assets,
+  suv_preview_deposit,
+  suv_preview_mint,
+  suv_preview_withdraw,
+  suv_preview_redeem,
+  suv_naive_i64_add,
+  suv_test_suite
+}

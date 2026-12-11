@@ -1,0 +1,61 @@
+@RULEL:SPARK_USDC_VAULT_CLONE_LIN:1.0.0
+@CHALLENGE_ID="LIN-SPARK-USDC-VAULT"
+@TITLE="Clone-lin of Spark UsdcVault convert/preview with C11 Compiler 0 proofs"
+@STATUS="EXPERIMENTAL_UINT64_SCALE"
+@DATE="2026-12-11"
+@CLONE_LIN="https://github.com/kbelludoo/clone-lin-spark-usdc-vault"
+
+~R{.s=spec .u=upstream .l=lin .c=compiler0 .p=proofs .n=non_goals .v=verdict}
+
+.s{
+  purpose="transpile Spark UsdcVault convertToShares / previewDeposit / previewMint / PSM gem-usds adapters into deterministic LIN, compile in memory with C11 compiler 0, and publish only auditable results in lin-open"
+  class="EXPERIMENTAL"
+  class_definition="TOY = sized down for teaching | EXPERIMENTAL = real published algorithm on a deliberately reduced operand width | REAL_WORLD = as deployed on Ethereum mainnet"
+  operand_width="uint64-scale; USDC keeps 1e6; SCALE=1e3 not 10**12; WAD'/RAY' 1e9 is 1.0 (not Solidity 1e18/1e27)"
+  commercial_hook="Spark sUSDC vault wraps USDC 6-dec into sUSDS chi. convertToShares ignores PSM fees; previewDeposit subtracts tin. Not TVL."
+}
+
+.u{
+  repo="https://github.com/sparkdotfi/spark-vaults"
+  path="src/UsdcVault.sol"
+  license="AGPL-3.0-or-later"
+  commit="78d37c8919f0d8c9943db02b9bca7077b6c38c10"
+  git_blob_sha="0a5b3c0bea4cea92da1ef827650fa09d40edf6a6"
+  file_sha256="cf100c0d5faefec0576673f53189363ec2e78d02d3730d9d65c7ec1a3794ba57"
+  vendored=false
+}
+
+.l{
+  clone="src/lin_spark_usdc_vault.lin"
+  transpiler_delta="src/lin_from_solidity.lin: REJ_SOLIDITY_ECRECOVER/UUPS/IERC1271/PERMIT/UINT192/UINT256_MAX/WAD18/SCALE12; src/lin_from_c.lin: REJ_C_WIDE_INT/ECRECOVER/UUPS/UINT192/WAD18/SCALE12 + cfs_parse_test_gate; src/lin_from_rust.lin: REJ_RUST_WIDE_INT/ECRECOVER/UUPS"
+  improvement_1="USDC amounts, tin/tout and chi are arguments; SUsdsLike SLOADs, GemLike.transferFrom and UUPS auth are not executed"
+  improvement_2="10**12 scale and 1e18 WAD fail-close at the host transpiler; clone uses SCALE=1e3 and WAD'=1e9"
+  improvement_3="wrapping i64 add/mul of 7e18+3e18 fail-close; naive signed add wraps"
+  improvement_4="previewMint uses Solidity _divup ceil; usds_out_to_gem_in_down is the matching floor (1001002 vs 1001001 at tin=0.1%)"
+}
+
+.c{
+  host="transpile/c/bin/lin_c0 (C11, no Zig)"
+  in_memory_jit="libtcc via lin_c0 jit / roundtrip-jit"
+  oracle="test/oracles/spark_usdc_vault_c11.c (gcc -O2 -std=c11, wrap-detect XOR __int128)"
+  gate="make spark-usdc-vault-proof"
+}
+
+.p{
+  harness="test/prove_spark_usdc_vault_external.py"
+  evidence_json="examples/spark_usdc_vault/spark_usdc_vault_evidence.json"
+  clone_lin_repo="https://github.com/kbelludoo/clone-lin-spark-usdc-vault"
+}
+
+.n{
+  not_claimed_1="UUPSUpgradeable / ecrecover / IERC1271 permit / 1e18 WAD / 10**12 / uint192 chi / type(uint256).max execution"
+  not_claimed_2="LIN replacing Spark, Sky, or the EVM"
+  not_claimed_3="TVL or dollar savings"
+  not_claimed_4="zk / computational soundness of Merkle receipts"
+  not_claimed_5="mainnet uint256 / live vault SLOADs / deposit-withdraw beyond explicit convert/preview"
+}
+
+.v{
+  method="PINNED_BYTES && C11_WRAP_EQ_I128 && LIN_C0_VM_EQ_C11 && OPTIONAL_JIT_CONSENSUS"
+  on_fail="do not publish a PASS status"
+}

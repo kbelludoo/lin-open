@@ -46,6 +46,14 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(body, "ecrecover") > 0 || rg_count_lit(sig, "ecrecover") > 0) { ^"REJ_SOLIDITY_ECRECOVER" };
+  ?(rg_count_lit(sig, "UUPSUpgradeable") > 0 || rg_count_lit(body, "UUPSUpgradeable") > 0) { ^"REJ_SOLIDITY_UUPS" };
+  ?(rg_count_lit(sig, "IERC1271") > 0 || rg_count_lit(body, "IERC1271") > 0) { ^"REJ_SOLIDITY_IERC1271" };
+  ?(rg_count_lit(body, "permit(") > 0 || rg_count_lit(sig, "permit(") > 0) { ^"REJ_SOLIDITY_PERMIT" };
+  ?(rg_count_lit(sig, "uint192") > 0 || rg_count_lit(body, "uint192") > 0) { ^"REJ_SOLIDITY_UINT192" };
+  ?(rg_count_lit(body, "type(uint256).max") > 0) { ^"REJ_SOLIDITY_UINT256_MAX" };
+  ?(rg_count_lit(body, "10 ** 18") > 0 || rg_count_lit(body, "10**18") > 0) { ^"REJ_SOLIDITY_WAD18" };
+  ?(rg_count_lit(body, "10 ** 12") > 0 || rg_count_lit(body, "10**12") > 0) { ^"REJ_SOLIDITY_SCALE12" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +72,10 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_host = "function convertToShares(uint256 assets) external view returns (uint256)";
+  body_host = "return assets * 10**12;";
+  r4 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
