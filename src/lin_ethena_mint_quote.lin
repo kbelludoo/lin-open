@@ -1,0 +1,263 @@
+@LIN:L1c:0.2
+@ETHENA_MINT_QUOTE{
+  version=1
+  repo="code-423n4/2023-10-ethena"
+  source="contracts/EthenaMinting.sol verifyRoute / _transferCollateral / belowMaxMintPerBlock / verifyNonce"
+  license="GPL-3.0"
+  commit="9fd8e26fc596601c3359ceac8951740c4d5e09c7"
+  mint_sol_sha256="6681b846cc2307ac6c6944e3661b48151dfa1300baf602a544aea39a3aedaf33"
+  mint_sol_blob="32da3a5bd653dd9eac723abd7e0988c86488d2e4"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_ethena_minting_route_bps_split_block_cap_nonce_bit"
+  note="Not mainnet uint256. Not ECDSA/EIP712/keccak. Not EnumerableSet/mapping/SafeERC20. Not block.number/block.timestamp. Not uint64(nonce) truncation of a 256-bit nonce. Route ratios and amounts are arguments. BPS=10000 is exact. Dust of floor(amount*ratio/10000) goes to the last custodian. Nonce bits 63..255 fail-close (signed i64). Distinct from Ethena StakedUSDe vest+convert. Upstream Solidity is not vendored."
+}
+
+!emq_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!emq_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(emq_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!emq_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(emq_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!emq_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!emq_add(x: int, y: int) -> int {
+  ?(emq_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!emq_sub(x: int, y: int) -> int {
+  ?(emq_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!emq_mul(x: int, y: int) -> int {
+  ?(emq_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!emq_div(a: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(a < 0) { ^ 0; };
+  ^ a / d;
+}
+
+!emq_bps() -> int {
+  ^ 10000;
+}
+
+!emq_uses_uint256() -> int {
+  ^ 0;
+}
+
+!emq_uses_ecdsa() -> int {
+  ^ 0;
+}
+
+!emq_uses_eip712() -> int {
+  ^ 0;
+}
+
+!emq_uses_mapping() -> int {
+  ^ 0;
+}
+
+!emq_uses_enumerable() -> int {
+  ^ 0;
+}
+
+!emq_uses_blocknum() -> int {
+  ^ 0;
+}
+
+!emq_route2_ok(r0: int, r1: int) -> int {
+  ?(r0 <= 0) { ^ 0; };
+  ?(r1 <= 0) { ^ 0; };
+  ?(emq_add_ok(r0, r1) == 0) { ^ 0; };
+  ?(r0 + r1 != emq_bps()) { ^ 0; };
+  ^ 1;
+}
+
+!emq_route3_ok(r0: int, r1: int, r2: int) -> int {
+  ?(r0 <= 0) { ^ 0; };
+  ?(r1 <= 0) { ^ 0; };
+  ?(r2 <= 0) { ^ 0; };
+  ?(emq_add_ok(r0, r1) == 0) { ^ 0; };
+  s = r0 + r1;
+  ?(emq_add_ok(s, r2) == 0) { ^ 0; };
+  ?(s + r2 != emq_bps()) { ^ 0; };
+  ^ 1;
+}
+
+!emq_leg(amount: int, ratio: int) -> int {
+  ?(amount <= 0) { ^ 0; };
+  ?(ratio <= 0) { ^ 0; };
+  ?(emq_u_lt(emq_bps(), ratio) == 1) { ^ 0; };
+  ?(emq_mul_ok(amount, ratio) == 0) { ^ 0; };
+  ^ emq_div(amount * ratio, emq_bps());
+}
+
+!emq_last2(amount: int, r0: int) -> int {
+  ?(emq_route2_ok(r0, emq_sub(emq_bps(), r0)) == 0) { ^ 0; };
+  a0 = emq_leg(amount, r0);
+  ^ emq_sub(amount, a0);
+}
+
+!emq_last3(amount: int, r0: int, r1: int) -> int {
+  r2 = emq_sub(emq_bps(), emq_add(r0, r1));
+  ?(emq_route3_ok(r0, r1, r2) == 0) { ^ 0; };
+  a0 = emq_leg(amount, r0);
+  a1 = emq_leg(amount, r1);
+  ?(emq_add_ok(a0, a1) == 0) { ^ 0; };
+  ^ emq_sub(amount, a0 + a1);
+}
+
+!emq_cap_ok(used: int, add: int, cap: int) -> int {
+  ?(used < 0) { ^ 0; };
+  ?(add <= 0) { ^ 0; };
+  ?(cap < 0) { ^ 0; };
+  ?(emq_add_ok(used, add) == 0) { ^ 0; };
+  nxt = used + add;
+  ?(emq_u_lt(cap, nxt) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!emq_mint_next(used: int, add: int, cap: int) -> int {
+  ?(emq_cap_ok(used, add, cap) == 0) { ^ 0; };
+  ^ used + add;
+}
+
+!emq_nonce_slot(nonce: int) -> int {
+  ?(nonce <= 0) { ^ 0; };
+  ^ emq_div(nonce, 256);
+}
+
+!emq_nonce_bit(nonce: int) -> int {
+  ?(nonce <= 0) { ^ 0; };
+  k = nonce - emq_mul(emq_div(nonce, 256), 256);
+  ?(k < 0) { ^ 0; };
+  ?(emq_u_lt(62, k) == 1) { ^ 0; };
+  ^ _lia_shl(1, k);
+}
+
+!emq_nonce_seen(bitmap: int, nonce: int) -> int {
+  ?(bitmap < 0) { ^ 0; };
+  bit = emq_nonce_bit(nonce);
+  ?(bit == 0) { ^ 0; };
+  ?(bitmap & bit != 0) { ^ 1; };
+  ^ 0;
+}
+
+!emq_nonce_mark(bitmap: int, nonce: int) -> int {
+  ?(emq_nonce_seen(bitmap, nonce) == 1) { ^ 0; };
+  bit = emq_nonce_bit(nonce);
+  ?(bit == 0) { ^ 0; };
+  ?(bitmap < 0) { ^ 0; };
+  ^ bitmap | bit;
+}
+
+!emq_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!emq_test_suite() -> int {
+  ?(emq_uses_uint256() != 0) { ^ -1; };
+  ?(emq_uses_ecdsa() != 0) { ^ -2; };
+  ?(emq_uses_eip712() != 0) { ^ -3; };
+  ?(emq_uses_mapping() != 0) { ^ -4; };
+  ?(emq_uses_enumerable() != 0) { ^ -5; };
+  ?(emq_uses_blocknum() != 0) { ^ -6; };
+  ?(emq_bps() != 10000) { ^ -7; };
+  ?(emq_route2_ok(7000, 3000) != 1) { ^ -8; };
+  ?(emq_route2_ok(7000, 2999) != 0) { ^ -9; };
+  ?(emq_route2_ok(0, 10000) != 0) { ^ -10; };
+  ?(emq_route3_ok(3333, 3333, 3334) != 1) { ^ -11; };
+  ?(emq_route3_ok(3333, 3333, 3333) != 0) { ^ -12; };
+  ?(emq_leg(1000000, 7000) != 700000) { ^ -13; };
+  ?(emq_last2(1000000, 7000) != 300000) { ^ -14; };
+  ?(emq_leg(100, 3333) != 33) { ^ -15; };
+  ?(emq_last3(100, 3333, 3333) != 34) { ^ -16; };
+  ?(emq_leg(1, 1) != 0) { ^ -17; };
+  ?(emq_last2(1, 1) != 1) { ^ -18; };
+  ?(emq_cap_ok(800, 200, 1000) != 1) { ^ -19; };
+  ?(emq_cap_ok(900, 200, 1000) != 0) { ^ -20; };
+  ?(emq_mint_next(800, 200, 1000) != 1000) { ^ -21; };
+  ?(emq_mint_next(900, 200, 1000) != 0) { ^ -22; };
+  ?(emq_nonce_slot(1) != 0) { ^ -23; };
+  ?(emq_nonce_bit(1) != 2) { ^ -24; };
+  ?(emq_nonce_slot(256) != 1) { ^ -25; };
+  ?(emq_nonce_bit(256) != 1) { ^ -26; };
+  ?(emq_nonce_seen(0, 1) != 0) { ^ -27; };
+  ?(emq_nonce_mark(0, 1) != 2) { ^ -28; };
+  ?(emq_nonce_seen(2, 1) != 1) { ^ -29; };
+  ?(emq_nonce_mark(2, 1) != 0) { ^ -30; };
+  ?(emq_nonce_bit(0) != 0) { ^ -31; };
+  ?(emq_nonce_slot(0) != 0) { ^ -32; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(emq_add_ok(wrap_a, wrap_b) != 0) { ^ -33; };
+  ?(emq_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -34; };
+  ?(emq_mul_ok(wrap_a, 2) != 0) { ^ -35; };
+  ?(emq_leg(wrap_a, 7000) != 0) { ^ -36; };
+  ?(emq_cap_ok(wrap_a, wrap_b, wrap_a) != 0) { ^ -37; };
+  ?(emq_add(3, 5) != 8) { ^ -38; };
+  ?(emq_sub(9, 4) != 5) { ^ -39; };
+  ^ 1;
+}
+
+=ex{
+  emq_u_lt,
+  emq_add_ok,
+  emq_sub_ok,
+  emq_mul_ok,
+  emq_add,
+  emq_sub,
+  emq_mul,
+  emq_div,
+  emq_bps,
+  emq_uses_uint256,
+  emq_uses_ecdsa,
+  emq_uses_eip712,
+  emq_uses_mapping,
+  emq_uses_enumerable,
+  emq_uses_blocknum,
+  emq_route2_ok,
+  emq_route3_ok,
+  emq_leg,
+  emq_last2,
+  emq_last3,
+  emq_cap_ok,
+  emq_mint_next,
+  emq_nonce_slot,
+  emq_nonce_bit,
+  emq_nonce_seen,
+  emq_nonce_mark,
+  emq_naive_i64_add,
+  emq_test_suite
+}

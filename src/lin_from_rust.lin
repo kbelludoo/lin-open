@@ -50,6 +50,10 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "u128") > 0 || rg_count_lit(body, "u128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(body, "ECDSA") > 0 || rg_count_lit(sig, "ECDSA") > 0 || rg_count_lit(body, "ecrecover") > 0) { ^"REJ_RUST_ECDSA" };
+  ?(rg_count_lit(body, "EIP712") > 0 || rg_count_lit(sig, "EIP712") > 0 || rg_count_lit(body, "keccak256") > 0) { ^"REJ_RUST_EIP712" };
   ^"OK";
 }
 
@@ -66,6 +70,11 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_host = "pub fn mint_quote(amount: u64) -> u64";
+  body_host = "let z: i128 = amount as i128; ECDSA.recover(EIP712)";
+  r3 = rs_reason(sig_host, body_host);
+  ?(starts_lit(r3, 0, "REJ_") == 0) { ^0 };
 
   ^1;
 }

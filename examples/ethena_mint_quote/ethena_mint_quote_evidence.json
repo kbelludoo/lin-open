@@ -1,0 +1,209 @@
+{
+  "schema": "LIN_ETHENA_MINT_QUOTE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect Ethena mint-quote add/mul and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned code-423n4/2023-10-ethena EthenaMinting.sol matches hash pin",
+      "note": "commit=9fd8e26fc596601c3359ceac8951740c4d5e09c7 blob=32da3a5bd653dd9eac723abd7e0988c86488d2e4"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned EthenaMinting.sol: 10000-bps route split + block cap + nonce bitmap (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of contracts/EthenaMinting.sol",
+      "note": "32da3a5bd653dd9eac723abd7e0988c86488d2e4"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_ethena_mint_quote.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "emq_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects ECDSA / EIP712 / EnumerableSet / mapping / SafeERC20 / block.number",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / ECDSA / EIP712",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / ECDSA / EIP712",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "31/31 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "31/31 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "1e6@70/30=700000+300000; 100@3333/3333/3334 dust-last=33+33+34; 1-unit mint dust-to-last; cap 900+200 fail-close; nonce bit(1)=2",
+      "note": "golden=(700000, 300000, 33, 34, 1, 1, 0, 1000, 2)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Ethena USDe mint path (not TVL): a 1_000_000-unit collateral mint at 7000/3000 bps splits 700000+300000 with identity; a 100-unit 3-custodian 3333/3333/3334 split floors 33+33 and sends 34 dust to last; a 1-unit 1-bps first leg floors to 0 so last receives 1; block cap 900+200 against 1000 fail-closes",
+      "note": "unit=int64_scale bps=10000 mint_1e6_70_30=(700000,300000) mint_100_3333s=(33,33,34) cap_reject=900+200>1000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes amount/ratios/used/add/cap/nonce as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; quotes are int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-ECDSA",
+      "status": "PASS",
+      "description": "ECDSA.recover is not executed (signed order quote is an argument)",
+      "note": ""
+    },
+    {
+      "id": "NO-EIP712",
+      "status": "PASS",
+      "description": "EIP712/keccak typed-data is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BLOCKNUM",
+      "status": "PASS",
+      "description": "block.number mintedPerBlock mapping is not executed; used/cap are arguments",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close ECDSA / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-EIP712",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close host EIP712/keccak",
+      "note": ""
+    },
+    {
+      "id": "TR-MAPPING",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping / EnumerableSet",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (ethena_mint_quote_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host ECDSA/EIP712/mapping/EnumerableSet or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/code-423n4/2023-10-ethena",
+    "commit": "9fd8e26fc596601c3359ceac8951740c4d5e09c7",
+    "path": "contracts/EthenaMinting.sol",
+    "git_blob_sha": "32da3a5bd653dd9eac723abd7e0988c86488d2e4",
+    "file_sha256": "6681b846cc2307ac6c6944e3661b48151dfa1300baf602a544aea39a3aedaf33",
+    "license": "GPL-3.0",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_ethena_mint_quote.lin",
+  "c11_oracle": "test/oracles/ethena_mint_quote_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/ethena_mint_quote_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "leg_1e6_7000": 700000,
+    "last2_1e6_7000": 300000,
+    "leg_100_3333": 33,
+    "last3_100_3333_3333": 34,
+    "dust_last2_1_1": 1,
+    "cap_ok_800_200_1000": 1,
+    "cap_reject_900_200_1000": 0,
+    "mint_next_800_200_1000": 1000,
+    "nonce_bit_1": 2
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-ethena-mint-quote",
+  "clone_lin_head": "adc767dcf34813a6cc62568adcb0218c339974b3",
+  "clone_lin_lin_commit": "adc767dcf34813a6cc62568adcb0218c339974b3",
+  "clone_lin_lin_blob": "3d2de7315d56a53deeacc35aa88cc75c35c6ae2a",
+  "clone_lin_c_blob": "b71d57ea038ecd1eca2487be5ee1d5ff7aa1f0e7"
+}
