@@ -1,0 +1,209 @@
+{
+  "schema": "LIN_SPARK_SSR_ORACLE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect Spark SSR oracle add/mul and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned sky-ecosystem/xchain-ssr-oracle SSROracleBase.sol matches hash pin",
+      "note": "commit=4a23d1f826e32b0bf92a71436dd00ec8dfadef59 blob=e09dbab3b073bc36dc56185bf2d9848c05bfd601"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SSROracleBase.sol: getAPR=(ssr-RAY)*365 days + linear/binomial chi (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of src/SSROracleBase.sol",
+      "note": "e09dbab3b073bc36dc56185bf2d9848c05bfd601"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_spark_ssr_oracle.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ssr_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects 365 days / unchecked / 1e27 / packed uint96/120/40",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / 1e27 / 365 days",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / 1e27 / 365 days / unchecked",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "24/24 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "24/24 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "5% day-scale APR=49999890; 1y linear chi=1049999890 vs binomial 1051195630; ts==rho identity; ts<rho fail-close",
+      "note": "golden=(49999890, 1049999890, 1051195630, 1001369860, 1001370670, 1000000000, 0, 1102499884, 1103755411)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Spark/Sky sUSDS conversion-rate path (not TVL): 5% day-scale SSR quotes APR=49999890 of RAY'=1e9; one year of linear chi growth is 4.999989% while the Aave-style binomial third-order term adds 0.119574% on this scale; a stale timestamp before rho fail-closes to 0",
+      "note": "unit=int64_scale ray=1000000000 year=365 ssr5=1000136986 apr=49999890 linear_1y=1049999890 binomial_1y=1051195630"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes chi/ssr/rho/timestamp as arguments (no SUSDSData SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; quotes are int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-RPOW-ASM",
+      "status": "PASS",
+      "description": "Yul _rpow assembly is not executed (exact conversion is rejected)",
+      "note": ""
+    },
+    {
+      "id": "NO-RAY27",
+      "status": "PASS",
+      "description": "1e27 RAY is not executed; 1e9 is 1.0",
+      "note": ""
+    },
+    {
+      "id": "NO-DAYS",
+      "status": "PASS",
+      "description": "365 days (seconds) is not executed; clone uses YEAR'=365 day-scale",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close 365 days / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-RAY27",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close host 1e27 RAY",
+      "note": ""
+    },
+    {
+      "id": "TR-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close host unchecked wrap",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (spark_ssr_oracle_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host 365 days/1e27/unchecked/rpow/packed-uint or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/sky-ecosystem/xchain-ssr-oracle",
+    "commit": "4a23d1f826e32b0bf92a71436dd00ec8dfadef59",
+    "path": "src/SSROracleBase.sol",
+    "git_blob_sha": "e09dbab3b073bc36dc56185bf2d9848c05bfd601",
+    "file_sha256": "fba9c49fca4807ce040a746312616010fbf3642bcb15a11cd9cd836df5ec95c1",
+    "license": "AGPL-3.0-or-later",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_spark_ssr_oracle.lin",
+  "c11_oracle": "test/oracles/spark_ssr_oracle_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/spark_ssr_oracle_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "apr_ssr5": 49999890,
+    "linear_1y_chi1": 1049999890,
+    "binomial_1y_chi1": 1051195630,
+    "linear_10d_chi1": 1001369860,
+    "binomial_10d_chi1": 1001370670,
+    "identity_ts_eq_rho": 1000000000,
+    "stale_ts_before_rho": 0,
+    "linear_1y_chi105": 1102499884,
+    "binomial_1y_chi105": 1103755411
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-spark-ssr-oracle",
+  "clone_lin_head": "293b4458f3a61428c4d295157cbb571ceaa91268",
+  "clone_lin_lin_commit": "293b4458f3a61428c4d295157cbb571ceaa91268",
+  "clone_lin_lin_blob": "923e92b26295b3b3a1169569823b846bb0b9b93f",
+  "clone_lin_c_blob": "f0dcd2e28c70f79a9c3046248d1af8d8666a1f1f"
+}

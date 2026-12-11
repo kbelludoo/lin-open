@@ -1,0 +1,271 @@
+@LIN:L1c:0.2
+@SPARK_SSR_ORACLE{
+  version=1
+  repo="sky-ecosystem/xchain-ssr-oracle"
+  source="src/SSROracleBase.sol getAPR / getConversionRateLinearApprox / getConversionRateBinomialApprox"
+  license="AGPL-3.0-or-later"
+  commit="4a23d1f826e32b0bf92a71436dd00ec8dfadef59"
+  ssr_sol_sha256="fba9c49fca4807ce040a746312616010fbf3642bcb15a11cd9cd836df5ec95c1"
+  ssr_sol_blob="e09dbab3b073bc36dc56185bf2d9848c05bfd601"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_spark_ssr_oracle_apr_linear_binomial_chi"
+  note="Not mainnet uint256. Not 1e27 RAY (clone uses RAY'=1e9). Not 365 days in seconds (clone uses YEAR'=365 day-scale). _rpow Yul assembly, unchecked wrap, packed uint96/uint120/uint40 SUSDSData, block.timestamp and emit SetSUSDSData are not executed. ssr/chi/rho/timestamp are arguments, not SLOADs. Exact rpow conversion is rejected (assembly). Distinct from Spark PSM3 quotes, UsdcVault convert, and Maker pot.drip/rpow. Upstream Solidity is not vendored."
+}
+
+!ssr_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!ssr_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(ssr_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!ssr_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(ssr_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!ssr_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!ssr_add(x: int, y: int) -> int {
+  ?(ssr_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!ssr_sub(x: int, y: int) -> int {
+  ?(ssr_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!ssr_mul(x: int, y: int) -> int {
+  ?(ssr_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!ssr_div(a: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(a < 0) { ^ 0; };
+  ^ a / d;
+}
+
+!ssr_ray() -> int {
+  ^ 1000000000;
+}
+
+!ssr_year() -> int {
+  ^ 365;
+}
+
+!ssr_chi1() -> int {
+  ^ 1000000000;
+}
+
+!ssr_chi105() -> int {
+  ^ 1050000000;
+}
+
+!ssr_rate5() -> int {
+  ^ 136986;
+}
+
+!ssr_ssr5() -> int {
+  ^ 1000136986;
+}
+
+!ssr_uses_uint256() -> int {
+  ^ 0;
+}
+
+!ssr_uses_rpow_asm() -> int {
+  ^ 0;
+}
+
+!ssr_uses_ray27() -> int {
+  ^ 0;
+}
+
+!ssr_uses_days() -> int {
+  ^ 0;
+}
+
+!ssr_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!ssr_uses_packed() -> int {
+  ^ 0;
+}
+
+!ssr_apr(ssr: int) -> int {
+  ?(ssr_u_lt(ssr, ssr_ray()) == 1) { ^ 0; };
+  ?(ssr_sub_ok(ssr, ssr_ray()) == 0) { ^ 0; };
+  rate = ssr - ssr_ray();
+  ?(ssr_mul_ok(rate, ssr_year()) == 0) { ^ 0; };
+  ^ rate * ssr_year();
+}
+
+!ssr_linear(chi: int, ssr: int, duration: int) -> int {
+  ?(chi <= 0) { ^ 0; };
+  ?(ssr_u_lt(ssr, ssr_ray()) == 1) { ^ 0; };
+  ?(duration < 0) { ^ 0; };
+  ?(ssr_sub_ok(ssr, ssr_ray()) == 0) { ^ 0; };
+  rate = ssr - ssr_ray();
+  ?(ssr_mul_ok(rate, duration) == 0) { ^ 0; };
+  acc = rate * duration;
+  ?(ssr_add_ok(acc, ssr_ray()) == 0) { ^ 0; };
+  acc = acc + ssr_ray();
+  ?(ssr_mul_ok(acc, chi) == 0) { ^ 0; };
+  ^ ssr_div(acc * chi, ssr_ray());
+}
+
+!ssr_binomial(chi: int, ssr: int, duration: int) -> int {
+  ?(chi <= 0) { ^ 0; };
+  ?(ssr_u_lt(ssr, ssr_ray()) == 1) { ^ 0; };
+  ?(duration < 0) { ^ 0; };
+  ?(duration == 0) { ^ chi; };
+  ?(ssr_sub_ok(ssr, ssr_ray()) == 0) { ^ 0; };
+  rate = ssr - ssr_ray();
+  exp = duration;
+  ?(ssr_sub_ok(exp, 1) == 0) { ^ 0; };
+  exp1 = exp - 1;
+  exp2 = 0;
+  ?(ssr_u_lt(2, exp) == 1) {
+    ?(ssr_sub_ok(exp, 2) == 0) { ^ 0; };
+    exp2 = exp - 2;
+  };
+  ?(ssr_mul_ok(rate, rate) == 0) { ^ 0; };
+  base2 = ssr_div(rate * rate, ssr_ray());
+  ?(ssr_mul_ok(base2, rate) == 0) { ^ 0; };
+  base3 = ssr_div(base2 * rate, ssr_ray());
+  ?(ssr_mul_ok(exp, exp1) == 0) { ^ 0; };
+  t2 = exp * exp1;
+  ?(ssr_mul_ok(t2, base2) == 0) { ^ 0; };
+  second = ssr_div(t2 * base2, 2);
+  ?(ssr_mul_ok(t2, exp2) == 0) { ^ 0; };
+  t3 = t2 * exp2;
+  ?(ssr_mul_ok(t3, base3) == 0) { ^ 0; };
+  third = ssr_div(t3 * base3, 6);
+  ?(ssr_mul_ok(rate, exp) == 0) { ^ 0; };
+  acc = ssr_ray();
+  nxt = ssr_add(acc, rate * exp);
+  ?(nxt == 0 && acc != 0) { ^ 0; };
+  acc = nxt;
+  nxt = ssr_add(acc, second);
+  ?(nxt == 0 && second != 0) { ^ 0; };
+  acc = nxt;
+  nxt = ssr_add(acc, third);
+  ?(nxt == 0 && third != 0) { ^ 0; };
+  acc = nxt;
+  ?(ssr_mul_ok(chi, acc) == 0) { ^ 0; };
+  ^ ssr_div(chi * acc, ssr_ray());
+}
+
+!ssr_conv_linear(chi: int, ssr: int, rho: int, ts: int) -> int {
+  ?(chi <= 0) { ^ 0; };
+  ?(rho < 0) { ^ 0; };
+  ?(ts < 0) { ^ 0; };
+  ?(ts == rho) { ^ chi; };
+  ?(ssr_u_lt(ts, rho) == 1) { ^ 0; };
+  ^ ssr_linear(chi, ssr, ssr_sub(ts, rho));
+}
+
+!ssr_conv_binomial(chi: int, ssr: int, rho: int, ts: int) -> int {
+  ?(chi <= 0) { ^ 0; };
+  ?(rho < 0) { ^ 0; };
+  ?(ts < 0) { ^ 0; };
+  ?(ts == rho) { ^ chi; };
+  ?(ssr_u_lt(ts, rho) == 1) { ^ 0; };
+  ^ ssr_binomial(chi, ssr, ssr_sub(ts, rho));
+}
+
+!ssr_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!ssr_test_suite() -> int {
+  ?(ssr_uses_uint256() != 0) { ^ -1; };
+  ?(ssr_uses_rpow_asm() != 0) { ^ -2; };
+  ?(ssr_uses_ray27() != 0) { ^ -3; };
+  ?(ssr_uses_days() != 0) { ^ -4; };
+  ?(ssr_uses_unchecked() != 0) { ^ -5; };
+  ?(ssr_uses_packed() != 0) { ^ -6; };
+  ?(ssr_ray() != 1000000000) { ^ -7; };
+  ?(ssr_year() != 365) { ^ -8; };
+  ?(ssr_ssr5() != 1000136986) { ^ -9; };
+  ?(ssr_apr(1000136986) != 49999890) { ^ -10; };
+  ?(ssr_apr(1000000000) != 0) { ^ -11; };
+  ?(ssr_apr(999999999) != 0) { ^ -12; };
+  ?(ssr_linear(1000000000, 1000136986, 365) != 1049999890) { ^ -13; };
+  ?(ssr_binomial(1000000000, 1000136986, 365) != 1051195630) { ^ -14; };
+  ?(ssr_linear(1000000000, 1000136986, 10) != 1001369860) { ^ -15; };
+  ?(ssr_binomial(1000000000, 1000136986, 10) != 1001370670) { ^ -16; };
+  ?(ssr_linear(1000000000, 1000136986, 0) != 1000000000) { ^ -17; };
+  ?(ssr_binomial(1000000000, 1000136986, 0) != 1000000000) { ^ -18; };
+  ?(ssr_linear(1050000000, 1000136986, 365) != 1102499884) { ^ -19; };
+  ?(ssr_binomial(1050000000, 1000136986, 365) != 1103755411) { ^ -20; };
+  ?(ssr_conv_linear(1000000000, 1000136986, 100, 100) != 1000000000) { ^ -21; };
+  ?(ssr_conv_binomial(1000000000, 1000136986, 100, 100) != 1000000000) { ^ -22; };
+  ?(ssr_conv_linear(1000000000, 1000136986, 100, 50) != 0) { ^ -23; };
+  ?(ssr_conv_binomial(1000000000, 1000136986, 100, 50) != 0) { ^ -24; };
+  ?(ssr_conv_linear(1000000000, 1000136986, 0, 365) != 1049999890) { ^ -25; };
+  ?(ssr_conv_binomial(1000000000, 1000136986, 0, 365) != 1051195630) { ^ -26; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(ssr_add_ok(wrap_a, wrap_b) != 0) { ^ -27; };
+  ?(ssr_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -28; };
+  ?(ssr_mul_ok(wrap_a, 2) != 0) { ^ -29; };
+  ?(ssr_add(3, 5) != 8) { ^ -30; };
+  ?(ssr_sub(9, 4) != 5) { ^ -31; };
+  ?(ssr_mul_ok(136986, 365) != 1) { ^ -32; };
+  ^ 1;
+}
+
+=ex{
+  ssr_u_lt,
+  ssr_add_ok,
+  ssr_sub_ok,
+  ssr_mul_ok,
+  ssr_add,
+  ssr_sub,
+  ssr_mul,
+  ssr_div,
+  ssr_ray,
+  ssr_year,
+  ssr_chi1,
+  ssr_chi105,
+  ssr_rate5,
+  ssr_ssr5,
+  ssr_uses_uint256,
+  ssr_uses_rpow_asm,
+  ssr_uses_ray27,
+  ssr_uses_days,
+  ssr_uses_unchecked,
+  ssr_uses_packed,
+  ssr_apr,
+  ssr_linear,
+  ssr_binomial,
+  ssr_conv_linear,
+  ssr_conv_binomial,
+  ssr_naive_i64_add,
+  ssr_test_suite
+}
