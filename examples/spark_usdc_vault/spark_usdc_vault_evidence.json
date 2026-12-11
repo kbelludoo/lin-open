@@ -1,0 +1,215 @@
+{
+  "schema": "LIN_SPARK_USDC_VAULT_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect Spark UsdcVault add/mul and __int128 agree",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned sparkdotfi/spark-vaults UsdcVault.sol matches hash pin",
+      "note": "commit=78d37c8919f0d8c9943db02b9bca7077b6c38c10 blob=0a5b3c0bea4cea92da1ef827650fa09d40edf6a6"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned UsdcVault.sol: convertToShares(assets*10**12) + PSM tin/tout (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of src/UsdcVault.sol",
+      "note": "0a5b3c0bea4cea92da1ef827650fa09d40edf6a6"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_spark_usdc_vault.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "suv_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects ecrecover / UUPS / 10**18 / 10**12 / uint192 / permit",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / ecrecover / UUPS",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / ecrecover / UUPS / 10**18 / 10**12",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "42/42 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "42/42 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "1 USDC convertToShares chi=1.0 -> 1e9 shares (fee-ignored); chi=1.05 floors 952380952; 0.1% tin previewDeposit 999000000; mint ceil 1001002 vs floor 1001001",
+      "note": "golden=(1000000000, 952380952, 1050000, 1000000000, 999000000, 1001002, 1001001, 999000, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Spark sUSDC vault quote path (not TVL): 1 USDC (1e6) at chi=1.0 converts to 1e9 shares ignoring PSM fees; the same USDC with tin=0.1% previewDeposit yields 999000000 shares; minting 1e9 shares costs 1001002 USDC (ceil) vs 1001001 floor",
+      "note": "unit=int64_scale usdc=1000000 wad=1000000000 scale=1000 chi105=1050000000 convert_1usdc=1000000000 deposit_tin01=999000000 mint_ceil=1001002 mint_floor=1001001"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes USDC assets and chi as arguments (no SUsdsLike SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; quotes are int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-UUPS",
+      "status": "PASS",
+      "description": "UUPSUpgradeable proxy auth is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover / IERC1271 permit are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WAD18",
+      "status": "PASS",
+      "description": "1e18 WAD is not executed; 1e9 is 1.0",
+      "note": ""
+    },
+    {
+      "id": "NO-SCALE12",
+      "status": "PASS",
+      "description": "10**12 USDC-to-USDS scale is not executed; clone uses SCALE=1e3",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close ecrecover / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-SCALE",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close host 10**12 scale",
+      "note": ""
+    },
+    {
+      "id": "TR-WAD18",
+      "status": "PASS",
+      "description": "Solidity and C transpilers fail-close host 10**18 WAD",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (spark_usdc_vault_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host UUPS/ecrecover/10**12/1e18 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/sparkdotfi/spark-vaults",
+    "commit": "78d37c8919f0d8c9943db02b9bca7077b6c38c10",
+    "path": "src/UsdcVault.sol",
+    "git_blob_sha": "0a5b3c0bea4cea92da1ef827650fa09d40edf6a6",
+    "file_sha256": "cf100c0d5faefec0576673f53189363ec2e78d02d3730d9d65c7ec1a3794ba57",
+    "license": "AGPL-3.0-or-later",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_spark_usdc_vault.lin",
+  "c11_oracle": "test/oracles/spark_usdc_vault_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/spark_usdc_vault_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "convert_1usdc_chi1": 1000000000,
+    "convert_1usdc_chi105": 952380952,
+    "convert_assets_1e9_chi105": 1050000,
+    "preview_deposit_tin0": 1000000000,
+    "preview_deposit_tin01": 999000000,
+    "preview_mint_tin01_ceil": 1001002,
+    "preview_mint_tin01_floor": 1001001,
+    "preview_redeem_tout01": 999000,
+    "preview_redeem_halted": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-spark-usdc-vault",
+  "clone_lin_head": "19906f65b2f7da76dc86f9c3b96a41695643087e",
+  "clone_lin_lin_commit": "19906f65b2f7da76dc86f9c3b96a41695643087e",
+  "clone_lin_lin_blob": "6f64696191d918759b11964cfafbab36b051d3c6",
+  "clone_lin_c_blob": "c974682058e03223f93ec3fccf502ea21e6a4c02"
+}
