@@ -4,7 +4,7 @@
   purpose="extract_pure_math_solidity_functions_to_lin"
   profile="LINVM-1"
   status="EXPERIMENTAL_V2"
-  changelog="v2: emit LIN for eligible pure functions; expand 1eN integer literals; view without msg.sender is OK_VIEW (storage lift is src/lin_sol_view_lift.lin, not uint256 emit)"
+  changelog="v2.5: fail-close DssLitePsm.file wards/type(uint256).max/file(bytes32) (governance host+storage, not LIN emit). v2: emit LIN for eligible pure functions; expand 1eN; OK_VIEW reason (storage lift is src/lin_sol_view_lift.lin)"
 }
 
 !sol_is_kw(nm: string): int {
@@ -39,6 +39,9 @@
 
 !sol_reason(sig: string, body: string): string {
   ?(rg_count_lit(sig, "payable") > 0) { ^"REJ_SOLIDITY_PAYABLE" };
+  ?(rg_count_lit(body, "wards[") > 0) { ^"REJ_SOLIDITY_WARDS" };
+  ?(rg_count_lit(body, "type(uint256).max") > 0) { ^"REJ_SOLIDITY_TYPEMAX" };
+  ?(rg_count_lit(sig, "bytes32 what") > 0) { ^"REJ_SOLIDITY_PSMFILE" };
   ?(rg_count_lit(body, "msg.value") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "msg.sender") > 0) { ^"REJ_SOLIDITY_STATE" };
   ?(rg_count_lit(body, "block.timestamp") > 0) { ^"REJ_SOLIDITY_ENV" };
@@ -64,6 +67,16 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_file = "function file(bytes32 what, uint256 data) external";
+  body_wards = "require(wards[msg.sender] == 1); tin = data;";
+  r4 = sol_reason(sig_file, body_wards);
+  ?(starts_lit(r4, 0, "REJ_SOLIDITY_WARDS") == 0) { ^0 };
+  body_max = "uint256 x = type(uint256).max; return x;";
+  r5 = sol_reason(sig_file, body_max);
+  ?(starts_lit(r5, 0, "REJ_SOLIDITY_TYPEMAX") == 0) { ^0 };
+  body_okish = "tin = data; return tin;";
+  r6 = sol_reason(sig_file, body_okish);
+  ?(starts_lit(r6, 0, "REJ_SOLIDITY_PSMFILE") == 0) { ^0 };
   ^1;
 }
 

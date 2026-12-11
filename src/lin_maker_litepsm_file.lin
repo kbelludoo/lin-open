@@ -1,0 +1,223 @@
+@LIN:L1c:0.2
+@MAKER_DSS_LITEPSM_FILE{
+  version=1
+  repo="sky-ecosystem/dss-lite-psm"
+  source="src/DssLitePsm.sol file(bytes32,uint256)"
+  license="AGPL-3.0-or-later"
+  commit="dbf0022225f645f5697e5517d0cf00810471bccf"
+  dsslitepsm_sol_sha256="502eed38778ac29758959cadbb3d2f36aa3af21144e7374483795581a6279ce8"
+  dsslitepsm_sol_blob="8e18705eed287cfdf7f6b6e0a74b398b792cc243"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_dss_litepsm_file_tin_tout_buf_halted"
+  note="Not mainnet uint256. WAD'=1e9. HALTED'=-1 (type(uint256).max does not fit i64). what/auth/data/tin/tout/buf are arguments. wards/emit File/bytes32 what/type(uint256).max are not executed. Distinct from sellGem/buyGem and rush/gush/cut. Upstream Solidity is not vendored."
+}
+
+!psmf_wad() -> int {
+  ^ 1000000000;
+}
+
+!psmf_halted() -> int {
+  ^ -1;
+}
+
+!psmf_what_tin() -> int {
+  ^ 1;
+}
+
+!psmf_what_tout() -> int {
+  ^ 2;
+}
+
+!psmf_what_buf() -> int {
+  ^ 3;
+}
+
+!psmf_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!psmf_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(psmf_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!psmf_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(psmf_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!psmf_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!psmf_add(x: int, y: int) -> int {
+  ?(psmf_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!psmf_sub(x: int, y: int) -> int {
+  ?(psmf_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!psmf_mul(x: int, y: int) -> int {
+  ?(psmf_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!psmf_uses_wards() -> int {
+  ^ 0;
+}
+
+!psmf_uses_typemax() -> int {
+  ^ 0;
+}
+
+!psmf_uses_emitfile() -> int {
+  ^ 0;
+}
+
+!psmf_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!psmf_uses_uint256() -> int {
+  ^ 0;
+}
+
+!psmf_is_halted(data: int) -> int {
+  ?(data == -1) { ^ 1; };
+  ^ 0;
+}
+
+!psmf_fee_in_range(data: int) -> int {
+  ?(data == -1) { ^ 1; };
+  ?(data < 0) { ^ 0; };
+  ?(data > 1000000000) { ^ 0; };
+  ^ 1;
+}
+
+!psmf_buf_in_range(data: int) -> int {
+  ?(data < 0) { ^ 0; };
+  ^ 1;
+}
+
+!psmf_file_ok(auth: int, what: int, data: int) -> int {
+  ?(auth != 1) { ^ 0; };
+  ?(what == 1) { ^ psmf_fee_in_range(data); };
+  ?(what == 2) { ^ psmf_fee_in_range(data); };
+  ?(what == 3) { ^ psmf_buf_in_range(data); };
+  ^ 0;
+}
+
+!psmf_tin_next(auth: int, what: int, data: int, tin_cur: int) -> int {
+  ?(psmf_file_ok(auth, what, data) == 0) { ^ 0; };
+  ?(what == 1) { ^ data; };
+  ^ tin_cur;
+}
+
+!psmf_tout_next(auth: int, what: int, data: int, tout_cur: int) -> int {
+  ?(psmf_file_ok(auth, what, data) == 0) { ^ 0; };
+  ?(what == 2) { ^ data; };
+  ^ tout_cur;
+}
+
+!psmf_buf_next(auth: int, what: int, data: int, buf_cur: int) -> int {
+  ?(psmf_file_ok(auth, what, data) == 0) { ^ 0; };
+  ?(what == 3) { ^ data; };
+  ^ buf_cur;
+}
+
+!psmf_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!psmf_test_suite() -> int {
+  ?(psmf_uses_wards() != 0) { ^ -1; };
+  ?(psmf_uses_typemax() != 0) { ^ -2; };
+  ?(psmf_uses_emitfile() != 0) { ^ -3; };
+  ?(psmf_uses_bytes32() != 0) { ^ -4; };
+  ?(psmf_uses_uint256() != 0) { ^ -5; };
+  ?(psmf_wad() != 1000000000) { ^ -6; };
+  ?(psmf_halted() != -1) { ^ -7; };
+  ?(psmf_fee_in_range(0) != 1) { ^ -8; };
+  ?(psmf_fee_in_range(1000000) != 1) { ^ -9; };
+  ?(psmf_fee_in_range(1000000000) != 1) { ^ -10; };
+  ?(psmf_fee_in_range(1000000001) != 0) { ^ -11; };
+  ?(psmf_fee_in_range(-1) != 1) { ^ -12; };
+  ?(psmf_fee_in_range(-2) != 0) { ^ -13; };
+  ?(psmf_buf_in_range(50000000000) != 1) { ^ -14; };
+  ?(psmf_buf_in_range(-1) != 0) { ^ -15; };
+  ?(psmf_file_ok(1, 1, 1000000) != 1) { ^ -16; };
+  ?(psmf_file_ok(0, 1, 1000000) != 0) { ^ -17; };
+  ?(psmf_file_ok(1, 1, 1000000001) != 0) { ^ -18; };
+  ?(psmf_file_ok(1, 1, -1) != 1) { ^ -19; };
+  ?(psmf_file_ok(1, 2, -1) != 1) { ^ -20; };
+  ?(psmf_file_ok(1, 2, 2000000000) != 0) { ^ -21; };
+  ?(psmf_file_ok(1, 3, 50000000000) != 1) { ^ -22; };
+  ?(psmf_file_ok(1, 3, -1) != 0) { ^ -23; };
+  ?(psmf_file_ok(1, 99, 0) != 0) { ^ -24; };
+  ?(psmf_tin_next(1, 1, 1000000, 0) != 1000000) { ^ -25; };
+  ?(psmf_tin_next(1, 1, 0, 1000000) != 0) { ^ -26; };
+  ?(psmf_tin_next(1, 1, -1, 0) != -1) { ^ -27; };
+  ?(psmf_tin_next(1, 2, 1000000, 777) != 777) { ^ -28; };
+  ?(psmf_tin_next(0, 1, 1000000, 777) != 0) { ^ -29; };
+  ?(psmf_tout_next(1, 2, -1, 0) != -1) { ^ -30; };
+  ?(psmf_buf_next(1, 3, 50000000000, 0) != 50000000000) { ^ -31; };
+  ?(psmf_is_halted(-1) != 1) { ^ -32; };
+  ?(psmf_is_halted(0) != 0) { ^ -33; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(psmf_add_ok(wrap_a, wrap_b) != 0) { ^ -34; };
+  ?(psmf_naive_i64_add(wrap_a, wrap_b) != -8446744073709551616) { ^ -35; };
+  ?(psmf_mul_ok(wrap_a, 2) != 0) { ^ -36; };
+  ?(psmf_add(3, 5) != 8) { ^ -37; };
+  ?(psmf_sub(9, 4) != 5) { ^ -38; };
+  ^ 1;
+}
+
+=ex{
+  psmf_wad,
+  psmf_halted,
+  psmf_what_tin,
+  psmf_what_tout,
+  psmf_what_buf,
+  psmf_u_lt,
+  psmf_add_ok,
+  psmf_sub_ok,
+  psmf_mul_ok,
+  psmf_add,
+  psmf_sub,
+  psmf_mul,
+  psmf_uses_wards,
+  psmf_uses_typemax,
+  psmf_uses_emitfile,
+  psmf_uses_bytes32,
+  psmf_uses_uint256,
+  psmf_is_halted,
+  psmf_fee_in_range,
+  psmf_buf_in_range,
+  psmf_file_ok,
+  psmf_tin_next,
+  psmf_tout_next,
+  psmf_buf_next,
+  psmf_naive_i64_add,
+  psmf_test_suite
+}
