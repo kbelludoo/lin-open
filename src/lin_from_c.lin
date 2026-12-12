@@ -40,7 +40,46 @@
   ?(rg_count_lit(sig, "float") > 0 || rg_count_lit(body, "float") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(sig, "double") > 0 || rg_count_lit(body, "double") > 0){ ^"REJ_C_FLOAT" };
   ?(rg_count_lit(body, "goto") > 0){ ^"REJ_C_GOTO" };
+  ?(rg_count_lit(sig, "__int128") > 0 || rg_count_lit(body, "__int128") > 0){ ^"REJ_C_WIDE_INT" };
+  ?(rg_count_lit(body, "asm(") > 0 || rg_count_lit(body, "__asm") > 0){ ^"REJ_C_ASM" };
+  ?(rg_count_lit(body, "memcpy") > 0 || rg_count_lit(sig, "memcpy") > 0){ ^"REJ_C_MEMCPY" };
+  ?(rg_count_lit(body, "_umul128") > 0 || rg_count_lit(body, "__umulh") > 0){ ^"REJ_C_UMUL128" };
+  ?(rg_count_lit(body, "__builtin_mul_overflow") > 0 || rg_count_lit(body, "__builtin_add_overflow") > 0){ ^"REJ_C_BUILTIN_OVERFLOW" };
+  ?(rg_count_lit(sig, "intmax_t") > 0 || rg_count_lit(body, "intmax_t") > 0){ ^"REJ_C_INTMAX" };
+  ?(rg_count_lit(body, "keccak") > 0 || rg_count_lit(sig, "keccak") > 0){ ^"REJ_C_KECCAK" };
   ^"OK";
+}
+
+!cfs_parse_test_gate(): int {
+  sig_ok = "int add_u(int a, int b)";
+  body_ok = "return a + b;";
+  r1 = cfs_reason(sig_ok, body_ok);
+  ?(r1.length != 2){ ^0 };
+  sig_ptr = "int load(int *p)";
+  body_ptr = "return *p;";
+  r2 = cfs_reason(sig_ptr, body_ptr);
+  ?(starts_lit(r2, 0, "REJ_") == 0){ ^0 };
+  sig_host = "int wrap_mul(int a, int b)";
+  body_host = "asm(\"xor %%eax, %%eax\" : \"+r\"(a)); memcpy(&a, &b, 8); return (int)((__int128)a * (__int128)b);";
+  r3 = cfs_reason(sig_host, body_host);
+  ?(starts_lit(r3, 0, "REJ_") == 0){ ^0 };
+  sig_umul = "int umul(int a, int b)";
+  body_umul = "return (int)_umul128(a, b);";
+  r4 = cfs_reason(sig_umul, body_umul);
+  ?(starts_lit(r4, 0, "REJ_") == 0){ ^0 };
+  sig_ovf = "int ovf(int a, int b)";
+  body_ovf = "int z; __builtin_mul_overflow(a, b, &z); return z;";
+  r5 = cfs_reason(sig_ovf, body_ovf);
+  ?(starts_lit(r5, 0, "REJ_") == 0){ ^0 };
+  sig_imax = "intmax_t wide(intmax_t a)";
+  body_imax = "return a;";
+  r6 = cfs_reason(sig_imax, body_imax);
+  ?(starts_lit(r6, 0, "REJ_") == 0){ ^0 };
+  sig_k = "int digest(int a)";
+  body_k = "return keccak(a);";
+  r7 = cfs_reason(sig_k, body_k);
+  ?(starts_lit(r7, 0, "REJ_") == 0){ ^0 };
+  ^1;
 }
 
 !cfs_atom_left(s: string, at: int): int {
@@ -756,4 +795,4 @@
   ^out;
 }
 
-=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type}
+=ex{cfs_from_c, cfs_report, cfs_reason, cfs_fn, cfs_strip_casts, cfs_all_type, cfs_parse_test_gate}

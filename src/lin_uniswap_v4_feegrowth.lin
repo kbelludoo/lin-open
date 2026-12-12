@@ -1,0 +1,201 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_FEEGROWTH{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/Pool.sol getFeeGrowthInside"
+  license="BUSL-1.1"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  pool_sol_sha256="59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e"
+  pool_sol_blob="65a77a20344b700c200ea4d81e1dca050cc5a647"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_pool_getfeegrowthinside_checked_sub_three_regions"
+  note="Not mainnet uint256 Q128 getFeeGrowthInside parity. Not assembly, mapping, storage ticks, Slot0 packed tick, unchecked wrapping subtraction, int24, CustomRevert. Specified leftover: checked (not wrapping) feeGrowthInside from global vs lower/upper outside. Below range inside=lo-uo; above range inside=uo-lo; in range inside=glo-lo-uo. Reconstruction identity: below lo=inside+uo; above uo=inside+lo; in-range glo=inside+lo+uo. Distinct from Position.update, LiquidityAmounts, SqrtPriceMath leftovers, FullMath, LiquidityMath, TickMath, TickBitmap, BitMath, LPFeeLibrary, ProtocolFeeLibrary, ParseBytes and SwapMath. Upstream Solidity is not vendored."
+}
+
+!u4fg_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4fg_uses_uint128() -> int {
+  ^ 0;
+}
+
+!u4fg_uses_int24() -> int {
+  ^ 0;
+}
+
+!u4fg_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4fg_uses_mapping() -> int {
+  ^ 0;
+}
+
+!u4fg_uses_slot0() -> int {
+  ^ 0;
+}
+
+!u4fg_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!u4fg_uses_q128() -> int {
+  ^ 0;
+}
+
+!u4fg_uses_customrevert() -> int {
+  ^ 0;
+}
+
+!u4fg_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!u4fg_i64_min() -> int {
+  ^ 0 - 9223372036854775807 - 1;
+}
+
+!u4fg_ticks_ok(tl: int, tu: int) -> int {
+  ?(tl >= tu) { ^ 0; };
+  ^ 1;
+}
+
+!u4fg_growth_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4fg_sub_ok(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(a < b) { ^ 0; };
+  ^ 1;
+}
+
+!u4fg_region(tick: int, tl: int, tu: int) -> int {
+  ?(u4fg_ticks_ok(tl, tu) == 0) { ^ 0 - 1; };
+  ?(tick < tl) { ^ 0; };
+  ?(tick >= tu) { ^ 2; };
+  ^ 1;
+}
+
+!u4fg_inside_ok(tick: int, tl: int, tu: int, glo: int, lo: int, uo: int) -> int {
+  d = 0;
+  ?(u4fg_ticks_ok(tl, tu) == 0) { ^ 0; };
+  ?(u4fg_growth_ok(glo) == 0) { ^ 0; };
+  ?(u4fg_growth_ok(lo) == 0) { ^ 0; };
+  ?(u4fg_growth_ok(uo) == 0) { ^ 0; };
+  ?(tick < tl) {
+    ^ u4fg_sub_ok(lo, uo);
+  };
+  ?(tick >= tu) {
+    ^ u4fg_sub_ok(uo, lo);
+  };
+  ?(u4fg_sub_ok(glo, lo) == 0) { ^ 0; };
+  d = glo - lo;
+  ^ u4fg_sub_ok(d, uo);
+}
+
+!u4fg_inside(tick: int, tl: int, tu: int, glo: int, lo: int, uo: int) -> int {
+  d = 0;
+  ?(u4fg_inside_ok(tick, tl, tu, glo, lo, uo) == 0) { ^ 0; };
+  ?(tick < tl) { ^ lo - uo; };
+  ?(tick >= tu) { ^ uo - lo; };
+  d = glo - lo;
+  ^ d - uo;
+}
+
+!u4fg_recon(tick: int, tl: int, tu: int, glo: int, lo: int, uo: int) -> int {
+  z = 0;
+  ?(u4fg_inside_ok(tick, tl, tu, glo, lo, uo) == 0) { ^ 0; };
+  z = u4fg_inside(tick, tl, tu, glo, lo, uo);
+  ?(tick < tl) { ^ z + uo; };
+  ?(tick >= tu) { ^ z + lo; };
+  ^ z + lo + uo;
+}
+
+!u4fg_pair_ok(tick: int, tl: int, tu: int, glo0: int, lo0: int, uo0: int, glo1: int, lo1: int, uo1: int) -> int {
+  ?(u4fg_inside_ok(tick, tl, tu, glo0, lo0, uo0) == 0) { ^ 0; };
+  ?(u4fg_inside_ok(tick, tl, tu, glo1, lo1, uo1) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4fg_inside0(tick: int, tl: int, tu: int, glo0: int, lo0: int, uo0: int, glo1: int, lo1: int, uo1: int) -> int {
+  ?(u4fg_pair_ok(tick, tl, tu, glo0, lo0, uo0, glo1, lo1, uo1) == 0) { ^ 0; };
+  ^ u4fg_inside(tick, tl, tu, glo0, lo0, uo0);
+}
+
+!u4fg_inside1(tick: int, tl: int, tu: int, glo0: int, lo0: int, uo0: int, glo1: int, lo1: int, uo1: int) -> int {
+  ?(u4fg_pair_ok(tick, tl, tu, glo0, lo0, uo0, glo1, lo1, uo1) == 0) { ^ 0; };
+  ^ u4fg_inside(tick, tl, tu, glo1, lo1, uo1);
+}
+
+!u4fg_test_suite() -> int {
+  ?(u4fg_uses_uint256() != 0) { ^ -1; };
+  ?(u4fg_uses_uint128() != 0) { ^ -2; };
+  ?(u4fg_uses_int24() != 0) { ^ -3; };
+  ?(u4fg_uses_assembly() != 0) { ^ -4; };
+  ?(u4fg_uses_mapping() != 0) { ^ -5; };
+  ?(u4fg_uses_slot0() != 0) { ^ -6; };
+  ?(u4fg_uses_unchecked() != 0) { ^ -7; };
+  ?(u4fg_uses_q128() != 0) { ^ -8; };
+  ?(u4fg_uses_customrevert() != 0) { ^ -9; };
+  ?(u4fg_i64_max() != 9223372036854775807) { ^ -10; };
+  ?(u4fg_ticks_ok(0 - 10, 10) != 1) { ^ -11; };
+  ?(u4fg_ticks_ok(10, 10) != 0) { ^ -12; };
+  ?(u4fg_ticks_ok(10, 5) != 0) { ^ -13; };
+  ?(u4fg_region(0, 0 - 10, 10) != 1) { ^ -14; };
+  ?(u4fg_region(0 - 20, 0 - 10, 10) != 0) { ^ -15; };
+  ?(u4fg_region(20, 0 - 10, 10) != 2) { ^ -16; };
+  ?(u4fg_region(0 - 10, 0 - 10, 10) != 1) { ^ -17; };
+  ?(u4fg_region(10, 0 - 10, 10) != 2) { ^ -18; };
+  ?(u4fg_inside(0, 0 - 10, 10, 100, 10, 20) != 70) { ^ -19; };
+  ?(u4fg_recon(0, 0 - 10, 10, 100, 10, 20) != 100) { ^ -20; };
+  ?(u4fg_inside(0 - 20, 0 - 10, 10, 100, 50, 20) != 30) { ^ -21; };
+  ?(u4fg_recon(0 - 20, 0 - 10, 10, 100, 50, 20) != 50) { ^ -22; };
+  ?(u4fg_inside(20, 0 - 10, 10, 100, 20, 50) != 30) { ^ -23; };
+  ?(u4fg_recon(20, 0 - 10, 10, 100, 20, 50) != 50) { ^ -24; };
+  ?(u4fg_inside_ok(0 - 20, 0 - 10, 10, 100, 10, 20) != 0) { ^ -25; };
+  ?(u4fg_inside_ok(0, 0 - 10, 10, 25, 10, 20) != 0) { ^ -26; };
+  ?(u4fg_inside_ok(20, 0 - 10, 10, 100, 20, 10) != 0) { ^ -27; };
+  ?(u4fg_inside(0, 0 - 10, 10, 30, 10, 20) != 0) { ^ -28; };
+  ?(u4fg_inside0(0, 0 - 10, 10, 100, 10, 20, 80, 15, 25) != 70) { ^ -29; };
+  ?(u4fg_inside1(0, 0 - 10, 10, 100, 10, 20, 80, 15, 25) != 40) { ^ -30; };
+  ?(u4fg_pair_ok(0, 0 - 10, 10, 100, 10, 20, 25, 10, 20) != 0) { ^ -31; };
+  ?(u4fg_growth_ok(0 - 1) != 0) { ^ -32; };
+  ?(u4fg_inside(9, 0 - 10, 10, 100, 10, 20) != 70) { ^ -33; };
+  ?(u4fg_inside(10, 0 - 10, 10, 100, 20, 50) != 30) { ^ -34; };
+  ?(u4fg_region(10, 10, 10) != 0 - 1) { ^ -35; };
+  ?(u4fg_inside_ok(0, 10, 10, 100, 10, 20) != 0) { ^ -36; };
+  ?(u4fg_sub_ok(10, 20) != 0) { ^ -37; };
+  ?(u4fg_inside(0, 0 - 10, 10, 0, 0, 0) != 0) { ^ -38; };
+  ?(u4fg_recon(0, 0 - 10, 10, 0, 0, 0) != 0) { ^ -39; };
+  ^ 1;
+}
+
+=ex{
+  u4fg_uses_uint256,
+  u4fg_uses_uint128,
+  u4fg_uses_int24,
+  u4fg_uses_assembly,
+  u4fg_uses_mapping,
+  u4fg_uses_slot0,
+  u4fg_uses_unchecked,
+  u4fg_uses_q128,
+  u4fg_uses_customrevert,
+  u4fg_i64_max,
+  u4fg_i64_min,
+  u4fg_ticks_ok,
+  u4fg_growth_ok,
+  u4fg_sub_ok,
+  u4fg_region,
+  u4fg_inside_ok,
+  u4fg_inside,
+  u4fg_recon,
+  u4fg_pair_ok,
+  u4fg_inside0,
+  u4fg_inside1,
+  u4fg_test_suite
+}
