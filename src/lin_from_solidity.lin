@@ -46,6 +46,10 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint160") > 0 || rg_count_lit(body, "uint160") > 0) { ^"REJ_SOLIDITY_UINT160" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(body, "FullMath") > 0 || rg_count_lit(sig, "FullMath") > 0) { ^"REJ_SOLIDITY_FULLMATH" };
+  ?(rg_count_lit(body, "SqrtPriceMath") > 0 || rg_count_lit(sig, "SqrtPriceMath") > 0) { ^"REJ_SOLIDITY_SQRTPRICEMATH" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +68,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_host = "function getSqrtPriceTarget(bool zeroForOne, uint160 sqrtPriceNextX96, uint160 sqrtPriceLimitX96) internal pure returns (uint160)";
+  body_host = "assembly { sqrtPriceTargetX96 := xor(sqrtPriceLimitX96, mul(symDiff, nextOrLimit)) } return FullMath.mulDiv(amountIn, feePips, SqrtPriceMath.getAmount0Delta(a, b, liq, true));";
+  r4 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_step = "function computeSwapStep(uint160 sqrtPriceCurrentX96, uint128 liquidity, int256 amountRemaining) internal pure returns (uint256)";
+  body_step = "return FullMath.mulDivRoundingUp(amountIn, feePips, MAX_SWAP_FEE - feePips);";
+  r5 = sol_reason(sig_step, body_step);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
