@@ -46,6 +46,13 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint160") > 0 || rg_count_lit(body, "uint160") > 0) { ^"REJ_SOLIDITY_UINT160" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "int128") > 0 || rg_count_lit(body, "int128") > 0) { ^"REJ_SOLIDITY_INT128" };
+  ?(rg_count_lit(body, "signextend") > 0) { ^"REJ_SOLIDITY_SIGNEXTEND" };
+  ?(rg_count_lit(body, "SafeCastOverflow") > 0 || rg_count_lit(sig, "SafeCastOverflow") > 0) { ^"REJ_SOLIDITY_SAFECAST" };
+  ?(rg_count_lit(body, "FullMath") > 0 || rg_count_lit(sig, "FullMath") > 0) { ^"REJ_SOLIDITY_FULLMATH" };
+  ?(rg_count_lit(body, "SqrtPriceMath") > 0 || rg_count_lit(sig, "SqrtPriceMath") > 0) { ^"REJ_SOLIDITY_SQRTPRICEMATH" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +71,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_liq = "function addDelta(uint128 x, int128 y) internal pure returns (uint128 z)";
+  body_liq = "z := add(and(x, mask), signextend(15, y)); if (overflow) revert SafeCastOverflow();";
+  r4 = sol_reason(sig_liq, body_liq);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_i128 = "function negDelta(int128 y) internal pure returns (int128)";
+  body_i128 = "return signextend(15, y);";
+  r5 = sol_reason(sig_i128, body_i128);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
