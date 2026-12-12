@@ -46,6 +46,10 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(body, "mulmod") > 0) { ^"REJ_SOLIDITY_MULMOD" };
+  ?(rg_count_lit(body, "not(") > 0) { ^"REJ_SOLIDITY_YUL_NOT" };
+  ?(rg_count_lit(body, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +68,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u256 = "function mulDiv(uint256 a, uint256 b, uint256 denominator) internal pure returns (uint256 result)";
+  body_u256 = "return a;";
+  r4 = sol_reason(sig_u256, body_u256);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_host = "function mulDiv(uint a, uint b, uint d) internal pure returns (uint result)";
+  body_host = "unchecked { let mm := mulmod(a, b, not(0)); result := div(prod0, d); }";
+  r5 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
