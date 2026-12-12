@@ -50,6 +50,11 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "u128") > 0 || rg_count_lit(body, "u128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(body, "asm!") > 0 || rg_count_lit(sig, "asm!") > 0) { ^"REJ_RUST_ASM" };
+  ?(rg_count_lit(body, "wrapping_mul") > 0 || rg_count_lit(body, "wrapping_div") > 0) { ^"REJ_RUST_WRAPPING_MUL" };
+  ?(rg_count_lit(body, "overflowing_mul") > 0 || rg_count_lit(body, "overflowing_add") > 0) { ^"REJ_RUST_OVERFLOWING" };
   ^"OK";
 }
 
@@ -66,6 +71,16 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_host = "pub fn wrap(a: u64, b: u64) -> u64";
+  body_host = "let z: u128 = a as u128; core::arch::asm!(z); return a.wrapping_mul(b);";
+  r3 = rs_reason(sig_host, body_host);
+  ?(starts_lit(r3, 0, "REJ_") == 0) { ^0 };
+
+  sig_ovf = "pub fn ovf(a: u64, b: u64) -> u64";
+  body_ovf = "let (z, _) = a.overflowing_mul(b); z";
+  r4 = rs_reason(sig_ovf, body_ovf);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
 
   ^1;
 }
