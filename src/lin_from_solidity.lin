@@ -46,6 +46,12 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "bytes32") > 0 || rg_count_lit(body, "bytes32") > 0) { ^"REJ_SOLIDITY_BYTES32" };
+  ?(rg_count_lit(sig, "PackedUint128Math__AddOverflow") > 0 || rg_count_lit(body, "PackedUint128Math__AddOverflow") > 0) { ^"REJ_SOLIDITY_ADDOVERFLOW" };
+  ?(rg_count_lit(sig, "PackedUint128Math__SubUnderflow") > 0 || rg_count_lit(body, "PackedUint128Math__SubUnderflow") > 0) { ^"REJ_SOLIDITY_SUBUNDERFLOW" };
+  ?(rg_count_lit(sig, "PackedUint128Math__MultiplierTooLarge") > 0 || rg_count_lit(body, "PackedUint128Math__MultiplierTooLarge") > 0) { ^"REJ_SOLIDITY_MULTIPLIERTOOLARGE" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +70,10 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_host = "function encode(uint128 x1, uint128 x2) internal pure returns (bytes32 z)";
+  body_host = "assembly { z := or(and(x1, MASK_128), shl(OFFSET, x2)) } if (z < x) revert PackedUint128Math__AddOverflow();";
+  r4 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

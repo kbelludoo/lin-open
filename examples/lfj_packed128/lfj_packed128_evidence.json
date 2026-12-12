@@ -1,0 +1,242 @@
+{
+  "schema": "LIN_LFJ_PACKED128_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 reconstruction agrees with checked packed-half add/sub/scalar and __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned lfj-gg/joe-v2 PackedUint128Math.sol matches hash pin",
+      "note": "commit=067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73 blob=2a484deaf720bd00d5e73af41d0c66fcdb9b0331"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned PackedUint128Math.sol: uint128 pair in bytes32, Yul encode, AddOverflow, 10_000 scalar (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of PackedUint128Math.sol",
+      "note": "2a484deaf720bd00d5e73af41d0c66fcdb9b0331"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_lfj_packed128.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lfjpack_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint128 / bytes32 / uint256 / AddOverflow / assembly",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_shl",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "50/50 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "50/50 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "packed leftover: encode(1,2)=131073; add(100,200,3,4)=13369447; 30 bps of (10000,2000)=(30,6); 1 bps of (9999,1) floors to (0,0) rem=(9999,1); AddOverflow, SubUnderflow, MultiplierTooLarge and WAD halves fail-close",
+      "note": "golden=(131073, 1, 2, 4294967295, 13369447, 13107300, 13107300, 6553650, 393246, 30, 6, 0, 75535, 0, 0, 0, 0, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured LFJ Liquidity Book packed-reserve leftover (not TVL): 30 bps of packed bin (10000,2000) is (30,6) and 100% of (100,200) is (100,200). Independent C11 reconstruction identity, __int128, Python bigint and lin_c0 recompute the same vectors. This is the kernel Liquidity Book uses to store tokenX+tokenY in one word and take a bips cut of both halves.",
+      "note": "unit=int64_packed_uint16_pair offset=65536 portion_30bps_10000_2000=30,6 portion_100pct_100_200=100,200"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes halves as arguments (no uint128 host pack)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 PackedUint128Math is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 packed word is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 OFFSET/MASK is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDOV",
+      "status": "PASS",
+      "description": "AddOverflow custom error is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SUBUN",
+      "status": "PASS",
+      "description": "SubUnderflow custom error is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MULT",
+      "status": "PASS",
+      "description": "MultiplierTooLarge custom error is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MASK128",
+      "status": "PASS",
+      "description": "MASK_128 host constant is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNDERSCORE",
+      "status": "PASS",
+      "description": "10_000 underscore host literal is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint128 / bytes32 / wrapping_shl (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-OVERFLOW",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close AddOverflow / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (lfj_packed128_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint128/bytes32/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/lfj-gg/joe-v2",
+    "commit": "067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73",
+    "path": "src/libraries/math/PackedUint128Math.sol",
+    "git_blob_sha": "2a484deaf720bd00d5e73af41d0c66fcdb9b0331",
+    "file_sha256": "18940420025707d1727cbf3398bb750bc6150676e8daa3737a77b2dd9c9bee85",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_lfj_packed128.lin",
+  "c11_oracle": "test/oracles/lfj_packed128_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/lfj_packed128_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "encode_1_2": 131073,
+    "decode_x_131073": 1,
+    "decode_y_131073": 2,
+    "encode_max_max": 4294967295,
+    "add_100_200_3_4": 13369447,
+    "sub_103_204_3_4": 13107300,
+    "scalar_100pct_100_200": 13107300,
+    "scalar_50pct_100_200": 6553650,
+    "scalar_30bps_10000_2000": 393246,
+    "scalar_30bps_x": 30,
+    "scalar_30bps_y": 6,
+    "scalar_dust_9999_1bps": 0,
+    "rem_dust_9999_1bps": 75535,
+    "ok_invalid_multiplier": 0,
+    "ok_add_overflow": 0,
+    "ok_sub_underflow": 0,
+    "ok_wad_half": 0,
+    "recon_ok_30bps": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-lfj-packed128",
+  "clone_lin_head": "24cba207f6cf1ba6e7ae9f92e3be22250026f136",
+  "clone_lin_lin_commit": "24cba207f6cf1ba6e7ae9f92e3be22250026f136",
+  "clone_lin_lin_blob": "70a2fc19e9782cb690641cac266764450ce9a003",
+  "clone_lin_c_blob": "e98fe99b25df262b9b44cc0a30bfd6c02e7ad008"
+}
