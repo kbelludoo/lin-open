@@ -1,0 +1,316 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_TICKBITMAP{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/TickBitmap.sol compress position flipTick nextInitializedTickWithinOneWord"
+  license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  tickbitmap_sol_sha256="19b25dccfac8bd90f9d615fb182547eb7b5908a5cbf21a1c5920b92c47383cb6"
+  tickbitmap_sol_blob="15104a199cb80346661763a6af8357906bc77238"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_tickbitmap_word_walk"
+  note="Not mainnet uint256 / int24 / int16 / uint8 TickBitmap parity. Not Yul assembly, signextend, sar, keccak256, sstore/sload or mapping storage. Word is a function argument. 63 usable bits per word (signed int64). spacing<=0, word<0 and INT64_MIN tick fail-close. Distinct from BitMath, LPFeeLibrary, ProtocolFeeLibrary, ParseBytes/BeforeSwapDelta, SwapMath and LiquidityMath. Upstream Solidity is not vendored."
+}
+
+!u4tb_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4tb_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4tb_uses_mapping() -> int {
+  ^ 0;
+}
+
+!u4tb_uses_keccak() -> int {
+  ^ 0;
+}
+
+!u4tb_uses_signextend() -> int {
+  ^ 0;
+}
+
+!u4tb_uses_sar() -> int {
+  ^ 0;
+}
+
+!u4tb_pow2(r: int) -> int {
+  ?(r < 0) { ^ 0; };
+  ?(r > 62) { ^ 0; };
+  v = 1;
+  k = 0;
+  while (k < r) {
+    v = v * 2;
+    k = k + 1;
+  };
+  ^ v;
+}
+
+!u4tb_msb(x: int) -> int {
+  ?(x <= 0) { ^ 0; };
+  w = x;
+  r = 0;
+  ?(w >= 4294967296) { w = w / 4294967296; r = r + 32; };
+  ?(w >= 65536) { w = w / 65536; r = r + 16; };
+  ?(w >= 256) { w = w / 256; r = r + 8; };
+  ?(w >= 16) { w = w / 16; r = r + 4; };
+  ?(w >= 4) { w = w / 4; r = r + 2; };
+  ?(w >= 2) { r = r + 1; };
+  ^ r;
+}
+
+!u4tb_lsb(x: int) -> int {
+  ?(x <= 0) { ^ 0; };
+  w = x;
+  r = 0;
+  q = w / 4294967296;
+  ?(q * 4294967296 == w) { w = q; r = r + 32; };
+  q = w / 65536;
+  ?(q * 65536 == w) { w = q; r = r + 16; };
+  q = w / 256;
+  ?(q * 256 == w) { w = q; r = r + 8; };
+  q = w / 16;
+  ?(q * 16 == w) { w = q; r = r + 4; };
+  q = w / 4;
+  ?(q * 4 == w) { w = q; r = r + 2; };
+  q = w / 2;
+  ?(q * 2 == w) { r = r + 1; };
+  ^ r;
+}
+
+!u4tb_word_ok(word: int) -> int {
+  ?(word < 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4tb_spacing_ok(spacing: int) -> int {
+  ?(spacing <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4tb_tick_ok(tick: int) -> int {
+  ?(tick < 0 - 9223372036854775807) { ^ 0; };
+  ^ 1;
+}
+
+!u4tb_floor_div(a: int, b: int) -> int {
+  ?(u4tb_spacing_ok(b) == 0) { ^ 0; };
+  ?(u4tb_tick_ok(a) == 0) { ^ 0; };
+  ?(a >= 0) { ^ a / b; };
+  q = 0 - ((0 - a) / b);
+  ?(q * b == a) { ^ q; };
+  ^ q - 1;
+}
+
+!u4tb_floor_mod(a: int, b: int) -> int {
+  ?(u4tb_spacing_ok(b) == 0) { ^ 0; };
+  ?(u4tb_tick_ok(a) == 0) { ^ 0; };
+  q = u4tb_floor_div(a, b);
+  ^ a - q * b;
+}
+
+!u4tb_compress_ok(tick: int, spacing: int) -> int {
+  ?(u4tb_spacing_ok(spacing) == 0) { ^ 0; };
+  ?(u4tb_tick_ok(tick) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4tb_compress(tick: int, spacing: int) -> int {
+  ?(u4tb_compress_ok(tick, spacing) == 0) { ^ 0; };
+  ^ u4tb_floor_div(tick, spacing);
+}
+
+!u4tb_word_pos(compressed: int) -> int {
+  ?(u4tb_tick_ok(compressed) == 0) { ^ 0; };
+  ^ u4tb_floor_div(compressed, 63);
+}
+
+!u4tb_bit_pos(compressed: int) -> int {
+  ?(u4tb_tick_ok(compressed) == 0) { ^ 0; };
+  wp = u4tb_floor_div(compressed, 63);
+  ^ compressed - wp * 63;
+}
+
+!u4tb_mask_lte(bit_pos: int) -> int {
+  ?(bit_pos < 0) { ^ 0; };
+  ?(bit_pos > 62) { ^ 0; };
+  ?(bit_pos == 62) { ^ 9223372036854775807; };
+  ^ u4tb_pow2(bit_pos + 1) - 1;
+}
+
+!u4tb_mask_gt(bit_pos: int) -> int {
+  ?(bit_pos < 0) { ^ 0; };
+  ?(bit_pos > 62) { ^ 0; };
+  ^ 9223372036854775807 - u4tb_pow2(bit_pos) + 1;
+}
+
+!u4tb_mul_ok(a: int, b: int) -> int {
+  ?(b <= 0) { ^ 0; };
+  ?(a == 0) { ^ 1; };
+  lim = 9223372036854775807 / b;
+  ?(a > lim) { ^ 0; };
+  nlim = 0 - lim;
+  ?(a < nlim) { ^ 0; };
+  ^ 1;
+}
+
+!u4tb_flip_ok(word: int, tick: int, spacing: int) -> int {
+  ?(u4tb_word_ok(word) == 0) { ^ 0; };
+  ?(u4tb_compress_ok(tick, spacing) == 0) { ^ 0; };
+  ?(u4tb_floor_mod(tick, spacing) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4tb_flip(word: int, tick: int, spacing: int) -> int {
+  ?(u4tb_flip_ok(word, tick, spacing) == 0) { ^ 0; };
+  c = u4tb_floor_div(tick, spacing);
+  bp = u4tb_bit_pos(c);
+  mask = u4tb_pow2(bp);
+  ^ word ^ mask;
+}
+
+!u4tb_next_ok(word: int, tick: int, spacing: int, lte: int) -> int {
+  ?(u4tb_word_ok(word) == 0) { ^ 0; };
+  ?(u4tb_compress_ok(tick, spacing) == 0) { ^ 0; };
+  ?(lte != 0) {
+    ?(lte != 1) { ^ 0; };
+  };
+  c = u4tb_floor_div(tick, spacing);
+  ?(lte == 1) {
+    bp = u4tb_bit_pos(c);
+    masked = word & u4tb_mask_lte(bp);
+    ?(masked != 0) {
+      nc = c - (bp - u4tb_msb(masked));
+      ^ u4tb_mul_ok(nc, spacing);
+    };
+    nc2 = c - bp;
+    ^ u4tb_mul_ok(nc2, spacing);
+  };
+  ?(c == 9223372036854775807) { ^ 0; };
+  c2 = c + 1;
+  bp2 = u4tb_bit_pos(c2);
+  masked2 = word & u4tb_mask_gt(bp2);
+  ?(masked2 != 0) {
+    nc3 = c2 + (u4tb_lsb(masked2) - bp2);
+    ^ u4tb_mul_ok(nc3, spacing);
+  };
+  nc4 = c2 + (62 - bp2);
+  ^ u4tb_mul_ok(nc4, spacing);
+}
+
+!u4tb_next(word: int, tick: int, spacing: int, lte: int) -> int {
+  ?(u4tb_next_ok(word, tick, spacing, lte) == 0) { ^ 0; };
+  c = u4tb_floor_div(tick, spacing);
+  ?(lte == 1) {
+    bp = u4tb_bit_pos(c);
+    masked = word & u4tb_mask_lte(bp);
+    ?(masked != 0) {
+      nc = c - (bp - u4tb_msb(masked));
+      ^ nc * spacing;
+    };
+    ^ (c - bp) * spacing;
+  };
+  c2 = c + 1;
+  bp2 = u4tb_bit_pos(c2);
+  masked2 = word & u4tb_mask_gt(bp2);
+  ?(masked2 != 0) {
+    nc3 = c2 + (u4tb_lsb(masked2) - bp2);
+    ^ nc3 * spacing;
+  };
+  ^ (c2 + (62 - bp2)) * spacing;
+}
+
+!u4tb_next_init(word: int, tick: int, spacing: int, lte: int) -> int {
+  ?(u4tb_next_ok(word, tick, spacing, lte) == 0) { ^ 0; };
+  c = u4tb_floor_div(tick, spacing);
+  ?(lte == 1) {
+    bp = u4tb_bit_pos(c);
+    masked = word & u4tb_mask_lte(bp);
+    ?(masked != 0) { ^ 1; };
+    ^ 0;
+  };
+  c2 = c + 1;
+  bp2 = u4tb_bit_pos(c2);
+  masked2 = word & u4tb_mask_gt(bp2);
+  ?(masked2 != 0) { ^ 1; };
+  ^ 0;
+}
+
+!u4tb_test_suite() -> int {
+  ?(u4tb_uses_uint256() != 0) { ^ -1; };
+  ?(u4tb_uses_assembly() != 0) { ^ -2; };
+  ?(u4tb_uses_mapping() != 0) { ^ -3; };
+  ?(u4tb_uses_keccak() != 0) { ^ -4; };
+  ?(u4tb_uses_signextend() != 0) { ^ -5; };
+  ?(u4tb_uses_sar() != 0) { ^ -6; };
+  ?(u4tb_compress(1140, 60) != 19) { ^ -7; };
+  ?(u4tb_compress(300, 60) != 5) { ^ -8; };
+  ?(u4tb_compress(360, 60) != 6) { ^ -9; };
+  ?(u4tb_compress(0 - 1, 60) != 0 - 1) { ^ -10; };
+  ?(u4tb_compress(0 - 60, 60) != 0 - 1) { ^ -11; };
+  ?(u4tb_compress(0 - 61, 60) != 0 - 2) { ^ -12; };
+  ?(u4tb_bit_pos(19) != 19) { ^ -13; };
+  ?(u4tb_bit_pos(0 - 1) != 62) { ^ -14; };
+  ?(u4tb_word_pos(0 - 1) != 0 - 1) { ^ -15; };
+  ?(u4tb_word_pos(63) != 1) { ^ -16; };
+  ?(u4tb_bit_pos(63) != 0) { ^ -17; };
+  ?(u4tb_compress_ok(1, 0) != 0) { ^ -18; };
+  ?(u4tb_compress_ok(1, 0 - 1) != 0) { ^ -19; };
+  ?(u4tb_word_ok(0 - 1) != 0) { ^ -20; };
+  w = 524320;
+  ?(u4tb_next(w, 360, 60, 1) != 300) { ^ -21; };
+  ?(u4tb_next_init(w, 360, 60, 1) != 1) { ^ -22; };
+  ?(u4tb_next(w, 300, 60, 0) != 1140) { ^ -23; };
+  ?(u4tb_next_init(w, 300, 60, 0) != 1) { ^ -24; };
+  ?(u4tb_next(w, 1140, 60, 1) != 1140) { ^ -25; };
+  ?(u4tb_next(w, 1140, 60, 0) != 3720) { ^ -26; };
+  ?(u4tb_next_init(w, 1140, 60, 0) != 0) { ^ -27; };
+  ?(u4tb_next(w, 300, 60, 1) != 300) { ^ -28; };
+  ?(u4tb_flip(0, 300, 60) != 32) { ^ -29; };
+  ?(u4tb_flip(32, 300, 60) != 0) { ^ -30; };
+  ?(u4tb_flip_ok(0, 301, 60) != 0) { ^ -31; };
+  p62 = u4tb_pow2(62);
+  ?(u4tb_next(p62, 0 - 60, 60, 1) != 0 - 60) { ^ -32; };
+  ?(u4tb_next_init(p62, 0 - 60, 60, 1) != 1) { ^ -33; };
+  ?(u4tb_msb(w) != 19) { ^ -34; };
+  ?(u4tb_lsb(w) != 5) { ^ -35; };
+  ?(u4tb_next_ok(0 - 1, 300, 60, 1) != 0) { ^ -36; };
+  ?(u4tb_next_ok(w, 300, 0, 1) != 0) { ^ -37; };
+  ?(u4tb_mask_lte(62) != 9223372036854775807) { ^ -38; };
+  ?(u4tb_floor_mod(0 - 60, 60) != 0) { ^ -39; };
+  ?(u4tb_floor_mod(0 - 61, 60) != 59) { ^ -40; };
+  ^ 1;
+}
+
+=ex{
+  u4tb_uses_uint256,
+  u4tb_uses_assembly,
+  u4tb_uses_mapping,
+  u4tb_uses_keccak,
+  u4tb_uses_signextend,
+  u4tb_uses_sar,
+  u4tb_pow2,
+  u4tb_msb,
+  u4tb_lsb,
+  u4tb_word_ok,
+  u4tb_spacing_ok,
+  u4tb_tick_ok,
+  u4tb_floor_div,
+  u4tb_floor_mod,
+  u4tb_compress_ok,
+  u4tb_compress,
+  u4tb_word_pos,
+  u4tb_bit_pos,
+  u4tb_mask_lte,
+  u4tb_mask_gt,
+  u4tb_mul_ok,
+  u4tb_flip_ok,
+  u4tb_flip,
+  u4tb_next_ok,
+  u4tb_next,
+  u4tb_next_init,
+  u4tb_test_suite
+}
