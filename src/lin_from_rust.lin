@@ -50,6 +50,9 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "u128") > 0 || rg_count_lit(body, "u128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(body, "asm!") > 0 || rg_count_lit(sig, "asm!") > 0) { ^"REJ_RUST_ASM" };
   ^"OK";
 }
 
@@ -66,6 +69,11 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_host = "pub fn parse_fee(word: u64) -> u64";
+  body_host = "let z: i128 = word as i128; core::arch::asm!(z)";
+  r3 = rs_reason(sig_host, body_host);
+  ?(starts_lit(r3, 0, "REJ_") == 0) { ^0 };
 
   ^1;
 }

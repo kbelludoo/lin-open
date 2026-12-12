@@ -1,0 +1,260 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_PARSEFEE{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/ParseBytes.sol parseFee/parseSelector/parseReturnDelta + src/types/BeforeSwapDelta.sol toBeforeSwapDelta/getSpecifiedDelta/getUnspecifiedDelta"
+  license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  parsebytes_sol_sha256="6a6f3d1cec0143fd70ea68c34e6dce3bde72f368b213f1a225ada23dbfd99bb8"
+  parsebytes_sol_blob="3503fe4a496f194d02e2bcf722b803a17b378891"
+  beforeswapdelta_sol_sha256="6aee06f1553e879f5909e8f4c0eac26ec23dd4821a7e56e4d5077db39a227e12"
+  beforeswapdelta_sol_blob="30fd9cef82ad61454b032cb8370d585d16b24499"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_hook_leftover_parsefee_and_beforeswapdelta"
+  note="Not mainnet uint256. Not ABI bytes/memory. Not Yul assembly/shl/sar/signextend/abi.decode. int128+int128 in int256 is scaled to int32+int32 in i64 (HALF=2^32). bytes4 left-align in a 256-bit word is a uint32 selector argument (low 32). uint24 fee is low 24 bits. Specified==INT32_MIN fail-closes (INT64_MIN pack). Distinct from LPFeeLibrary dynamic/override validate and ProtocolFeeLibrary packed 12+12. Upstream Solidity is not vendored."
+}
+
+!u4h_u_lt(a: int, b: int) -> int {
+  ?(a < 0 && b >= 0) { ^ 0; };
+  ?(a >= 0 && b < 0) { ^ 1; };
+  ?(a < b) { ^ 1; };
+  ^ 0;
+}
+
+!u4h_add_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  z = x + y;
+  ?(z < 0) { ^ 0; };
+  ?(u4h_u_lt(z, x) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!u4h_sub_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(u4h_u_lt(x, y) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!u4h_mul_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y == 0) { ^ 1; };
+  ?(x == 0) { ^ 1; };
+  z = x * y;
+  ?(z < 0) { ^ 0; };
+  ?(z / y != x) { ^ 0; };
+  ^ 1;
+}
+
+!u4h_add(x: int, y: int) -> int {
+  ?(u4h_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!u4h_sub(x: int, y: int) -> int {
+  ?(u4h_sub_ok(x, y) == 0) { ^ 0; };
+  ^ x - y;
+}
+
+!u4h_mul(x: int, y: int) -> int {
+  ?(u4h_mul_ok(x, y) == 0) { ^ 0; };
+  ^ x * y;
+}
+
+!u4h_fee_mask() -> int {
+  ^ 16777215;
+}
+
+!u4h_override_flag() -> int {
+  ^ 4194304;
+}
+
+!u4h_dynamic_flag() -> int {
+  ^ 8388608;
+}
+
+!u4h_half() -> int {
+  ^ 4294967296;
+}
+
+!u4h_mask32() -> int {
+  ^ 4294967295;
+}
+
+!u4h_i32_max() -> int {
+  ^ 2147483647;
+}
+
+!u4h_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4h_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4h_uses_abi_decode() -> int {
+  ^ 0;
+}
+
+!u4h_uses_int128() -> int {
+  ^ 0;
+}
+
+!u4h_uses_bytes() -> int {
+  ^ 0;
+}
+
+!u4h_i32_ok(x: int) -> int {
+  ?(x < 0 - u4h_i32_max()) { ^ 0; };
+  ?(x > u4h_i32_max()) { ^ 0; };
+  ^ 1;
+}
+
+!u4h_to_u32(x: int) -> int {
+  ?(u4h_i32_ok(x) == 0) { ^ 0; };
+  ?(x >= 0) { ^ x; };
+  ^ x + u4h_half();
+}
+
+!u4h_parse_selector(word0: int) -> int {
+  ?(word0 < 0) { ^ 0; };
+  ?(u4h_u_lt(u4h_mask32(), word0) == 1) { ^ 0; };
+  ^ word0;
+}
+
+!u4h_parse_delta(word1: int) -> int {
+  ^ word1;
+}
+
+!u4h_parse_fee(word2: int) -> int {
+  ?(word2 < 0) { ^ 0; };
+  ^ word2 & u4h_fee_mask();
+}
+
+!u4h_has_override(fee: int) -> int {
+  f = u4h_parse_fee(fee);
+  ?(f & u4h_override_flag() != 0) { ^ 1; };
+  ^ 0;
+}
+
+!u4h_has_dynamic(fee: int) -> int {
+  f = u4h_parse_fee(fee);
+  ?(f & u4h_dynamic_flag() != 0) { ^ 1; };
+  ^ 0;
+}
+
+!u4h_strip_override(fee: int) -> int {
+  f = u4h_parse_fee(fee);
+  ^ f & (u4h_fee_mask() - u4h_override_flag());
+}
+
+!u4h_pack(spec: int, unspec: int) -> int {
+  ?(u4h_i32_ok(spec) == 0) { ^ 0; };
+  ?(u4h_i32_ok(unspec) == 0) { ^ 0; };
+  uu = u4h_to_u32(unspec);
+  ^ spec * u4h_half() + uu;
+}
+
+!u4h_specified(packed: int) -> int {
+  ^ _lia_shr(packed, 32);
+}
+
+!u4h_unspecified(packed: int) -> int {
+  ^ _lia_shr(_lia_shl(packed, 32), 32);
+}
+
+!u4h_leftover_spec(word1: int) -> int {
+  ^ u4h_specified(u4h_parse_delta(word1));
+}
+
+!u4h_leftover_unspec(word1: int) -> int {
+  ^ u4h_unspecified(u4h_parse_delta(word1));
+}
+
+!u4h_naive_i64_add(a: int, b: int) -> int {
+  ^ a + b;
+}
+
+!u4h_test_suite() -> int {
+  ?(u4h_uses_uint256() != 0) { ^ -1; };
+  ?(u4h_uses_assembly() != 0) { ^ -2; };
+  ?(u4h_uses_abi_decode() != 0) { ^ -3; };
+  ?(u4h_uses_int128() != 0) { ^ -4; };
+  ?(u4h_uses_bytes() != 0) { ^ -5; };
+  ?(u4h_fee_mask() != 16777215) { ^ -6; };
+  ?(u4h_parse_fee(3000) != 3000) { ^ -7; };
+  ?(u4h_parse_fee(4197304) != 4197304) { ^ -8; };
+  ?(u4h_parse_fee(8388608) != 8388608) { ^ -9; };
+  ?(u4h_parse_fee(16777216) != 0) { ^ -10; };
+  ?(u4h_parse_fee(0 - 1) != 0) { ^ -11; };
+  ?(u4h_has_override(4197304) != 1) { ^ -12; };
+  ?(u4h_has_override(3000) != 0) { ^ -13; };
+  ?(u4h_has_dynamic(8388608) != 1) { ^ -14; };
+  ?(u4h_strip_override(4197304) != 3000) { ^ -15; };
+  ?(u4h_parse_selector(305419896) != 305419896) { ^ -16; };
+  ?(u4h_parse_selector(0 - 1) != 0) { ^ -17; };
+  ?(u4h_parse_selector(4294967296) != 0) { ^ -18; };
+  ?(u4h_specified(u4h_pack(1000000, 0 - 3000)) != 1000000) { ^ -19; };
+  ?(u4h_unspecified(u4h_pack(1000000, 0 - 3000)) != 0 - 3000) { ^ -20; };
+  ?(u4h_specified(u4h_pack(0 - 50, 25)) != 0 - 50) { ^ -21; };
+  ?(u4h_unspecified(u4h_pack(0 - 50, 25)) != 25) { ^ -22; };
+  ?(u4h_pack(0, 0) != 0) { ^ -23; };
+  ?(u4h_specified(u4h_pack(1, 0 - 1)) != 1) { ^ -24; };
+  ?(u4h_unspecified(u4h_pack(1, 0 - 1)) != 0 - 1) { ^ -25; };
+  ?(u4h_leftover_spec(u4h_pack(1000000, 0 - 3000)) != 1000000) { ^ -26; };
+  ?(u4h_leftover_unspec(u4h_pack(1000000, 0 - 3000)) != 0 - 3000) { ^ -27; };
+  ?(u4h_i32_ok(2147483648) != 0) { ^ -28; };
+  ?(u4h_pack(2147483648, 0) != 0) { ^ -29; };
+  ?(u4h_i32_ok(0 - 2147483648) != 0) { ^ -30; };
+  ?(u4h_specified(u4h_pack(100, 0 - 30)) != 100) { ^ -31; };
+  ?(u4h_unspecified(u4h_pack(100, 0 - 30)) != 0 - 30) { ^ -32; };
+  ?(u4h_parse_delta(42) != 42) { ^ -33; };
+  wrap_a = 7000000000000000000;
+  wrap_b = 3000000000000000000;
+  ?(u4h_add_ok(wrap_a, wrap_b) != 0) { ^ -34; };
+  ?(u4h_naive_i64_add(wrap_a, wrap_b) != 0 - 8446744073709551616) { ^ -35; };
+  ?(u4h_mul_ok(wrap_a, 2) != 0) { ^ -36; };
+  ?(u4h_add(3, 5) != 8) { ^ -37; };
+  ?(u4h_sub(9, 4) != 5) { ^ -38; };
+  ^ 1;
+}
+
+=ex{
+  u4h_u_lt,
+  u4h_add_ok,
+  u4h_sub_ok,
+  u4h_mul_ok,
+  u4h_add,
+  u4h_sub,
+  u4h_mul,
+  u4h_fee_mask,
+  u4h_override_flag,
+  u4h_dynamic_flag,
+  u4h_half,
+  u4h_mask32,
+  u4h_i32_max,
+  u4h_uses_uint256,
+  u4h_uses_assembly,
+  u4h_uses_abi_decode,
+  u4h_uses_int128,
+  u4h_uses_bytes,
+  u4h_i32_ok,
+  u4h_to_u32,
+  u4h_parse_selector,
+  u4h_parse_delta,
+  u4h_parse_fee,
+  u4h_has_override,
+  u4h_has_dynamic,
+  u4h_strip_override,
+  u4h_pack,
+  u4h_specified,
+  u4h_unspecified,
+  u4h_leftover_spec,
+  u4h_leftover_unspec,
+  u4h_naive_i64_add,
+  u4h_test_suite
+}

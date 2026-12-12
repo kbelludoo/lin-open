@@ -1,0 +1,207 @@
+{
+  "schema": "LIN_UNISWAP_V4_PARSEFEE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect add/mul and gcc SAR agree with __int128/software SAR",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core ParseBytes.sol + BeforeSwapDelta.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 parse_blob=3503fe4a496f194d02e2bcf722b803a17b378891 delta_blob=30fd9cef82ad61454b032cb8370d585d16b24499"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned ParseBytes.sol + BeforeSwapDelta.sol: parseFee/selector/delta + int32-scale pack (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of ParseBytes.sol and BeforeSwapDelta.sol",
+      "note": "3503fe4a496f194d02e2bcf722b803a17b378891,30fd9cef82ad61454b032cb8370d585d16b24499"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_parsefee.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4h_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects abi.decode / bytes memory / int128",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm!",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "34/34 vectors: C11 wrap-detect == __int128/software == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "34/34 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "parseFee(3000)=3000; override|3000=4197304 strips to 3000; selector 0x12345678; pack(1e6,-3000) unpacks; dynamic flag",
+      "note": "golden=(3000, 4197304, 3000, 305419896, 1000000, -3000, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 hook leftover path (not TVL): a beforeSwap hook that skims 1_000_000 specified units and rebates 3000 unspecified unpacks with identity; parseFee 3000 millionths is 0.30% on the v4 1e6=100% scale; an override-tagged 3000 still extracts 4197304 so a separate LPFee clone can see the flag; a 1-unit specified leftover with -1 unspecified unpacks",
+      "note": "unit=int64_scale half=2**32 fee_3000=3000 override_tagged=4197304 skim_1e6_unspec=-3000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes selector/fee/delta words and spec/unspec as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly shl/sar/signextend is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ABI",
+      "status": "PASS",
+      "description": "abi.decode / bytes memory is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 halves are scaled to int32 in i64",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close abi.decode / __int128 / i128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-BYTES",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host bytes memory / int128",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_parsefee_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host abi.decode/assembly/int128/bytes or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/ParseBytes.sol + src/types/BeforeSwapDelta.sol",
+    "git_blob_sha": "3503fe4a496f194d02e2bcf722b803a17b378891,30fd9cef82ad61454b032cb8370d585d16b24499",
+    "file_sha256": "6a6f3d1cec0143fd70ea68c34e6dce3bde72f368b213f1a225ada23dbfd99bb8,6aee06f1553e879f5909e8f4c0eac26ec23dd4821a7e56e4d5077db39a227e12",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_parsefee.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_parsefee_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_parsefee_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "parse_fee_3000": 3000,
+    "parse_fee_override_3000": 4197304,
+    "strip_override_3000": 3000,
+    "parse_selector_0x12345678": 305419896,
+    "specified_1e6": 1000000,
+    "unspecified_neg_3000": -3000,
+    "has_dynamic_flag": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-parsefee",
+  "clone_lin_head": "aa9df3b1070cb6f850ffa1b59367672d84ea4e06",
+  "clone_lin_lin_commit": "aa9df3b1070cb6f850ffa1b59367672d84ea4e06",
+  "clone_lin_lin_blob": "293de6cbfd57c8f5284f318c5fad8b6b4f8fed41",
+  "clone_lin_c_blob": "c81f81b79c933d8f5854b35c2a9ce213e3815625"
+}
