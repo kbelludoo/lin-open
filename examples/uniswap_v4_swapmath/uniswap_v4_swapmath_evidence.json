@@ -1,0 +1,207 @@
+{
+  "schema": "LIN_UNISWAP_V4_SWAPMATH_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect add/mul and restoring-div agree with __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core SwapMath.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=92599e5d328df9ebdcc576afb355bddbf982c710"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SwapMath.sol: getSqrtPriceTarget + computeSwapStep fee split (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of SwapMath.sol",
+      "note": "92599e5d328df9ebdcc576afb355bddbf982c710"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_swapmath.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4s_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint160 / uint128 / FullMath / SqrtPriceMath",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm!",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "36/36 vectors: C11 restoring-div == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "36/36 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "zeroForOne target=max(50,100)=100; oneForZero min=50; exact-in 1e6@3000 pips -> 997000 in + 3000 fee; WAD@3000 -> 0.997 WAD",
+      "note": "golden=(100, 50, 997000, 3000, 3000, 3000, 997000000000000000)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 swap-step leftover path (not TVL): a 0.30% (3000 pips of 1e6=100%) exact-in of 1_000_000 units takes 997000 into the pool and 3000 as fee whether or not the tick target is reached; the same 3000 pips on exact-out of 997000 in also takes 3000 fee; a 5 bps (500 pips) exact-in of 1e6 leaves 999500; a WAD-scale 0.30% exact-in of 1e18 leaves 0.997e18. getSqrtPriceTarget for zeroForOne never walks past the limit",
+      "note": "unit=int64_scale max_swap_fee=1000000 fee_3000_on_1e6=3000 wad_in_less=997000000000000000"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes prices, remaining and fee pips as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly xor/lt/mul is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-FULLMATH",
+      "status": "PASS",
+      "description": "host FullMath 512-bit product is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SQRTPRICE",
+      "status": "PASS",
+      "description": "SqrtPriceMath getAmount0Delta / getNextSqrtPriceFromInput are not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / __int128 / u128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-FULLMATH",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host FullMath / SqrtPriceMath",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_swapmath_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host FullMath/assembly/uint160 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/SwapMath.sol",
+    "git_blob_sha": "92599e5d328df9ebdcc576afb355bddbf982c710",
+    "file_sha256": "eb3971ea0ba84ff0a01f2fbe43f62f9c393121ef1724774ed3f3ab7760780e4a",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_swapmath.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_swapmath_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_swapmath_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "sqrt_price_target_zeroForOne_50_100": 100,
+    "sqrt_price_target_oneForZero_100_50": 50,
+    "exact_in_less_fee_1e6_3000": 997000,
+    "exact_in_fee_reached_3000": 3000,
+    "exact_in_fee_not_reached_3000": 3000,
+    "exact_out_fee_3000": 3000,
+    "exact_in_less_fee_wad_3000": 997000000000000000
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-swapmath",
+  "clone_lin_head": "80092b38832b4d7058ac0470c814172bab27f6b5",
+  "clone_lin_lin_commit": "80092b38832b4d7058ac0470c814172bab27f6b5",
+  "clone_lin_lin_blob": "57f74c06afc3df373d0e5255a67753a17b51e936",
+  "clone_lin_c_blob": "0c6be32f31e9c72a0493a3cffc5b489e99e314e7"
+}
