@@ -46,6 +46,16 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint160") > 0 || rg_count_lit(body, "uint160") > 0) { ^"REJ_SOLIDITY_UINT160" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "int128") > 0 || rg_count_lit(body, "int128") > 0) { ^"REJ_SOLIDITY_INT128" };
+  ?(rg_count_lit(body, "signextend") > 0) { ^"REJ_SOLIDITY_SIGNEXTEND" };
+  ?(rg_count_lit(body, "SafeCastOverflow") > 0 || rg_count_lit(sig, "SafeCastOverflow") > 0) { ^"REJ_SOLIDITY_SAFECAST" };
+  ?(rg_count_lit(body, "FullMath") > 0 || rg_count_lit(sig, "FullMath") > 0) { ^"REJ_SOLIDITY_FULLMATH" };
+  ?(rg_count_lit(body, "SqrtPriceMath") > 0 || rg_count_lit(sig, "SqrtPriceMath") > 0) { ^"REJ_SOLIDITY_SQRTPRICEMATH" };
+  ?(rg_count_lit(body, "0x8421084210842108") > 0 || rg_count_lit(body, "0xb6db6db6dddddddd") > 0) { ^"REJ_SOLIDITY_DEBRUIJN" };
+  ?(rg_count_lit(body, "byte(") > 0) { ^"REJ_SOLIDITY_YUL_BYTE" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +74,18 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u256 = "function mostSignificantBit(uint256 x) internal pure returns (uint8 r)";
+  body_u256 = "return x;";
+  r4 = sol_reason(sig_u256, body_u256);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_db = "function msb(uint x) internal pure returns (uint8 r)";
+  body_db = "return 0x8421084210842108cc6318c6db6d54be;";
+  r5 = sol_reason(sig_db, body_db);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  sig_byte = "function msb(uint x) internal pure returns (uint8 r)";
+  body_byte = "return byte(0, x);";
+  r6 = sol_reason(sig_byte, body_byte);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

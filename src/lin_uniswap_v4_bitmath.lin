@@ -1,0 +1,146 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_BITMATH{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/BitMath.sol mostSignificantBit leastSignificantBit"
+  license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  bitmath_sol_sha256="e8a45eb3d57f9427fc47bbb2543c1a6a5f394113b378123ac7ca9f113a7502b4"
+  bitmath_sol_blob="6c20495bbfd7b98c0c44fe6dbaa1029906794e1c"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_bitmath_msb_lsb"
+  note="Not mainnet uint256 / uint8 TickBitmap parity. Not Yul assembly, De Bruijn tables, byte() lookup or 256-bit words. Word x is a function argument. x<=0 fail-closes. Distinct from LPFeeLibrary, ProtocolFeeLibrary, ParseBytes/BeforeSwapDelta, SwapMath and LiquidityMath. Upstream Solidity is not vendored."
+}
+
+!u4b_word_ok(x: int) -> int {
+  ?(x <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4b_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4b_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4b_uses_debruijn() -> int {
+  ^ 0;
+}
+
+!u4b_uses_yul_byte() -> int {
+  ^ 0;
+}
+
+!u4b_uses_clz() -> int {
+  ^ 0;
+}
+
+!u4b_msb_ok(x: int) -> int {
+  ^ u4b_word_ok(x);
+}
+
+!u4b_lsb_ok(x: int) -> int {
+  ^ u4b_word_ok(x);
+}
+
+!u4b_msb(x: int) -> int {
+  ?(u4b_msb_ok(x) == 0) { ^ 0; };
+  w = x;
+  r = 0;
+  ?(w >= 4294967296) { w = w / 4294967296; r = r + 32; };
+  ?(w >= 65536) { w = w / 65536; r = r + 16; };
+  ?(w >= 256) { w = w / 256; r = r + 8; };
+  ?(w >= 16) { w = w / 16; r = r + 4; };
+  ?(w >= 4) { w = w / 4; r = r + 2; };
+  ?(w >= 2) { r = r + 1; };
+  ^ r;
+}
+
+!u4b_lsb(x: int) -> int {
+  ?(u4b_lsb_ok(x) == 0) { ^ 0; };
+  w = x;
+  r = 0;
+  q = w / 4294967296;
+  ?(q * 4294967296 == w) { w = q; r = r + 32; };
+  q = w / 65536;
+  ?(q * 65536 == w) { w = q; r = r + 16; };
+  q = w / 256;
+  ?(q * 256 == w) { w = q; r = r + 8; };
+  q = w / 16;
+  ?(q * 16 == w) { w = q; r = r + 4; };
+  q = w / 4;
+  ?(q * 4 == w) { w = q; r = r + 2; };
+  q = w / 2;
+  ?(q * 2 == w) { r = r + 1; };
+  ^ r;
+}
+
+!u4b_pow2(r: int) -> int {
+  ?(r < 0) { ^ 0; };
+  ?(r > 62) { ^ 0; };
+  v = 1;
+  k = 0;
+  while (k < r) {
+    v = v * 2;
+    k = k + 1;
+  };
+  ^ v;
+}
+
+!u4b_test_suite() -> int {
+  ?(u4b_uses_uint256() != 0) { ^ -1; };
+  ?(u4b_uses_assembly() != 0) { ^ -2; };
+  ?(u4b_uses_debruijn() != 0) { ^ -3; };
+  ?(u4b_uses_yul_byte() != 0) { ^ -4; };
+  ?(u4b_uses_clz() != 0) { ^ -5; };
+  ?(u4b_msb(1) != 0) { ^ -6; };
+  ?(u4b_lsb(1) != 0) { ^ -7; };
+  ?(u4b_msb(2) != 1) { ^ -8; };
+  ?(u4b_lsb(2) != 1) { ^ -9; };
+  ?(u4b_msb(3) != 1) { ^ -10; };
+  ?(u4b_lsb(3) != 0) { ^ -11; };
+  ?(u4b_msb(8) != 3) { ^ -12; };
+  ?(u4b_lsb(8) != 3) { ^ -13; };
+  ?(u4b_msb(255) != 7) { ^ -14; };
+  ?(u4b_lsb(256) != 8) { ^ -15; };
+  ?(u4b_msb(65536) != 16) { ^ -16; };
+  ?(u4b_lsb(65536) != 16) { ^ -17; };
+  ?(u4b_msb(4294967296) != 32) { ^ -18; };
+  ?(u4b_lsb(4294967296) != 32) { ^ -19; };
+  ?(u4b_msb(1000000) != 19) { ^ -20; };
+  ?(u4b_lsb(1000000) != 6) { ^ -21; };
+  ?(u4b_msb(524320) != 19) { ^ -22; };
+  ?(u4b_lsb(524320) != 5) { ^ -23; };
+  ?(u4b_msb_ok(0) != 0) { ^ -24; };
+  ?(u4b_msb(0) != 0) { ^ -25; };
+  ?(u4b_lsb_ok(0) != 0) { ^ -26; };
+  ?(u4b_lsb(0) != 0) { ^ -27; };
+  ?(u4b_msb_ok(0 - 1) != 0) { ^ -28; };
+  ?(u4b_lsb(0 - 1) != 0) { ^ -29; };
+  p62 = u4b_pow2(62);
+  ?(u4b_msb(p62) != 62) { ^ -30; };
+  ?(u4b_lsb(p62) != 62) { ^ -31; };
+  ?(u4b_msb(9223372036854775807) != 62) { ^ -32; };
+  ?(u4b_lsb(9223372036854775807) != 0) { ^ -33; };
+  ?(u4b_pow2(19) != 524288) { ^ -34; };
+  ?(u4b_msb(1000000) >= 20) { ^ -35; };
+  ^ 1;
+}
+
+=ex{
+  u4b_word_ok,
+  u4b_uses_uint256,
+  u4b_uses_assembly,
+  u4b_uses_debruijn,
+  u4b_uses_yul_byte,
+  u4b_uses_clz,
+  u4b_msb_ok,
+  u4b_lsb_ok,
+  u4b_msb,
+  u4b_lsb,
+  u4b_pow2,
+  u4b_test_suite
+}

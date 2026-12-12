@@ -1,0 +1,206 @@
+{
+  "schema": "LIN_UNISWAP_V4_BITMATH_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 binary-scan msb/lsb agrees with __builtin_clzll/ctzll",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core BitMath.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=6c20495bbfd7b98c0c44fe6dbaa1029906794e1c"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned BitMath.sol: msb/lsb uint256 Yul De Bruijn (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of BitMath.sol",
+      "note": "6c20495bbfd7b98c0c44fe6dbaa1029906794e1c"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_bitmath.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4b_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / De Bruijn / Yul byte() / assembly",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / leading_zeros",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / __builtin_clzll",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "31/31 vectors: C11 scan == clz/ctz == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "31/31 vectors: Python bit_length matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "msb(1e6)=19 lsb(1e6)=6; tick-word bits 5+19 \u2192 lsb=5 msb=19; x=0 fail-closes; 2^62 msb=62",
+      "note": "golden=(19, 6, 19, 5, 0, 62)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 tick-bitmap word scan (not TVL): a word with initialized ticks at bits 5 and 19 (mask=524320) has leastSignificantBit=5 and mostSignificantBit=19; a 1_000_000 mask has msb=19 lsb=6. Zero and negative words fail-close. Independent C11 clz/ctz and Python bit_length recompute the same indices.",
+      "note": "unit=int64_scale tick_lsb=5 tick_msb=19 mask_1e6_msb=19 mask_1e6_lsb=6"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes word x as an argument (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-DEBRUIJN",
+      "status": "PASS",
+      "description": "De Bruijn lookup tables are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL-BYTE",
+      "status": "PASS",
+      "description": "Yul byte() lookup is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CLZ",
+      "status": "PASS",
+      "description": "host __builtin_clzll is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __builtin_clzll / leading_zeros (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-DEBRUIJN",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host De Bruijn constants and Yul byte()",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_bitmath_kernel.c) is eligible for lin_from_c; oracle __builtin_clzll is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint256/De Bruijn/clz or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/BitMath.sol",
+    "git_blob_sha": "6c20495bbfd7b98c0c44fe6dbaa1029906794e1c",
+    "file_sha256": "e8a45eb3d57f9427fc47bbb2543c1a6a5f394113b378123ac7ca9f113a7502b4",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_bitmath.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_bitmath_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_bitmath_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "msb_1e6": 19,
+    "lsb_1e6": 6,
+    "msb_tick_bits_5_19": 19,
+    "lsb_tick_bits_5_19": 5,
+    "msb_ok_zero": 0,
+    "msb_2_pow_62": 62
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-bitmath",
+  "clone_lin_head": "af2176cf4df9977566d6b3862ad0b05034c2b568",
+  "clone_lin_lin_commit": "af2176cf4df9977566d6b3862ad0b05034c2b568",
+  "clone_lin_lin_blob": "53344a343f6a76f92fff1699f2349cd45e5e2fc5",
+  "clone_lin_c_blob": "e94a6e03aa31b66760e0cf8d645a5f75ef85c9ff"
+}
