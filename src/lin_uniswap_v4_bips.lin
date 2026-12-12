@@ -1,0 +1,140 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_BIPS{
+  version=1
+  repo="Uniswap/v4-periphery"
+  source="src/libraries/BipsLibrary.sol"
+  license="MIT"
+  commit="b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef"
+  bipslibrary_sol_sha256="7410a60efd885a9e9b7bbcc994c8323cd0624200d8594296754504b4ea62504f"
+  bipslibrary_sol_blob="d85486a82bb2295af0b67409bbe6bad21f89bd3c"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_bips_calculateportion_floor"
+  note="Not mainnet uint256 BipsLibrary parity. Not assembly, InvalidBips custom error, 10_000 underscore literal, wrapping/unchecked mul. Specified leftover: floor(amount*bips/10000) on non-negative i64 with bips<=10000 and product in-range. Distinct from LPFeeLibrary, ProtocolFeeLibrary, PositionInfo, LiquidityAmounts, Position.update, getFeeGrowthInside and crossTick. Upstream Solidity is not vendored."
+}
+
+!u4bips_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4bips_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4bips_uses_invalidbips() -> int {
+  ^ 0;
+}
+
+!u4bips_uses_underscore_lit() -> int {
+  ^ 0;
+}
+
+!u4bips_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!u4bips_uses_wrapping_mul() -> int {
+  ^ 0;
+}
+
+!u4bips_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!u4bips_bps() -> int {
+  ^ 10000;
+}
+
+!u4bips_mul_ok(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(b == 0) { ^ 1; };
+  ?(a > u4bips_i64_max() / b) { ^ 0; };
+  ^ 1;
+}
+
+!u4bips_ok(amount: int, bips: int) -> int {
+  ?(amount < 0) { ^ 0; };
+  ?(bips < 0) { ^ 0; };
+  ?(bips > u4bips_bps()) { ^ 0; };
+  ?(u4bips_mul_ok(amount, bips) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4bips_portion(amount: int, bips: int) -> int {
+  ?(u4bips_ok(amount, bips) == 0) { ^ 0; };
+  ^ (amount * bips) / u4bips_bps();
+}
+
+!u4bips_rem(amount: int, bips: int) -> int {
+  ?(u4bips_ok(amount, bips) == 0) { ^ 0; };
+  ^ (amount * bips) - (u4bips_portion(amount, bips) * u4bips_bps());
+}
+
+!u4bips_recon_ok(amount: int, bips: int) -> int {
+  p = 0;
+  r = 0;
+  ?(u4bips_ok(amount, bips) == 0) { ^ 0; };
+  p = u4bips_portion(amount, bips);
+  r = u4bips_rem(amount, bips);
+  ?((p * u4bips_bps()) + r != amount * bips) { ^ 0; };
+  ?(r < 0) { ^ 0; };
+  ?(r >= u4bips_bps()) { ^ 0; };
+  ^ 1;
+}
+
+!u4bips_test_suite() -> int {
+  ?(u4bips_uses_uint256() != 0) { ^ -1; };
+  ?(u4bips_uses_assembly() != 0) { ^ -2; };
+  ?(u4bips_uses_invalidbips() != 0) { ^ -3; };
+  ?(u4bips_uses_underscore_lit() != 0) { ^ -4; };
+  ?(u4bips_uses_unchecked() != 0) { ^ -5; };
+  ?(u4bips_uses_wrapping_mul() != 0) { ^ -6; };
+  ?(u4bips_bps() != 10000) { ^ -7; };
+  ?(u4bips_portion(10000, 10000) != 10000) { ^ -8; };
+  ?(u4bips_portion(10000, 5000) != 5000) { ^ -9; };
+  ?(u4bips_portion(10000, 30) != 30) { ^ -10; };
+  ?(u4bips_portion(10000, 1) != 1) { ^ -11; };
+  ?(u4bips_portion(10000, 0) != 0) { ^ -12; };
+  ?(u4bips_portion(1, 1) != 0) { ^ -13; };
+  ?(u4bips_portion(9999, 1) != 0) { ^ -14; };
+  ?(u4bips_rem(9999, 1) != 9999) { ^ -15; };
+  ?(u4bips_portion(1000000000, 30) != 3000000) { ^ -16; };
+  ?(u4bips_portion(1, 10000) != 1) { ^ -17; };
+  ?(u4bips_portion(0, 5000) != 0) { ^ -18; };
+  ?(u4bips_ok(10000, 10001) != 0) { ^ -19; };
+  ?(u4bips_portion(10000, 10001) != 0) { ^ -20; };
+  ?(u4bips_ok(0 - 1, 1) != 0) { ^ -21; };
+  ?(u4bips_ok(1, 0 - 1) != 0) { ^ -22; };
+  ?(u4bips_ok(1000000000000000000, 997) != 0) { ^ -23; };
+  ?(u4bips_portion(1000000000000000000, 997) != 0) { ^ -24; };
+  ?(u4bips_ok(9223372036854775807, 2) != 0) { ^ -25; };
+  ?(u4bips_portion(9223372036854775807, 1) != 922337203685477) { ^ -26; };
+  ?(u4bips_ok(922337203685477, 10000) != 1) { ^ -27; };
+  ?(u4bips_portion(922337203685477, 10000) != 922337203685477) { ^ -28; };
+  ?(u4bips_ok(922337203685478, 10000) != 0) { ^ -29; };
+  ?(u4bips_recon_ok(10000, 30) != 1) { ^ -30; };
+  ?(u4bips_recon_ok(9999, 1) != 1) { ^ -31; };
+  ?(u4bips_recon_ok(1000000000, 30) != 1) { ^ -32; };
+  ?(u4bips_recon_ok(10000, 10001) != 0) { ^ -33; };
+  ?(u4bips_mul_ok(0, 10000) != 1) { ^ -34; };
+  ?(u4bips_portion(0, 0) != 0) { ^ -35; };
+  ^ 1;
+}
+
+=ex{
+  u4bips_uses_uint256,
+  u4bips_uses_assembly,
+  u4bips_uses_invalidbips,
+  u4bips_uses_underscore_lit,
+  u4bips_uses_unchecked,
+  u4bips_uses_wrapping_mul,
+  u4bips_i64_max,
+  u4bips_bps,
+  u4bips_mul_ok,
+  u4bips_ok,
+  u4bips_portion,
+  u4bips_rem,
+  u4bips_recon_ok,
+  u4bips_test_suite
+}
