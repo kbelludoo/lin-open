@@ -1,0 +1,220 @@
+{
+  "schema": "LIN_UNISWAP_V4_BIPS_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 reconstruction agrees with checked floor-bips and __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-periphery BipsLibrary.sol matches hash pin",
+      "note": "commit=b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef blob=d85486a82bb2295af0b67409bbe6bad21f89bd3c"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned BipsLibrary.sol: uint256 floor-muldiv, InvalidBips, 10_000 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of BipsLibrary.sol",
+      "note": "d85486a82bb2295af0b67409bbe6bad21f89bd3c"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_bips.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4bips_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / InvalidBips / unchecked / assembly",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "32/32 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "32/32 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "calculatePortion leftover: 100% of 10000=10000; 50%=5000; 30 bps of 10000=30; 30 bps of 1e9=3000000; 1 bps of 9999 floors to 0 rem=9999; InvalidBips bips>10000, negatives, WAD*997 and I64MAX*2 fail-close",
+      "note": "golden=(10000, 5000, 30, 1, 0, 0, 9999, 3000000, 0, 0, 0, 0, 922337203685477, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 BipsLibrary leftover (not TVL): 30 bps of 1e9 is 3000000 and 100% of 10000 is 10000. Independent C11 reconstruction identity, __int128, Python bigint and lin_c0 recompute the same vectors. This is the kernel Uniswap v4 periphery uses to take a bips cut of an amount (fees, portions) in one floor-muldiv.",
+      "note": "unit=int64_bips_portion bps=10000 portion_1e9_30bps=3000000 portion_100pct=10000"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes amount and bips as arguments (no uint256 host mul)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 BipsLibrary is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INVALIDBIPS",
+      "status": "PASS",
+      "description": "InvalidBips custom error is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNDERSCORE",
+      "status": "PASS",
+      "description": "10_000 underscore host literal is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping mul is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WRAPMUL",
+      "status": "PASS",
+      "description": "wrapping mul is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / InvalidBips / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-OVERFLOW",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close unchecked / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_bips_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint256/InvalidBips/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-periphery",
+    "commit": "b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef",
+    "path": "src/libraries/BipsLibrary.sol",
+    "git_blob_sha": "d85486a82bb2295af0b67409bbe6bad21f89bd3c",
+    "file_sha256": "7410a60efd885a9e9b7bbcc994c8323cd0624200d8594296754504b4ea62504f",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_bips.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_bips_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_bips_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "portion_100pct_10000": 10000,
+    "portion_50pct_10000": 5000,
+    "portion_30bps_10000": 30,
+    "portion_1bps_10000": 1,
+    "portion_0bps": 0,
+    "portion_dust_9999_1bps": 0,
+    "rem_dust_9999_1bps": 9999,
+    "portion_1e9_30bps": 3000000,
+    "ok_invalid_bips": 0,
+    "ok_negative": 0,
+    "ok_wad_997": 0,
+    "ok_i64max_times_2": 0,
+    "portion_i64max_1bps": 922337203685477,
+    "recon_ok_1e9_30bps": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-bips",
+  "clone_lin_head": "33c11cfa22ab3d78001699ecb0329a4d4a3b0455",
+  "clone_lin_lin_commit": "33c11cfa22ab3d78001699ecb0329a4d4a3b0455",
+  "clone_lin_lin_blob": "9f4855f6b3e1502f6a2dbfc9da97a779a7c9452f",
+  "clone_lin_c_blob": "1684ed31e7710107eebd586ac7440b3c297f9e07"
+}
