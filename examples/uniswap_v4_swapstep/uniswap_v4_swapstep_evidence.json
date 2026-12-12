@@ -1,0 +1,249 @@
+{
+  "schema": "LIN_UNISWAP_V4_SWAPSTEP_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 restore remainder agrees with C % identity and __int128 muldiv",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core SwapMath.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=92599e5d328df9ebdcc576afb355bddbf982c710"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SwapMath.sol: computeSwapStep uint160 Q96 int256 unchecked FullMath (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of SwapMath.sol",
+      "note": "92599e5d328df9ebdcc576afb355bddbf982c710"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_swapstep.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4ss_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint160 / uint128 / uint256 / int256 / int128 / assembly / mulmod / Q96 / unchecked / toUint160",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / _umul128 / __builtin_mul_overflow / intmax_t",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "41/41 vectors: C11 restore == C %/__int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "41/41 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "exact-in 500 token0 at Q16 4.0 L=1000 fee0: next=65536 in=500 out=1000; exact-in 1000 token1: next=131072 in=1000 out=500; 0.30% fee takes 3 and stops at 130875 in=997 out=499; dust out=0 vs exact-out in=2; exact-out MAX_FEE fail-closes",
+      "note": "golden=(65536, 500, 1000, 131072, 1000, 500, 130875, 997, 499, 3, 0, 2, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 computeSwapStep leftover (not TVL): a fee-0 exact-in of 500 token0 at L=1000 halves Q16 sqrtP 131072\u219265536 and pays 1000 token1; the reverse exact-in of 1000 token1 doubles 65536\u2192131072 and pays 500 token0; at 3000 pips (0.30%) the same 1000 token1 input keeps 3 as fee, swaps 997, pays 499 and does not reach the target (130875). Independent C11 remainder identity, __int128, Python bigint and lin_c0 recompute the same vectors.",
+      "note": "unit=int64_q16 in500_t0_next=65536 in1000_t1_next=131072 fee3000_in=997 fee3000_fee=3"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes sa/sb/L/remaining/fee as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 liquidity is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-INT256",
+      "status": "PASS",
+      "description": "int256 remaining is not executed; leftover is int64 remaining",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 signed liquidity leftover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MULMOD",
+      "status": "PASS",
+      "description": "Solidity mulmod is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-Q96",
+      "status": "PASS",
+      "description": "FixedPoint96.Q96 is not executed; leftover is Q16",
+      "note": ""
+    },
+    {
+      "id": "NO-FULLMATH",
+      "status": "PASS",
+      "description": "FullMath.mulDiv is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity unchecked is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / _umul128 / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-Q96",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host Q96, mulmod and uint256",
+      "note": ""
+    },
+    {
+      "id": "TR-SWAPSTEP",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int256 remaining / unchecked / intmax_t / __builtin_mul_overflow / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_swapstep_kernel.c) is eligible for lin_from_c; oracle C % / __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint160/Q96/mulmod/_umul128/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/SwapMath.sol",
+    "git_blob_sha": "92599e5d328df9ebdcc576afb355bddbf982c710",
+    "file_sha256": "eb3971ea0ba84ff0a01f2fbe43f62f9c393121ef1724774ed3f3ab7760780e4a",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_swapstep.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_swapstep_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_swapstep_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "exact_in_500_token0_next": 65536,
+    "exact_in_500_token0_in": 500,
+    "exact_in_500_token0_out": 1000,
+    "exact_in_1000_token1_next": 131072,
+    "exact_in_1000_token1_in": 1000,
+    "exact_in_1000_token1_out": 500,
+    "exact_in_1000_token1_fee3000_next": 130875,
+    "exact_in_1000_token1_fee3000_in": 997,
+    "exact_in_1000_token1_fee3000_out": 499,
+    "exact_in_1000_token1_fee3000_fee": 3,
+    "dust_exact_in_out": 0,
+    "dust_exact_out_in": 2,
+    "exact_out_max_fee_failclose": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-swapstep",
+  "clone_lin_head": "029377c9da21d945420f25a8497acfeddb465453",
+  "clone_lin_lin_commit": "029377c9da21d945420f25a8497acfeddb465453",
+  "clone_lin_lin_blob": "675801a67fb4f881510ee9a0470a5b20e0506ec0",
+  "clone_lin_c_blob": "543f3b332d3127471f7f2cd46d9437ee23f86018"
+}
