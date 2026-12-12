@@ -1,0 +1,218 @@
+{
+  "schema": "LIN_UNISWAP_V4_LIQMATH_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 wrap-detect addDelta agrees with __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core LiquidityMath.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=ce5cfcd4f63b002ac36017f9e2259da8b5cecabd"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned LiquidityMath.sol: addDelta uint128+int128 Yul (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of LiquidityMath.sol",
+      "note": "ce5cfcd4f63b002ac36017f9e2259da8b5cecabd"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_liqmath.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4l_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint128 / int128 / signextend / SafeCastOverflow",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm!",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "32/32 vectors: C11 wrap-detect == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "32/32 vectors: Python arbitrary-precision int matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "mint 1e6+250000=1250000; burn back to 1e6; exact drain ok\u21920; over-burn fail-closes; 7e18+3e18 overflow fail-closes",
+      "note": "golden=(1250000, 1000000, 1, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 LP leftover path (not TVL): adding 250_000 liquidity onto 1_000_000 yields 1_250_000; burning 250_000 returns 1_000_000; draining the whole 1_000_000 is specified (ok=1, z=0); burning 1_000_001 off 1_000_000 fail-closes; a uint64-scale overflow (7e18+3e18) fail-closes instead of wrapping",
+      "note": "unit=int64_scale mint=1250000 burn=1000000 drain_ok=1 overburn=0 overflow=0"
+    },
+    {
+      "id": "I64-WRAP",
+      "status": "PASS",
+      "description": "naive signed-i64 (7e18+3e18) wraps; checked add/mul fail-close to 0",
+      "note": "i64_add_wrap=-8446744073709551616 add_fail_closed=0 mul_fail_closed=0"
+    },
+    {
+      "id": "INT64-MIN",
+      "status": "PASS",
+      "description": "INT64_MIN signed delta cannot be negated; addDelta fail-closes",
+      "note": ""
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes liquidity x and signed delta y as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "host uint128 liquidity is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "host int128 delta is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly add/and/signextend/shr is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Yul signextend(15, y) is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint128 / int128 / __int128 / u128 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host signextend / SafeCastOverflow",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_liqmath_kernel.c) is eligible for lin_from_c; oracle __int128 is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint128/int128/assembly or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/LiquidityMath.sol",
+    "git_blob_sha": "ce5cfcd4f63b002ac36017f9e2259da8b5cecabd",
+    "file_sha256": "67a39e58732340af4870342ba9230691f35501d89ed8725ca1b338deaa0eb26a",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_liqmath.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_liqmath_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_liqmath_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "add_delta_mint_1e6_250000": 1250000,
+    "add_delta_burn_1250000_m250000": 1000000,
+    "add_delta_ok_drain_1e6": 1,
+    "add_delta_drain_1e6": 0,
+    "add_delta_ok_overburn": 0,
+    "add_delta_ok_overflow_7e18_3e18": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-liqmath",
+  "clone_lin_head": "8ee62ce817da81f8bb6d3e19a61800503b81f2d7",
+  "clone_lin_lin_commit": "8ee62ce817da81f8bb6d3e19a61800503b81f2d7",
+  "clone_lin_lin_blob": "0136bb3bed87a8240777fa5a0bb485fad18bc4d9",
+  "clone_lin_c_blob": "9d1b80941dc14c0c143745496890af5e9da62d17"
+}
