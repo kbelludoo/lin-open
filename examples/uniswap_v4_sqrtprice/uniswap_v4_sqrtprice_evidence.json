@@ -1,0 +1,226 @@
+{
+  "schema": "LIN_UNISWAP_V4_SQRTPRICE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 restore remainder agrees with C % identity and __int128 muldiv",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core SqrtPriceMath.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=0b706ba1397d9f489cfbda35598cd82848318d1b"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SqrtPriceMath.sol: getAmount1Delta + next-from-amount1 uint160 Q96 mulmod (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of SqrtPriceMath.sol",
+      "note": "0b706ba1397d9f489cfbda35598cd82848318d1b"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_sqrtprice.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4sp_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint160 / uint128 / uint256 / assembly / mulmod / Q96",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / _umul128",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "28/28 vectors: C11 restore == C %/__int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "28/28 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "amount1(1.0\u21924.0,L=1000)=1000; dust floor=0 vs ceil=1; next_add 65536+1000=131072; next_sub back=65536; exact drain fail-closes; 1 token1/L=1000 floor=65 ceil=66",
+      "note": "golden=(1000, 0, 1, 131072, 65536, 0, 65, 66)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 SqrtPriceMath leftover (not TVL): Q16 LP token1 between prices 1 and 4 at L=1000 is 1000 units; protocol-favorable ceil of a 1-tick dust is 1 vs floor 0; swapping 1000 token1 at L=1000 moves sqrtP 65536\u2192131072 and the reverse restores it; exact drain fail-closes like NotEnoughLiquidity. Independent C11 remainder identity, __int128, Python bigint and lin_c0 recompute the same 28 vectors.",
+      "note": "unit=int64_q16 amount1_1_to_4_L1000=1000 dust_ceil=1 drain_failclose=1"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes sa/sb/L and sqrtP/L/amount as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 liquidity is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MULMOD",
+      "status": "PASS",
+      "description": "Solidity mulmod is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-Q96",
+      "status": "PASS",
+      "description": "FixedPoint96.Q96 is not executed; leftover is Q16",
+      "note": ""
+    },
+    {
+      "id": "NO-FULLMATH",
+      "status": "PASS",
+      "description": "FullMath.mulDiv is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-AMOUNT0",
+      "status": "PASS",
+      "description": "getAmount0Delta is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / _umul128 / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-Q96",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host Q96, mulmod and uint256",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_sqrtprice_kernel.c) is eligible for lin_from_c; oracle C % / __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint160/Q96/mulmod/_umul128/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/SqrtPriceMath.sol",
+    "git_blob_sha": "0b706ba1397d9f489cfbda35598cd82848318d1b",
+    "file_sha256": "42440c21bbab86c7eed4716b281ed5ca281cf14af8b5e06dc6dc3bc6864bcfdf",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_sqrtprice.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_sqrtprice_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_sqrtprice_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "amount1_1_to_4_L1000": 1000,
+    "amount1_dust_floor": 0,
+    "amount1_dust_ceil": 1,
+    "next_add_1000_token1": 131072,
+    "next_sub_restore": 65536,
+    "next_sub_exact_drain_failclose": 0,
+    "quot_floor_1_over_1000": 65,
+    "quot_ceil_1_over_1000": 66
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-sqrtprice",
+  "clone_lin_head": "a6f609ec096aa773f395455d8342745e64888580",
+  "clone_lin_lin_commit": "a6f609ec096aa773f395455d8342745e64888580",
+  "clone_lin_lin_blob": "efc7e01c98281aca1bd4088bfacb849ff4c76020",
+  "clone_lin_c_blob": "c874326d34678662413de897b22ca71b84077b2c"
+}

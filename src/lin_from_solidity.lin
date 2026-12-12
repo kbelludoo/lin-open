@@ -46,6 +46,12 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint160") > 0 || rg_count_lit(body, "uint160") > 0) { ^"REJ_SOLIDITY_UINT160" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(body, "mulmod") > 0) { ^"REJ_SOLIDITY_MULMOD" };
+  ?(rg_count_lit(body, "FixedPoint96") > 0 || rg_count_lit(sig, "FixedPoint96") > 0) { ^"REJ_SOLIDITY_FIXEDPOINT96" };
+  ?(rg_count_lit(body, "Q96") > 0) { ^"REJ_SOLIDITY_FIXEDPOINT96" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +70,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u160 = "function getAmount1Delta(uint160 a, uint160 b, uint128 L) internal pure returns (uint256)";
+  body_u160 = "return a;";
+  r4 = sol_reason(sig_u160, body_u160);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_host = "function getAmount1Delta(uint a, uint b, uint L) internal pure returns (uint)";
+  body_host = "assembly { amount1 := add(amount1, and(gt(mulmod(L, n, FixedPoint96.Q96), 0), roundUp)) }";
+  r5 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
