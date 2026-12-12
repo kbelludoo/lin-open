@@ -1,0 +1,232 @@
+{
+  "schema": "LIN_UNISWAP_V4_POSINFO_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 reconstruction agrees with checked pack/unpack and __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-periphery PositionInfoLibrary.sol matches hash pin",
+      "note": "commit=b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef blob=a42330b6894d5000f7734d7eb3c85d0fa126f371"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned PositionInfoLibrary.sol: uint256 pack, Yul signextend, int24, bytes25 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of PositionInfoLibrary.sol",
+      "note": "a42330b6894d5000f7734d7eb3c85d0fa126f371"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_posinfo.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4pi_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / int24 / assembly / signextend / bytes25 / PoolKey",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_shl",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / signextend",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "41/41 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "41/41 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "initialize(291,-10,20) pack=319958236001792 unpack pid=291 lo=-10 hi=20 sub=0; subscribe bit0; unsubscribe restores; tiny (0,-1,1)=33554176; extremes (1,int16min,int16max); out-of-range ticks/poolId and negative info fail-close",
+      "note": "golden=(319958236001792, 291, -10, 20, 0, 1, 319958236001792, 33554176, 1649259053056, 1, 0, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 PositionInfo leftover (not TVL): packing truncated poolId 291 with ticks [-10,20] yields a deterministic i64 word whose getters recover the same triple and whose subscribe flag is bit 0. Independent C11 reconstruction identity, __int128, Python bigint and lin_c0 recompute the same vectors. This is the kernel Uniswap v4 PositionManager uses to encode each LP NFT (pool + tick range + subscriber) in one word.",
+      "note": "unit=int64_positioninfo_pack pack=319958236001792 pid=291 lo=-10 hi=20 sub0=0 sub1=1"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes truncated poolId and ticks as arguments (no PoolKey.toId / mapping)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 PositionInfo is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT24",
+      "status": "PASS",
+      "description": "int24 ticks are not executed as host types",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Yul signextend is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES25",
+      "status": "PASS",
+      "description": "bytes25 truncated poolId is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-POOLKEY",
+      "status": "PASS",
+      "description": "PoolKey.toId keccak is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "mapping/storage is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int24 / bytes25 / wrapping_shl (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close signextend / uint256",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_posinfo_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint256/int24/signextend/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-periphery",
+    "commit": "b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef",
+    "path": "src/libraries/PositionInfoLibrary.sol",
+    "git_blob_sha": "a42330b6894d5000f7734d7eb3c85d0fa126f371",
+    "file_sha256": "6abfa1c06d62753d177df1a4ce7af8028ea3724943ca8673f7083c1cf09bc4d9",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_posinfo.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_posinfo_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_posinfo_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "initialize_291_m10_20": 319958236001792,
+    "pool_id": 291,
+    "tick_lower": -10,
+    "tick_upper": 20,
+    "has_subscriber_0": 0,
+    "has_subscriber_1": 1,
+    "unsubscribe_restores": 319958236001792,
+    "tiny_0_m1_1": 33554176,
+    "extremes_int16": 1649259053056,
+    "roundtrip_ok": 1,
+    "bad_tick_lower_ok": 0,
+    "bad_tick_upper_ok": 0,
+    "bad_pool_ok": 0,
+    "negative_info_ok": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-posinfo",
+  "clone_lin_head": "7568e78b1638d2ce2c1a8b58f5480e1dde8e7ca4",
+  "clone_lin_lin_commit": "7568e78b1638d2ce2c1a8b58f5480e1dde8e7ca4",
+  "clone_lin_lin_blob": "2aa7b34aab51346eae577a40b734f57b66179162",
+  "clone_lin_c_blob": "7576c27f0a9f219d7755c1c45afc81a56a72e423"
+}
