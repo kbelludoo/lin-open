@@ -1,0 +1,341 @@
+@LIN:L1c:0.2
+@LFJ_SAMPLE{
+  version=1
+  repo="lfj-gg/joe-v2"
+  source="src/libraries/math/SampleMath.sol"
+  license="MIT"
+  commit="067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73"
+  samplemath_sol_sha256="758293af2bdee11b9635190ecbebe687163f770c9e2ced735f9e7b390daf1747"
+  samplemath_sol_blob="1e52ff02788ad9ee9845bc89120bcc58ec420329"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_lfj_samplemath_oracle_pack_and_weighted_average"
+  note="Not mainnet bytes32/uint256/uint64/uint40 SampleMath parity. Not Yul Encoded.set/decode, OFFSET_SAMPLE_CREATION=216, MASK_UINT64, cumulativeBinCrossed uint64, createdAt uint40. Specified leftover: four small fields packed as length + cid*256 + vol*16777216 + life*1099511627776 on non-negative i64, floor weighted average of two cumulatives, and checked cum+value*dt. Distinct from PackedUint128Math leftover. Upstream Solidity is not vendored."
+}
+
+!lfsamp_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!lfsamp_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lfsamp_uses_uint64() -> int {
+  ^ 0;
+}
+
+!lfsamp_uses_uint40() -> int {
+  ^ 0;
+}
+
+!lfsamp_uses_assembly() -> int {
+  ^ 0;
+}
+
+!lfsamp_uses_encoded_set() -> int {
+  ^ 0;
+}
+
+!lfsamp_uses_offset216() -> int {
+  ^ 0;
+}
+
+!lfsamp_uses_mask_uint64() -> int {
+  ^ 0;
+}
+
+!lfsamp_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!lfsamp_pow_id() -> int {
+  ^ 256;
+}
+
+!lfsamp_pow_vol() -> int {
+  ^ 16777216;
+}
+
+!lfsamp_pow_life() -> int {
+  ^ 1099511627776;
+}
+
+!lfsamp_mask_len() -> int {
+  ^ 255;
+}
+
+!lfsamp_mask_id() -> int {
+  ^ 65535;
+}
+
+!lfsamp_mask_life() -> int {
+  ^ 255;
+}
+
+!lfsamp_packed_max() -> int {
+  ^ 281474976710655;
+}
+
+!lfsamp_mul_ok(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(b == 0) { ^ 1; };
+  ?(a > lfsamp_i64_max() / b) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_len_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(x > lfsamp_mask_len()) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_id_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(x > lfsamp_mask_id()) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_encode_ok(length: int, cid: int, vol: int, life: int) -> int {
+  ?(lfsamp_len_ok(length) == 0) { ^ 0; };
+  ?(lfsamp_id_ok(cid) == 0) { ^ 0; };
+  ?(lfsamp_id_ok(vol) == 0) { ^ 0; };
+  ?(lfsamp_len_ok(life) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_encode(length: int, cid: int, vol: int, life: int) -> int {
+  ?(lfsamp_encode_ok(length, cid, vol, life) == 0) { ^ 0; };
+  ^ length + (cid * lfsamp_pow_id()) + (vol * lfsamp_pow_vol()) + (life * lfsamp_pow_life());
+}
+
+!lfsamp_packed_ok(z: int) -> int {
+  ?(z < 0) { ^ 0; };
+  ?(z > lfsamp_packed_max()) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_life(z: int) -> int {
+  ?(lfsamp_packed_ok(z) == 0) { ^ 0; };
+  ^ z / lfsamp_pow_life();
+}
+
+!lfsamp_vol(z: int) -> int {
+  rest = 0;
+  ?(lfsamp_packed_ok(z) == 0) { ^ 0; };
+  rest = z - (lfsamp_life(z) * lfsamp_pow_life());
+  ^ rest / lfsamp_pow_vol();
+}
+
+!lfsamp_cid(z: int) -> int {
+  rest = 0;
+  ?(lfsamp_packed_ok(z) == 0) { ^ 0; };
+  rest = z - (lfsamp_life(z) * lfsamp_pow_life());
+  rest = rest - (lfsamp_vol(z) * lfsamp_pow_vol());
+  ^ rest / lfsamp_pow_id();
+}
+
+!lfsamp_length(z: int) -> int {
+  rest = 0;
+  ?(lfsamp_packed_ok(z) == 0) { ^ 0; };
+  rest = z - (lfsamp_life(z) * lfsamp_pow_life());
+  rest = rest - (lfsamp_vol(z) * lfsamp_pow_vol());
+  rest = rest - (lfsamp_cid(z) * lfsamp_pow_id());
+  ^ rest;
+}
+
+!lfsamp_recon_ok(length: int, cid: int, vol: int, life: int) -> int {
+  z = 0;
+  ?(lfsamp_encode_ok(length, cid, vol, life) == 0) { ^ 0; };
+  z = lfsamp_encode(length, cid, vol, life);
+  ?(lfsamp_length(z) != length) { ^ 0; };
+  ?(lfsamp_cid(z) != cid) { ^ 0; };
+  ?(lfsamp_vol(z) != vol) { ^ 0; };
+  ?(lfsamp_life(z) != life) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_wavg_ok(c1: int, c2: int, w1: int, w2: int) -> int {
+  ?(lfsamp_id_ok(c1) == 0) { ^ 0; };
+  ?(lfsamp_id_ok(c2) == 0) { ^ 0; };
+  ?(lfsamp_id_ok(w1) == 0) { ^ 0; };
+  ?(lfsamp_id_ok(w2) == 0) { ^ 0; };
+  ?(lfsamp_mul_ok(c1, w1) == 0) { ^ 0; };
+  ?(lfsamp_mul_ok(c2, w2) == 0) { ^ 0; };
+  ?(w1 > lfsamp_i64_max() - w2) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_wavg(c1: int, c2: int, w1: int, w2: int) -> int {
+  p1 = 0;
+  p2 = 0;
+  tw = 0;
+  ?(lfsamp_wavg_ok(c1, c2, w1, w2) == 0) { ^ 0; };
+  ?(w2 == 0) { ^ c1; };
+  ?(w1 == 0) { ^ c2; };
+  p1 = c1 * w1;
+  p2 = c2 * w2;
+  tw = w1 + w2;
+  ?(p1 > lfsamp_i64_max() - p2) { ^ 0; };
+  ^ (p1 + p2) / tw;
+}
+
+!lfsamp_wavg_rem(c1: int, c2: int, w1: int, w2: int) -> int {
+  p1 = 0;
+  p2 = 0;
+  tw = 0;
+  avg = 0;
+  ?(lfsamp_wavg_ok(c1, c2, w1, w2) == 0) { ^ 0; };
+  ?(w2 == 0) { ^ 0; };
+  ?(w1 == 0) { ^ 0; };
+  p1 = c1 * w1;
+  p2 = c2 * w2;
+  tw = w1 + w2;
+  ?(p1 > lfsamp_i64_max() - p2) { ^ 0; };
+  avg = (p1 + p2) / tw;
+  ^ (p1 + p2) - (avg * tw);
+}
+
+!lfsamp_wavg_recon_ok(c1: int, c2: int, w1: int, w2: int) -> int {
+  avg = 0;
+  rem = 0;
+  tw = 0;
+  ?(lfsamp_wavg_ok(c1, c2, w1, w2) == 0) { ^ 0; };
+  ?(w1 == 0) { ^ 1; };
+  ?(w2 == 0) { ^ 1; };
+  avg = lfsamp_wavg(c1, c2, w1, w2);
+  rem = lfsamp_wavg_rem(c1, c2, w1, w2);
+  tw = w1 + w2;
+  ?((avg * tw) + rem != (c1 * w1) + (c2 * w2)) { ^ 0; };
+  ?(rem < 0) { ^ 0; };
+  ?(rem >= tw) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_update_ok(cum: int, value: int, dt: int) -> int {
+  delta = 0;
+  ?(lfsamp_id_ok(cum) == 0) { ^ 0; };
+  ?(lfsamp_id_ok(value) == 0) { ^ 0; };
+  ?(lfsamp_id_ok(dt) == 0) { ^ 0; };
+  ?(lfsamp_mul_ok(value, dt) == 0) { ^ 0; };
+  delta = value * dt;
+  ?(cum > lfsamp_mask_id() - delta) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_update(cum: int, value: int, dt: int) -> int {
+  ?(lfsamp_update_ok(cum, value, dt) == 0) { ^ 0; };
+  ^ cum + (value * dt);
+}
+
+!lfsamp_last_ok(life: int, created: int) -> int {
+  ?(lfsamp_len_ok(life) == 0) { ^ 0; };
+  ?(lfsamp_len_ok(created) == 0) { ^ 0; };
+  ?(life > lfsamp_i64_max() - created) { ^ 0; };
+  ^ 1;
+}
+
+!lfsamp_last(life: int, created: int) -> int {
+  ?(lfsamp_last_ok(life, created) == 0) { ^ 0; };
+  ^ life + created;
+}
+
+!lfsamp_test_suite() -> int {
+  ?(lfsamp_uses_bytes32() != 0) { ^ -1; };
+  ?(lfsamp_uses_uint256() != 0) { ^ -2; };
+  ?(lfsamp_uses_uint64() != 0) { ^ -3; };
+  ?(lfsamp_uses_uint40() != 0) { ^ -4; };
+  ?(lfsamp_uses_assembly() != 0) { ^ -5; };
+  ?(lfsamp_uses_encoded_set() != 0) { ^ -6; };
+  ?(lfsamp_uses_offset216() != 0) { ^ -7; };
+  ?(lfsamp_uses_mask_uint64() != 0) { ^ -8; };
+  ?(lfsamp_pow_id() != 256) { ^ -9; };
+  ?(lfsamp_pow_vol() != 16777216) { ^ -10; };
+  ?(lfsamp_pow_life() != 1099511627776) { ^ -11; };
+  ?(lfsamp_mask_len() != 255) { ^ -12; };
+  ?(lfsamp_mask_id() != 65535) { ^ -13; };
+  ?(lfsamp_encode(1, 100, 200, 8) != 8799448491009) { ^ -14; };
+  ?(lfsamp_length(8799448491009) != 1) { ^ -15; };
+  ?(lfsamp_cid(8799448491009) != 100) { ^ -16; };
+  ?(lfsamp_vol(8799448491009) != 200) { ^ -17; };
+  ?(lfsamp_life(8799448491009) != 8) { ^ -18; };
+  ?(lfsamp_encode(0, 0, 0, 0) != 0) { ^ -19; };
+  ?(lfsamp_encode(255, 65535, 65535, 255) != 281474976710655) { ^ -20; };
+  ?(lfsamp_recon_ok(1, 100, 200, 8) != 1) { ^ -21; };
+  ?(lfsamp_recon_ok(255, 65535, 65535, 255) != 1) { ^ -22; };
+  ?(lfsamp_recon_ok(0, 1, 0, 0) != 1) { ^ -23; };
+  ?(lfsamp_wavg(100, 200, 1, 1) != 150) { ^ -24; };
+  ?(lfsamp_wavg(100, 200, 3, 1) != 125) { ^ -25; };
+  ?(lfsamp_wavg(100, 200, 1, 0) != 100) { ^ -26; };
+  ?(lfsamp_wavg(100, 200, 0, 1) != 200) { ^ -27; };
+  ?(lfsamp_wavg(1, 0, 1, 1) != 0) { ^ -28; };
+  ?(lfsamp_wavg_rem(1, 0, 1, 1) != 1) { ^ -29; };
+  ?(lfsamp_wavg(200, 400, 1, 1) != 300) { ^ -30; };
+  ?(lfsamp_wavg_recon_ok(100, 200, 1, 1) != 1) { ^ -31; };
+  ?(lfsamp_wavg_recon_ok(100, 200, 3, 1) != 1) { ^ -32; };
+  ?(lfsamp_wavg_recon_ok(1, 0, 1, 1) != 1) { ^ -33; };
+  ?(lfsamp_wavg_recon_ok(100, 200, 1, 0) != 1) { ^ -34; };
+  ?(lfsamp_update(1000, 50, 2) != 1100) { ^ -35; };
+  ?(lfsamp_update_ok(65535, 1, 1) != 0) { ^ -36; };
+  ?(lfsamp_update(65535, 1, 1) != 0) { ^ -37; };
+  ?(lfsamp_last(8, 100) != 108) { ^ -38; };
+  ?(lfsamp_last(255, 1) != 256) { ^ -39; };
+  ?(lfsamp_encode_ok(0 - 1, 0, 0, 0) != 0) { ^ -40; };
+  ?(lfsamp_encode_ok(256, 0, 0, 0) != 0) { ^ -41; };
+  ?(lfsamp_encode_ok(0, 65536, 0, 0) != 0) { ^ -42; };
+  ?(lfsamp_encode_ok(0, 0, 65536, 0) != 0) { ^ -43; };
+  ?(lfsamp_encode_ok(0, 0, 0, 256) != 0) { ^ -44; };
+  ?(lfsamp_encode_ok(1000000000000000000, 1, 1, 1) != 0) { ^ -45; };
+  ?(lfsamp_wavg_ok(0 - 1, 0, 1, 1) != 0) { ^ -46; };
+  ?(lfsamp_wavg_ok(100, 200, 0 - 1, 1) != 0) { ^ -47; };
+  ?(lfsamp_wavg(65535, 65535, 65535, 65535) != 65535) { ^ -48; };
+  ?(lfsamp_last_ok(0 - 1, 0) != 0) { ^ -49; };
+  ?(lfsamp_packed_ok(0 - 1) != 0) { ^ -50; };
+  ?(lfsamp_packed_ok(281474976710656) != 0) { ^ -51; };
+  ?(lfsamp_wavg_recon_ok(0 - 1, 0, 1, 1) != 0) { ^ -52; };
+  ?(lfsamp_mul_ok(0, 100) != 1) { ^ -53; };
+  ?(lfsamp_update_ok(0, 0, 1) != 1) { ^ -54; };
+  ?(lfsamp_update(0, 0, 1) != 0) { ^ -55; };
+  ?(lfsamp_encode(0, 150, 300, 0) != 5033203200) { ^ -56; };
+  ^ 1;
+}
+
+=ex{
+  lfsamp_uses_bytes32,
+  lfsamp_uses_uint256,
+  lfsamp_uses_uint64,
+  lfsamp_uses_uint40,
+  lfsamp_uses_assembly,
+  lfsamp_uses_encoded_set,
+  lfsamp_uses_offset216,
+  lfsamp_uses_mask_uint64,
+  lfsamp_i64_max,
+  lfsamp_pow_id,
+  lfsamp_pow_vol,
+  lfsamp_pow_life,
+  lfsamp_mask_len,
+  lfsamp_mask_id,
+  lfsamp_mask_life,
+  lfsamp_packed_max,
+  lfsamp_mul_ok,
+  lfsamp_len_ok,
+  lfsamp_id_ok,
+  lfsamp_encode_ok,
+  lfsamp_encode,
+  lfsamp_packed_ok,
+  lfsamp_life,
+  lfsamp_vol,
+  lfsamp_cid,
+  lfsamp_length,
+  lfsamp_recon_ok,
+  lfsamp_wavg_ok,
+  lfsamp_wavg,
+  lfsamp_wavg_rem,
+  lfsamp_wavg_recon_ok,
+  lfsamp_update_ok,
+  lfsamp_update,
+  lfsamp_last_ok,
+  lfsamp_last,
+  lfsamp_test_suite
+}
