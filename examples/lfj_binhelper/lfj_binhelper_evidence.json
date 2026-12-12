@@ -1,0 +1,247 @@
+{
+  "schema": "LIN_LFJ_BINHELPER_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 Q16 getPriceFromId + constant-sum L agrees with __int128 qmul",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned lfj-gg/joe-v2 BinHelper.sol matches hash pin",
+      "note": "commit=067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73 blob=fe5e2848e5701a6d52b2d486e9ef598e66c92501"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned BinHelper.sol: getPriceFromId callee, L=price*x+y, uint24/uint16/bytes32/IERC20 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of BinHelper.sol",
+      "note": "fe5e2848e5701a6d52b2d486e9ef598e66c92501"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_lfj_binhelper.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lfbh_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects bytes32 / uint256 / uint24 / uint16 / .pow / .log2 / IERC20",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / leading_zeros / wrapping_pow",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / __builtin_mul_overflow / pow / ldexp",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "56/56 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "56/56 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "binhelper leftover: getPriceFromId(8,*)=65536; (9,10000)=131072; (7,10000)=32768; 25 bps step 9->65699; L(1,1,1.0)=131072; inverse id; uint24/uint16/WAD/2^23 fail-close",
+      "note": "golden=(65536, 65699, 131072, 65536, 65536, 65536, 131072, 32768, 262144, 16384, 65536, 65699, 65862, 65373, 9, 7, 8, 65536, 65536, 131072, 458752, 65536, 1, 0, 0, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured LFJ Liquidity Book bin-price leftover (not TVL): Q16 geometric price from bin id plus constant-sum L=price*x+y*SCALE, the kernel BinHelper.getAmounts uses after getPriceFromId. Independent C11, __int128, Python bigint and lin_c0 recompute getPriceFromId(9,10000)=131072 and L(2,3,2.0)=458752. This is how Liquidity Book converts an active bin id into a price and a liquidity.",
+      "note": "unit=int64_q16_price id9_100pct=131072 id7_100pct=32768 L_2_3_2p0=458752 bps25_id9=65699"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes bin id and binStep as arguments (no uint24/uint16 host types)",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 packed reserves are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 Q128.128 prices are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 bin reserves are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT24",
+      "status": "PASS",
+      "description": "uint24 bin ids are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT16",
+      "status": "PASS",
+      "description": "uint16 binStep is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-POW",
+      "status": "PASS",
+      "description": "Uint128x128Math.pow is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-LOG2",
+      "status": "PASS",
+      "description": "Q128.128 log2 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-IERC20",
+      "status": "PASS",
+      "description": "IERC20 transfers are not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint16 / .pow / ldexp / wrapping_pow (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (lfj_binhelper_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Q128.128 pow/uint24/uint16/IERC20/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/lfj-gg/joe-v2",
+    "commit": "067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73",
+    "path": "src/libraries/BinHelper.sol",
+    "callee": "src/libraries/PriceHelper.sol getPriceFromId",
+    "git_blob_sha": "fe5e2848e5701a6d52b2d486e9ef598e66c92501",
+    "file_sha256": "5ab002bc1745636706d0f0da4b6036598470fac5b0fc524646ba27c7ff6f1998",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_lfj_binhelper.lin",
+  "c11_oracle": "test/oracles/lfj_binhelper_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/lfj_binhelper_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "get_base_0": 65536,
+    "get_base_25": 65699,
+    "get_base_10000": 131072,
+    "price_center_0": 65536,
+    "price_center_25": 65536,
+    "price_center_10000": 65536,
+    "price_id9_100pct": 131072,
+    "price_id7_100pct": 32768,
+    "price_id10_100pct": 262144,
+    "price_id6_100pct": 16384,
+    "price_id9_0bps": 65536,
+    "price_id9_25bps": 65699,
+    "price_id10_25bps": 65862,
+    "price_id7_25bps": 65373,
+    "id_from_131072": 9,
+    "id_from_32768": 7,
+    "id_from_65536": 8,
+    "L_1_0_1p0": 65536,
+    "L_0_1_1p0": 65536,
+    "L_1_1_1p0": 131072,
+    "L_2_3_2p0": 458752,
+    "inverse_qmul": 65536,
+    "recon_ok_9": 1,
+    "ok_id17": 0,
+    "ok_uint24": 0,
+    "ok_real_id_shift": 0,
+    "L_wad": 0,
+    "ok_uint16_binstep": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-lfj-binhelper",
+  "clone_lin_head": "28fe8de839758cf40aec3c4d87a9370696cb6605",
+  "clone_lin_lin_commit": "28fe8de839758cf40aec3c4d87a9370696cb6605",
+  "clone_lin_lin_blob": "75f479ebab1dae6a8c0839cd6f37f9bdd87c45b4",
+  "clone_lin_c_blob": "a35fb5babcdf5a846283414436c4d950da636809"
+}

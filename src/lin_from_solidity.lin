@@ -46,6 +46,16 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "uint64") > 0 || rg_count_lit(body, "uint64") > 0) { ^"REJ_SOLIDITY_UINT64" };
+  ?(rg_count_lit(sig, "uint40") > 0 || rg_count_lit(body, "uint40") > 0) { ^"REJ_SOLIDITY_UINT40" };
+  ?(rg_count_lit(sig, "uint24") > 0 || rg_count_lit(body, "uint24") > 0) { ^"REJ_SOLIDITY_UINT24" };
+  ?(rg_count_lit(sig, "uint16") > 0 || rg_count_lit(body, "uint16") > 0) { ^"REJ_SOLIDITY_UINT16" };
+  ?(rg_count_lit(sig, "bytes32") > 0 || rg_count_lit(body, "bytes32") > 0) { ^"REJ_SOLIDITY_BYTES32" };
+  ?(rg_count_lit(body, ".pow(") > 0 || rg_count_lit(sig, ".pow(") > 0) { ^"REJ_SOLIDITY_POW" };
+  ?(rg_count_lit(body, ".log2(") > 0 || rg_count_lit(sig, ".log2(") > 0) { ^"REJ_SOLIDITY_LOG2" };
+  ?(rg_count_lit(sig, "IERC20") > 0 || rg_count_lit(body, "IERC20") > 0) { ^"REJ_SOLIDITY_IERC20" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +74,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_host = "function getPriceFromId(uint24 id, uint16 binStep) internal pure returns (uint256 price)";
+  body_host = "uint256 base = Constants.SCALE + (uint256(binStep) << 128) / 10000; return base.pow(int256(uint256(id)) - 8388608);";
+  r4 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_u16 = "function getBase(uint16 binStep) internal pure returns (uint price)";
+  body_u16 = "return 65536 + binStep;";
+  r5 = sol_reason(sig_u16, body_u16);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

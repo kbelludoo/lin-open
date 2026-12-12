@@ -1,0 +1,302 @@
+@LIN:L1c:0.2
+@LFJ_BINHELPER{
+  version=1
+  repo="lfj-gg/joe-v2"
+  source="src/libraries/BinHelper.sol"
+  callee="src/libraries/PriceHelper.sol"
+  license="MIT"
+  commit="067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73"
+  binhelper_sol_sha256="5ab002bc1745636706d0f0da4b6036598470fac5b0fc524646ba27c7ff6f1998"
+  binhelper_sol_blob="fe5e2848e5701a6d52b2d486e9ef598e66c92501"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_lfj_binhelper_getpricefromid_q16"
+  note="Not mainnet bytes32/uint256/uint128/uint24/uint16 Q128.128 parity. Not Uint128x128Math.pow, log2, IERC20, or REAL_ID_SHIFT=2^23. Specified leftover: Q16 geometric price from bin id with CENTER=8 and BASIS=10000, plus constant-sum L=price*x+y*SCALE. Distinct from TreeMath leftover, Encoded leftover, SampleMath leftover, and PackedUint128Math leftover. Upstream Solidity is not vendored."
+}
+
+!lfbh_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!lfbh_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lfbh_uses_uint128() -> int {
+  ^ 0;
+}
+
+!lfbh_uses_uint24() -> int {
+  ^ 0;
+}
+
+!lfbh_uses_uint16() -> int {
+  ^ 0;
+}
+
+!lfbh_uses_pow() -> int {
+  ^ 0;
+}
+
+!lfbh_uses_log2() -> int {
+  ^ 0;
+}
+
+!lfbh_uses_ierc20() -> int {
+  ^ 0;
+}
+
+!lfbh_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!lfbh_scale() -> int {
+  ^ 65536;
+}
+
+!lfbh_center() -> int {
+  ^ 8;
+}
+
+!lfbh_basis() -> int {
+  ^ 10000;
+}
+
+!lfbh_id_max() -> int {
+  ^ 16;
+}
+
+!lfbh_binstep_max() -> int {
+  ^ 10000;
+}
+
+!lfbh_none_id() -> int {
+  ^ 17;
+}
+
+!lfbh_uint24_max() -> int {
+  ^ 16777215;
+}
+
+!lfbh_uint16_max() -> int {
+  ^ 65535;
+}
+
+!lfbh_real_id_shift() -> int {
+  ^ 8388608;
+}
+
+!lfbh_id_ok(id: int) -> int {
+  ?(id < 0) { ^ 0; };
+  ?(id > lfbh_id_max()) { ^ 0; };
+  ^ 1;
+}
+
+!lfbh_binstep_ok(bs: int) -> int {
+  ?(bs < 0) { ^ 0; };
+  ?(bs > lfbh_binstep_max()) { ^ 0; };
+  ^ 1;
+}
+
+!lfbh_get_base(bs: int) -> int {
+  prod = 0;
+  ?(lfbh_binstep_ok(bs) == 0) { ^ 0; };
+  ?(bs == 0) { ^ lfbh_scale(); };
+  ?(bs > lfbh_i64_max() / lfbh_scale()) { ^ 0; };
+  prod = bs * lfbh_scale();
+  ^ lfbh_scale() + (prod / lfbh_basis());
+}
+
+!lfbh_get_exponent(id: int) -> int {
+  ?(lfbh_id_ok(id) == 0) { ^ 0; };
+  ^ id - lfbh_center();
+}
+
+!lfbh_qmul(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(b == 0) { ^ 0; };
+  ?(a > lfbh_i64_max() / b) { ^ 0; };
+  ^ (a * b) / lfbh_scale();
+}
+
+!lfbh_qdiv(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b <= 0) { ^ 0; };
+  ?(a > lfbh_i64_max() / lfbh_scale()) { ^ 0; };
+  ^ (a * lfbh_scale()) / b;
+}
+
+!lfbh_get_price(id: int, bs: int) -> int {
+  base = 0;
+  expn = 0;
+  p = 0;
+  i = 0;
+  n = 0;
+  ?(lfbh_id_ok(id) == 0) { ^ 0; };
+  ?(lfbh_binstep_ok(bs) == 0) { ^ 0; };
+  base = lfbh_get_base(bs);
+  ?(base <= 0) { ^ 0; };
+  expn = id - lfbh_center();
+  p = lfbh_scale();
+  ?(expn > 0) {
+    n = expn;
+    while (i < n) {
+      p = lfbh_qmul(p, base);
+      ?(p == 0) { ^ 0; };
+      i = i + 1;
+    };
+  };
+  ?(expn < 0) {
+    n = 0 - expn;
+    while (i < n) {
+      p = lfbh_qdiv(p, base);
+      ?(p == 0) { ^ 0; };
+      i = i + 1;
+    };
+  };
+  ^ p;
+}
+
+!lfbh_get_id(p: int, bs: int) -> int {
+  i = 0;
+  ?(p <= 0) { ^ lfbh_none_id(); };
+  ?(lfbh_binstep_ok(bs) == 0) { ^ lfbh_none_id(); };
+  while (i <= lfbh_id_max()) {
+    ?(lfbh_get_price(i, bs) == p) { ^ i; };
+    i = i + 1;
+  };
+  ^ lfbh_none_id();
+}
+
+!lfbh_get_liquidity(x: int, y: int, price: int) -> int {
+  px = 0;
+  ys = 0;
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(price <= 0) { ^ 0; };
+  ?(x > 0) {
+    ?(price > lfbh_i64_max() / x) { ^ 0; };
+    px = price * x;
+  };
+  ?(y > 0) {
+    ?(y > lfbh_i64_max() / lfbh_scale()) { ^ 0; };
+    ys = y * lfbh_scale();
+    ?(px > lfbh_i64_max() - ys) { ^ 0; };
+  };
+  ^ px + ys;
+}
+
+!lfbh_recon_ok(id: int, bs: int) -> int {
+  p = 0;
+  q = 0;
+  ?(lfbh_id_ok(id) == 0) { ^ 0; };
+  ?(lfbh_binstep_ok(bs) == 0) { ^ 0; };
+  p = lfbh_get_price(id, bs);
+  ?(p <= 0) { ^ 0; };
+  ?(lfbh_get_liquidity(1, 0, p) != p) { ^ 0; };
+  ?(lfbh_get_liquidity(0, 1, p) != lfbh_scale()) { ^ 0; };
+  ?(id == lfbh_center()) {
+    ?(p != lfbh_scale()) { ^ 0; };
+  };
+  ?(bs == 10000) {
+    q = lfbh_get_price(lfbh_center() + lfbh_center() - id, bs);
+    ?(lfbh_qmul(p, q) != lfbh_scale()) { ^ 0; };
+  };
+  ^ 1;
+}
+
+!lfbh_test_suite() -> int {
+  ?(lfbh_uses_bytes32() != 0) { ^ -1; };
+  ?(lfbh_uses_uint256() != 0) { ^ -2; };
+  ?(lfbh_uses_uint128() != 0) { ^ -3; };
+  ?(lfbh_uses_uint24() != 0) { ^ -4; };
+  ?(lfbh_uses_uint16() != 0) { ^ -5; };
+  ?(lfbh_uses_pow() != 0) { ^ -6; };
+  ?(lfbh_uses_log2() != 0) { ^ -7; };
+  ?(lfbh_uses_ierc20() != 0) { ^ -8; };
+  ?(lfbh_scale() != 65536) { ^ -9; };
+  ?(lfbh_center() != 8) { ^ -10; };
+  ?(lfbh_basis() != 10000) { ^ -11; };
+  ?(lfbh_id_max() != 16) { ^ -12; };
+  ?(lfbh_none_id() != 17) { ^ -13; };
+  ?(lfbh_get_base(0) != 65536) { ^ -14; };
+  ?(lfbh_get_base(25) != 65699) { ^ -15; };
+  ?(lfbh_get_base(10000) != 131072) { ^ -16; };
+  ?(lfbh_get_exponent(8) != 0) { ^ -17; };
+  ?(lfbh_get_exponent(9) != 1) { ^ -18; };
+  ?(lfbh_get_exponent(7) != 0 - 1) { ^ -19; };
+  ?(lfbh_get_price(8, 0) != 65536) { ^ -20; };
+  ?(lfbh_get_price(8, 25) != 65536) { ^ -21; };
+  ?(lfbh_get_price(8, 10000) != 65536) { ^ -22; };
+  ?(lfbh_get_price(9, 10000) != 131072) { ^ -23; };
+  ?(lfbh_get_price(7, 10000) != 32768) { ^ -24; };
+  ?(lfbh_get_price(10, 10000) != 262144) { ^ -25; };
+  ?(lfbh_get_price(6, 10000) != 16384) { ^ -26; };
+  ?(lfbh_get_price(9, 0) != 65536) { ^ -27; };
+  ?(lfbh_get_price(9, 25) != 65699) { ^ -28; };
+  ?(lfbh_get_price(10, 25) != 65862) { ^ -29; };
+  ?(lfbh_get_price(7, 25) != 65373) { ^ -30; };
+  ?(lfbh_get_price(16, 10000) != 16777216) { ^ -31; };
+  ?(lfbh_get_price(0, 10000) != 256) { ^ -32; };
+  ?(lfbh_get_id(131072, 10000) != 9) { ^ -33; };
+  ?(lfbh_get_id(32768, 10000) != 7) { ^ -34; };
+  ?(lfbh_get_id(65536, 10000) != 8) { ^ -35; };
+  ?(lfbh_get_id(65699, 25) != 9) { ^ -36; };
+  ?(lfbh_get_liquidity(1, 0, 65536) != 65536) { ^ -37; };
+  ?(lfbh_get_liquidity(0, 1, 65536) != 65536) { ^ -38; };
+  ?(lfbh_get_liquidity(1, 1, 65536) != 131072) { ^ -39; };
+  ?(lfbh_get_liquidity(2, 3, 131072) != 458752) { ^ -40; };
+  ?(lfbh_qmul(131072, 32768) != 65536) { ^ -41; };
+  ?(lfbh_recon_ok(8, 10000) != 1) { ^ -42; };
+  ?(lfbh_recon_ok(9, 10000) != 1) { ^ -43; };
+  ?(lfbh_recon_ok(7, 10000) != 1) { ^ -44; };
+  ?(lfbh_recon_ok(10, 25) != 1) { ^ -45; };
+  ?(lfbh_id_ok(17) != 0) { ^ -46; };
+  ?(lfbh_id_ok(16777215) != 0) { ^ -47; };
+  ?(lfbh_id_ok(0 - 1) != 0) { ^ -48; };
+  ?(lfbh_id_ok(1000000000000000000) != 0) { ^ -49; };
+  ?(lfbh_id_ok(8388608) != 0) { ^ -50; };
+  ?(lfbh_binstep_ok(10001) != 0) { ^ -51; };
+  ?(lfbh_binstep_ok(65535) != 0) { ^ -52; };
+  ?(lfbh_get_price(17, 0) != 0) { ^ -53; };
+  ?(lfbh_get_price(0 - 1, 0) != 0) { ^ -54; };
+  ?(lfbh_get_base(10001) != 0) { ^ -55; };
+  ?(lfbh_get_liquidity(1000000000000000000, 0, 65536) != 0) { ^ -56; };
+  ?(lfbh_get_id(0, 10000) != 17) { ^ -57; };
+  ?(lfbh_get_price(16, 25) != 66848) { ^ -58; };
+  ?(lfbh_get_price(0, 25) != 64243) { ^ -59; };
+  ^ 1;
+}
+
+=ex{
+  lfbh_uses_bytes32,
+  lfbh_uses_uint256,
+  lfbh_uses_uint128,
+  lfbh_uses_uint24,
+  lfbh_uses_uint16,
+  lfbh_uses_pow,
+  lfbh_uses_log2,
+  lfbh_uses_ierc20,
+  lfbh_i64_max,
+  lfbh_scale,
+  lfbh_center,
+  lfbh_basis,
+  lfbh_id_max,
+  lfbh_binstep_max,
+  lfbh_none_id,
+  lfbh_uint24_max,
+  lfbh_uint16_max,
+  lfbh_real_id_shift,
+  lfbh_id_ok,
+  lfbh_binstep_ok,
+  lfbh_get_base,
+  lfbh_get_exponent,
+  lfbh_qmul,
+  lfbh_qdiv,
+  lfbh_get_price,
+  lfbh_get_id,
+  lfbh_get_liquidity,
+  lfbh_recon_ok,
+  lfbh_test_suite
+}
