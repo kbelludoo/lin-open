@@ -1,0 +1,449 @@
+@LIN:L1c:0.2
+@LFJ_TREEMATH{
+  version=1
+  repo="lfj-gg/joe-v2"
+  source="src/libraries/math/TreeMath.sol"
+  license="MIT"
+  commit="067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73"
+  treemath_sol_sha256="b3536d3fb2b3c3f7ac7ff5f6855a921705631f70ab84dbd03362b8c479db5bd2"
+  treemath_sol_blob="08569ee8b16a9ec20f999243ed63d96b23189539"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_lfj_treemath_three_level_bin_walk"
+  note="Not mainnet bytes32/uint256/uint24 TreeUint24 parity. Not mapping storage, Yul BitMath msb/lsb, closestBitRight/Left, or type(uint24).max. Specified leftover: 3-level 4-child packed tree of ids 0..62 in a non-negative i64 bitmap, schoolbook nibble walk, fail-closed for id 63 / uint24 / WAD. Distinct from Encoded leftover, SampleMath leftover, PackedUint128Math leftover, and Uniswap v4 TickBitmap. Upstream Solidity is not vendored."
+}
+
+!lftm_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!lftm_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lftm_uses_uint24() -> int {
+  ^ 0;
+}
+
+!lftm_uses_mapping() -> int {
+  ^ 0;
+}
+
+!lftm_uses_assembly() -> int {
+  ^ 0;
+}
+
+!lftm_uses_shl() -> int {
+  ^ 0;
+}
+
+!lftm_uses_msb_yul() -> int {
+  ^ 0;
+}
+
+!lftm_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!lftm_fanout() -> int {
+  ^ 4;
+}
+
+!lftm_id_max() -> int {
+  ^ 62;
+}
+
+!lftm_none_right() -> int {
+  ^ 63;
+}
+
+!lftm_none_left() -> int {
+  ^ 0;
+}
+
+!lftm_none_bit() -> int {
+  ^ 4;
+}
+
+!lftm_uint24_max() -> int {
+  ^ 16777215;
+}
+
+!lftm_pow2(n: int) -> int {
+  p = 1;
+  i = 0;
+  ?(n < 0) { ^ 0; };
+  ?(n > 62) { ^ 0; };
+  while (i < n) {
+    ?(p > 4611686018427387903) { ^ 0; };
+    p = p * 2;
+    i = i + 1;
+  };
+  ^ p;
+}
+
+!lftm_id_ok(id: int) -> int {
+  ?(id < 0) { ^ 0; };
+  ?(id > lftm_id_max()) { ^ 0; };
+  ^ 1;
+}
+
+!lftm_tree_ok(t: int) -> int {
+  ?(t < 0) { ^ 0; };
+  ?(t > lftm_i64_max()) { ^ 0; };
+  ^ 1;
+}
+
+!lftm_bit(t: int, id: int) -> int {
+  p = 0;
+  ?(lftm_tree_ok(t) == 0) { ^ 0; };
+  ?(lftm_id_ok(id) == 0) { ^ 0; };
+  p = lftm_pow2(id);
+  ?(p == 0) { ^ 0; };
+  ^ (t / p) % 2;
+}
+
+!lftm_contains(t: int, id: int) -> int {
+  ^ lftm_bit(t, id);
+}
+
+!lftm_nibble(t: int, key2: int) -> int {
+  p = 0;
+  ?(lftm_tree_ok(t) == 0) { ^ 0; };
+  ?(key2 < 0) { ^ 0; };
+  ?(key2 > 15) { ^ 0; };
+  p = lftm_pow2(key2 * 4);
+  ?(p == 0) { ^ 0; };
+  ^ (t / p) % 16;
+}
+
+!lftm_l1(t: int) -> int {
+  v = 0;
+  k = 0;
+  ?(lftm_tree_ok(t) == 0) { ^ 0; };
+  while (k < 16) {
+    ?(lftm_nibble(t, k) != 0) {
+      v = v + lftm_pow2(k);
+    };
+    k = k + 1;
+  };
+  ^ v;
+}
+
+!lftm_l1_nibble(t: int, key1: int) -> int {
+  p = 0;
+  L = 0;
+  ?(lftm_tree_ok(t) == 0) { ^ 0; };
+  ?(key1 < 0) { ^ 0; };
+  ?(key1 > 3) { ^ 0; };
+  L = lftm_l1(t);
+  p = lftm_pow2(key1 * 4);
+  ?(p == 0) { ^ 0; };
+  ^ (L / p) % 16;
+}
+
+!lftm_l0(t: int) -> int {
+  v = 0;
+  k = 0;
+  ?(lftm_tree_ok(t) == 0) { ^ 0; };
+  while (k < 4) {
+    ?(lftm_l1_nibble(t, k) != 0) {
+      v = v + lftm_pow2(k);
+    };
+    k = k + 1;
+  };
+  ^ v;
+}
+
+!lftm_msb4(x: int) -> int {
+  ?(x >= 8) { ^ 3; };
+  ?(x >= 4) { ^ 2; };
+  ?(x >= 2) { ^ 1; };
+  ?(x >= 1) { ^ 0; };
+  ^ 0;
+}
+
+!lftm_lsb4(x: int) -> int {
+  ?(x < 1) { ^ 0; };
+  ?(x % 2 == 1) { ^ 0; };
+  ?((x / 2) % 2 == 1) { ^ 1; };
+  ?((x / 4) % 2 == 1) { ^ 2; };
+  ?((x / 8) % 2 == 1) { ^ 3; };
+  ^ 0;
+}
+
+!lftm_closest_right(leaves: int, bit: int) -> int {
+  masked = 0;
+  p = 0;
+  ?(leaves < 0) { ^ lftm_none_bit(); };
+  ?(leaves > 15) { ^ lftm_none_bit(); };
+  ?(bit <= 0) { ^ lftm_none_bit(); };
+  ?(bit > 4) { ^ lftm_none_bit(); };
+  p = lftm_pow2(bit);
+  ?(p == 0) { ^ lftm_none_bit(); };
+  masked = leaves % p;
+  ?(masked == 0) { ^ lftm_none_bit(); };
+  ^ lftm_msb4(masked);
+}
+
+!lftm_closest_left(leaves: int, bit: int) -> int {
+  shifted = 0;
+  p = 0;
+  ?(leaves < 0) { ^ lftm_none_bit(); };
+  ?(leaves > 15) { ^ lftm_none_bit(); };
+  ?(bit < 0) { ^ lftm_none_bit(); };
+  ?(bit >= 3) { ^ lftm_none_bit(); };
+  p = lftm_pow2(bit + 1);
+  ?(p == 0) { ^ lftm_none_bit(); };
+  shifted = leaves / p;
+  ?(shifted == 0) { ^ lftm_none_bit(); };
+  ^ lftm_lsb4(shifted) + bit + 1;
+}
+
+!lftm_add_ok(t: int, id: int) -> int {
+  ?(lftm_tree_ok(t) == 0) { ^ 0; };
+  ?(lftm_id_ok(id) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!lftm_add_fresh(t: int, id: int) -> int {
+  ?(lftm_add_ok(t, id) == 0) { ^ 0; };
+  ?(lftm_bit(t, id) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!lftm_add(t: int, id: int) -> int {
+  p = 0;
+  ?(lftm_add_ok(t, id) == 0) { ^ 0; };
+  ?(lftm_bit(t, id) == 1) { ^ t; };
+  p = lftm_pow2(id);
+  ?(p == 0) { ^ 0; };
+  ?(t > lftm_i64_max() - p) { ^ 0; };
+  ^ t + p;
+}
+
+!lftm_remove_ok(t: int, id: int) -> int {
+  ^ lftm_add_ok(t, id);
+}
+
+!lftm_remove_fresh(t: int, id: int) -> int {
+  ?(lftm_remove_ok(t, id) == 0) { ^ 0; };
+  ?(lftm_bit(t, id) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!lftm_remove(t: int, id: int) -> int {
+  p = 0;
+  ?(lftm_remove_ok(t, id) == 0) { ^ 0; };
+  ?(lftm_bit(t, id) == 0) { ^ t; };
+  p = lftm_pow2(id);
+  ?(p == 0) { ^ 0; };
+  ^ t - p;
+}
+
+!lftm_find_right(t: int, id: int) -> int {
+  bit = 0;
+  key2 = 0;
+  key1 = 0;
+  leaves = 0;
+  c = 0;
+  key2p = 0;
+  ?(lftm_tree_ok(t) == 0) { ^ lftm_none_right(); };
+  ?(lftm_id_ok(id) == 0) { ^ lftm_none_right(); };
+  bit = id % 4;
+  key2 = id / 4;
+  key1 = key2 / 4;
+  ?(bit != 0) {
+    leaves = lftm_nibble(t, key2);
+    c = lftm_closest_right(leaves, bit);
+    ?(c != 4) { ^ key2 * 4 + c; };
+  };
+  bit = key2 % 4;
+  ?(bit != 0) {
+    leaves = lftm_l1_nibble(t, key1);
+    c = lftm_closest_right(leaves, bit);
+    ?(c != 4) {
+      key2p = key1 * 4 + c;
+      ^ key2p * 4 + lftm_msb4(lftm_nibble(t, key2p));
+    };
+  };
+  bit = key1 % 4;
+  ?(bit != 0) {
+    leaves = lftm_l0(t);
+    c = lftm_closest_right(leaves, bit);
+    ?(c != 4) {
+      key2p = c * 4 + lftm_msb4(lftm_l1_nibble(t, c));
+      ^ key2p * 4 + lftm_msb4(lftm_nibble(t, key2p));
+    };
+  };
+  ^ lftm_none_right();
+}
+
+!lftm_find_left(t: int, id: int) -> int {
+  bit = 0;
+  key2 = 0;
+  key1 = 0;
+  leaves = 0;
+  c = 0;
+  key2p = 0;
+  ?(lftm_tree_ok(t) == 0) { ^ lftm_none_left(); };
+  ?(lftm_id_ok(id) == 0) { ^ lftm_none_left(); };
+  bit = id % 4;
+  key2 = id / 4;
+  key1 = key2 / 4;
+  ?(bit != 3) {
+    leaves = lftm_nibble(t, key2);
+    c = lftm_closest_left(leaves, bit);
+    ?(c != 4) { ^ key2 * 4 + c; };
+  };
+  bit = key2 % 4;
+  ?(bit != 3) {
+    leaves = lftm_l1_nibble(t, key1);
+    c = lftm_closest_left(leaves, bit);
+    ?(c != 4) {
+      key2p = key1 * 4 + c;
+      ^ key2p * 4 + lftm_lsb4(lftm_nibble(t, key2p));
+    };
+  };
+  bit = key1 % 4;
+  ?(bit != 3) {
+    leaves = lftm_l0(t);
+    c = lftm_closest_left(leaves, bit);
+    ?(c != 4) {
+      key2p = c * 4 + lftm_lsb4(lftm_l1_nibble(t, c));
+      ^ key2p * 4 + lftm_lsb4(lftm_nibble(t, key2p));
+    };
+  };
+  ^ lftm_none_left();
+}
+
+!lftm_recon_ok(t: int, id: int) -> int {
+  z = 0;
+  ?(lftm_add_ok(t, id) == 0) { ^ 0; };
+  z = lftm_add(t, id);
+  ?(lftm_contains(z, id) != 1) { ^ 0; };
+  ?(lftm_add_fresh(t, id) == 1) {
+    ?(lftm_remove(z, id) != t) { ^ 0; };
+  };
+  ^ 1;
+}
+
+!lftm_parent_ok(t: int, id: int) -> int {
+  z = 0;
+  k2 = 0;
+  after = 0;
+  p = 0;
+  ?(lftm_add_ok(t, id) == 0) { ^ 0; };
+  k2 = id / 4;
+  z = lftm_add(t, id);
+  ?(lftm_contains(z, id) != 1) { ^ 0; };
+  p = lftm_pow2(k2);
+  ?((lftm_l1(z) / p) % 2 != 1) { ^ 0; };
+  after = lftm_remove(z, id);
+  ?(lftm_contains(after, id) != 0) { ^ 0; };
+  ?(lftm_nibble(after, k2) == 0) {
+    ?((lftm_l1(after) / p) % 2 != 0) { ^ 0; };
+  };
+  ^ 1;
+}
+
+!lftm_test_suite() -> int {
+  ?(lftm_uses_bytes32() != 0) { ^ -1; };
+  ?(lftm_uses_uint256() != 0) { ^ -2; };
+  ?(lftm_uses_uint24() != 0) { ^ -3; };
+  ?(lftm_uses_mapping() != 0) { ^ -4; };
+  ?(lftm_uses_assembly() != 0) { ^ -5; };
+  ?(lftm_uses_shl() != 0) { ^ -6; };
+  ?(lftm_uses_msb_yul() != 0) { ^ -7; };
+  ?(lftm_fanout() != 4) { ^ -8; };
+  ?(lftm_id_max() != 62) { ^ -9; };
+  ?(lftm_none_right() != 63) { ^ -10; };
+  ?(lftm_none_left() != 0) { ^ -11; };
+  ?(lftm_pow2(0) != 1) { ^ -12; };
+  ?(lftm_pow2(5) != 32) { ^ -13; };
+  ?(lftm_pow2(10) != 1024) { ^ -14; };
+  ?(lftm_pow2(62) != 4611686018427387904) { ^ -15; };
+  ?(lftm_pow2(63) != 0) { ^ -16; };
+  ?(lftm_add(0, 5) != 32) { ^ -17; };
+  ?(lftm_contains(32, 5) != 1) { ^ -18; };
+  ?(lftm_contains(32, 4) != 0) { ^ -19; };
+  ?(lftm_find_right(32, 6) != 5) { ^ -20; };
+  ?(lftm_find_right(32, 5) != 63) { ^ -21; };
+  ?(lftm_find_left(32, 4) != 5) { ^ -22; };
+  ?(lftm_find_left(32, 5) != 0) { ^ -23; };
+  ?(lftm_add(32, 10) != 1056) { ^ -24; };
+  ?(lftm_find_right(1056, 10) != 5) { ^ -25; };
+  ?(lftm_find_left(1056, 6) != 10) { ^ -26; };
+  ?(lftm_add(0, 0) != 1) { ^ -27; };
+  ?(lftm_find_right(1, 0) != 63) { ^ -28; };
+  ?(lftm_find_left(1, 0) != 0) { ^ -29; };
+  ?(lftm_find_right(1, 1) != 0) { ^ -30; };
+  ?(lftm_remove(32, 5) != 0) { ^ -31; };
+  ?(lftm_add_fresh(32, 5) != 0) { ^ -32; };
+  ?(lftm_add_fresh(0, 5) != 1) { ^ -33; };
+  ?(lftm_l1(32) != 2) { ^ -34; };
+  ?(lftm_l0(32) != 1) { ^ -35; };
+  ?(lftm_l1(1056) != 6) { ^ -36; };
+  ?(lftm_add(lftm_add(0, 4), 6) != 80) { ^ -37; };
+  ?(lftm_find_right(80, 6) != 4) { ^ -38; };
+  ?(lftm_find_left(80, 4) != 6) { ^ -39; };
+  ?(lftm_add(lftm_add(0, 5), 20) != 1048608) { ^ -40; };
+  ?(lftm_find_right(1048608, 20) != 5) { ^ -41; };
+  ?(lftm_find_left(1048608, 6) != 20) { ^ -42; };
+  ?(lftm_add(0, 62) != 4611686018427387904) { ^ -43; };
+  ?(lftm_id_ok(63) != 0) { ^ -44; };
+  ?(lftm_id_ok(16777215) != 0) { ^ -45; };
+  ?(lftm_id_ok(0 - 1) != 0) { ^ -46; };
+  ?(lftm_id_ok(1000000000000000000) != 0) { ^ -47; };
+  ?(lftm_add_ok(0, 63) != 0) { ^ -48; };
+  ?(lftm_add(0, 63) != 0) { ^ -49; };
+  ?(lftm_recon_ok(0, 5) != 1) { ^ -50; };
+  ?(lftm_recon_ok(32, 10) != 1) { ^ -51; };
+  ?(lftm_parent_ok(0, 5) != 1) { ^ -52; };
+  ?(lftm_parent_ok(32, 7) != 1) { ^ -53; };
+  ?(lftm_add(32, 5) != 32) { ^ -54; };
+  ?(lftm_msb4(2) != 1) { ^ -55; };
+  ?(lftm_lsb4(4) != 2) { ^ -56; };
+  ^ 1;
+}
+
+=ex{
+  lftm_uses_bytes32,
+  lftm_uses_uint256,
+  lftm_uses_uint24,
+  lftm_uses_mapping,
+  lftm_uses_assembly,
+  lftm_uses_shl,
+  lftm_uses_msb_yul,
+  lftm_i64_max,
+  lftm_fanout,
+  lftm_id_max,
+  lftm_none_right,
+  lftm_none_left,
+  lftm_none_bit,
+  lftm_uint24_max,
+  lftm_pow2,
+  lftm_id_ok,
+  lftm_tree_ok,
+  lftm_bit,
+  lftm_contains,
+  lftm_nibble,
+  lftm_l1,
+  lftm_l1_nibble,
+  lftm_l0,
+  lftm_msb4,
+  lftm_lsb4,
+  lftm_closest_right,
+  lftm_closest_left,
+  lftm_add_ok,
+  lftm_add_fresh,
+  lftm_add,
+  lftm_remove_ok,
+  lftm_remove_fresh,
+  lftm_remove,
+  lftm_find_right,
+  lftm_find_left,
+  lftm_recon_ok,
+  lftm_parent_ok,
+  lftm_test_suite
+}
