@@ -1,0 +1,224 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_POSITION{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/Position.sol update feesOwed0 feesOwed1 LiquidityMath.addDelta"
+  license="BUSL-1.1"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  position_sol_sha256="3dc4e2ad1564fa94eddf3ff06ce9ac592c9d578ea64ca194050382da454c8fcb"
+  position_sol_blob="40821ae31e9d9f30c317d6aca01618cca81ca0ae"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_position_q16_fee_growth_to_fees_owed"
+  note="Not mainnet uint128/uint256 Q128 Position.update parity. Not assembly, keccak256, mapping, storage, unchecked, FullMath, FixedPoint128.Q128, CustomRevert, int128 addDelta Yul. Specified leftover: feesOwed=floor(L*(fg-last)/Q) with Q=65536 from OLD liquidity; newL=addDelta(L,y). Empty poke L=0 y=0 fail-closes. Wrapping fg<last fail-closes. Distinct from LiquidityAmounts, SqrtPriceMath leftovers, FullMath, LiquidityMath-only, TickMath, TickBitmap, BitMath, LPFeeLibrary, ProtocolFeeLibrary, ParseBytes and SwapMath. Upstream Solidity is not vendored."
+}
+
+!u4pos_uses_uint128() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_int128() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_keccak() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_mapping() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_fullmath() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_q128() -> int {
+  ^ 0;
+}
+
+!u4pos_uses_customrevert() -> int {
+  ^ 0;
+}
+
+!u4pos_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!u4pos_i64_min() -> int {
+  ^ 0 - 9223372036854775807 - 1;
+}
+
+!u4pos_q() -> int {
+  ^ 65536;
+}
+
+!u4pos_mul_ok(a: int, b: int) -> int {
+  q = 0;
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(a == 0) { ^ 1; };
+  ?(b == 0) { ^ 1; };
+  q = 9223372036854775807 / a;
+  ?(b > q) { ^ 0; };
+  ^ 1;
+}
+
+!u4pos_add_ok(x: int, y: int) -> int {
+  lim = 0;
+  ?(x < 0) { ^ 0; };
+  ?(y == u4pos_i64_min()) { ^ 0; };
+  ?(y > 0) {
+    lim = 9223372036854775807 - y;
+    ?(x > lim) { ^ 0; };
+    ^ 1;
+  };
+  ?(y < 0) {
+    ?(x < (0 - y)) { ^ 0; };
+    ^ 1;
+  };
+  ^ 1;
+}
+
+!u4pos_new_liq(x: int, y: int) -> int {
+  ?(u4pos_add_ok(x, y) == 0) { ^ 0; };
+  ^ x + y;
+}
+
+!u4pos_fees_ok(L: int, fg: int, last: int) -> int {
+  d = 0;
+  ?(L < 0) { ^ 0; };
+  ?(fg < 0) { ^ 0; };
+  ?(last < 0) { ^ 0; };
+  ?(fg < last) { ^ 0; };
+  d = fg - last;
+  ?(u4pos_mul_ok(L, d) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4pos_fees(L: int, fg: int, last: int) -> int {
+  d = 0;
+  ?(u4pos_fees_ok(L, fg, last) == 0) { ^ 0; };
+  d = fg - last;
+  ^ (L * d) / 65536;
+}
+
+!u4pos_fees_rem(L: int, fg: int, last: int) -> int {
+  d = 0;
+  num = 0;
+  q = 0;
+  ?(u4pos_fees_ok(L, fg, last) == 0) { ^ 0; };
+  d = fg - last;
+  num = L * d;
+  q = num / 65536;
+  ^ num - q * 65536;
+}
+
+!u4pos_update_ok(L: int, y: int, fg0: int, last0: int, fg1: int, last1: int) -> int {
+  ?(L < 0) { ^ 0; };
+  ?(y == 0) {
+    ?(L == 0) { ^ 0; };
+  } : {
+    ?(u4pos_add_ok(L, y) == 0) { ^ 0; };
+  };
+  ?(u4pos_fees_ok(L, fg0, last0) == 0) { ^ 0; };
+  ?(u4pos_fees_ok(L, fg1, last1) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4pos_fees0(L: int, y: int, fg0: int, last0: int, fg1: int, last1: int) -> int {
+  ?(u4pos_update_ok(L, y, fg0, last0, fg1, last1) == 0) { ^ 0; };
+  ^ u4pos_fees(L, fg0, last0);
+}
+
+!u4pos_fees1(L: int, y: int, fg0: int, last0: int, fg1: int, last1: int) -> int {
+  ?(u4pos_update_ok(L, y, fg0, last0, fg1, last1) == 0) { ^ 0; };
+  ^ u4pos_fees(L, fg1, last1);
+}
+
+!u4pos_liq_after(L: int, y: int, fg0: int, last0: int, fg1: int, last1: int) -> int {
+  ?(u4pos_update_ok(L, y, fg0, last0, fg1, last1) == 0) { ^ 0; };
+  ^ u4pos_new_liq(L, y);
+}
+
+!u4pos_test_suite() -> int {
+  ?(u4pos_uses_uint128() != 0) { ^ -1; };
+  ?(u4pos_uses_uint256() != 0) { ^ -2; };
+  ?(u4pos_uses_int128() != 0) { ^ -3; };
+  ?(u4pos_uses_assembly() != 0) { ^ -4; };
+  ?(u4pos_uses_keccak() != 0) { ^ -5; };
+  ?(u4pos_uses_mapping() != 0) { ^ -6; };
+  ?(u4pos_uses_unchecked() != 0) { ^ -7; };
+  ?(u4pos_uses_fullmath() != 0) { ^ -8; };
+  ?(u4pos_uses_q128() != 0) { ^ -9; };
+  ?(u4pos_uses_customrevert() != 0) { ^ -10; };
+  ?(u4pos_i64_max() != 9223372036854775807) { ^ -11; };
+  ?(u4pos_q() != 65536) { ^ -12; };
+  ?(u4pos_fees(1000, 65536, 0) != 1000) { ^ -13; };
+  ?(u4pos_fees(1000, 32768, 0) != 500) { ^ -14; };
+  ?(u4pos_fees(1000, 1, 0) != 0) { ^ -15; };
+  ?(u4pos_fees_rem(1000, 1, 0) != 1000) { ^ -16; };
+  ?(u4pos_fees(1, 1, 0) != 0) { ^ -17; };
+  ?(u4pos_fees_rem(1, 1, 0) != 1) { ^ -18; };
+  ?(u4pos_fees(1000, 70000, 8000) != 946) { ^ -19; };
+  ?(u4pos_fees_rem(1000, 70000, 8000) != 2944) { ^ -20; };
+  ?(u4pos_update_ok(0, 0, 65536, 0, 65536, 0) != 0) { ^ -21; };
+  ?(u4pos_update_ok(0, 100, 65536, 0, 65536, 0) != 1) { ^ -22; };
+  ?(u4pos_fees0(0, 100, 65536, 0, 65536, 0) != 0) { ^ -23; };
+  ?(u4pos_liq_after(0, 100, 65536, 0, 65536, 0) != 100) { ^ -24; };
+  ?(u4pos_fees0(1000, 500, 65536, 0, 0, 0) != 1000) { ^ -25; };
+  ?(u4pos_liq_after(1000, 500, 65536, 0, 0, 0) != 1500) { ^ -26; };
+  ?(u4pos_liq_after(1000, 0 - 1000, 65536, 0, 0, 0) != 0) { ^ -27; };
+  ?(u4pos_fees0(1000, 0 - 1000, 65536, 0, 0, 0) != 1000) { ^ -28; };
+  ?(u4pos_add_ok(1000, 0 - 1001) != 0) { ^ -29; };
+  ?(u4pos_fees_ok(1000, 1, 2) != 0) { ^ -30; };
+  ?(u4pos_mul_ok(4294967296, 4294967296) != 0) { ^ -31; };
+  ?(u4pos_fees_ok(4294967296, 4294967296, 0) != 0) { ^ -32; };
+  ?(u4pos_add_ok(1000, u4pos_i64_min()) != 0) { ^ -33; };
+  ?(u4pos_fees(2000, 65536, 0) != 2000) { ^ -34; };
+  ?(u4pos_fees1(1000, 0, 0, 0, 65536, 0) != 1000) { ^ -35; };
+  ?(u4pos_fees(1000, 65536, 65536) != 0) { ^ -36; };
+  ?(u4pos_new_liq(1000, 0) != 1000) { ^ -37; };
+  ?(u4pos_fees_ok(0 - 1, 1, 0) != 0) { ^ -38; };
+  ?(u4pos_fees0(0, 0, 65536, 0, 65536, 0) != 0) { ^ -39; };
+  ^ 1;
+}
+
+=ex{
+  u4pos_uses_uint128,
+  u4pos_uses_uint256,
+  u4pos_uses_int128,
+  u4pos_uses_assembly,
+  u4pos_uses_keccak,
+  u4pos_uses_mapping,
+  u4pos_uses_unchecked,
+  u4pos_uses_fullmath,
+  u4pos_uses_q128,
+  u4pos_uses_customrevert,
+  u4pos_i64_max,
+  u4pos_i64_min,
+  u4pos_q,
+  u4pos_mul_ok,
+  u4pos_add_ok,
+  u4pos_new_liq,
+  u4pos_fees_ok,
+  u4pos_fees,
+  u4pos_fees_rem,
+  u4pos_update_ok,
+  u4pos_fees0,
+  u4pos_fees1,
+  u4pos_liq_after,
+  u4pos_test_suite
+}

@@ -46,6 +46,20 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint160") > 0 || rg_count_lit(body, "uint160") > 0) { ^"REJ_SOLIDITY_UINT160" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "int256") > 0 || rg_count_lit(body, "int256") > 0) { ^"REJ_SOLIDITY_INT256" };
+  ?(rg_count_lit(sig, "int128") > 0 || rg_count_lit(body, "int128") > 0) { ^"REJ_SOLIDITY_INT128" };
+  ?(rg_count_lit(body, "mulmod") > 0) { ^"REJ_SOLIDITY_MULMOD" };
+  ?(rg_count_lit(body, "FixedPoint96") > 0 || rg_count_lit(sig, "FixedPoint96") > 0) { ^"REJ_SOLIDITY_FIXEDPOINT96" };
+  ?(rg_count_lit(body, "Q96") > 0) { ^"REJ_SOLIDITY_FIXEDPOINT96" };
+  ?(rg_count_lit(body, "FixedPoint128") > 0 || rg_count_lit(sig, "FixedPoint128") > 0) { ^"REJ_SOLIDITY_FIXEDPOINT128" };
+  ?(rg_count_lit(body, "Q128") > 0) { ^"REJ_SOLIDITY_FIXEDPOINT128" };
+  ?(rg_count_lit(body, "keccak256") > 0 || rg_count_lit(sig, "keccak256") > 0) { ^"REJ_SOLIDITY_KECCAK256" };
+  ?(rg_count_lit(body, "CustomRevert") > 0 || rg_count_lit(sig, "CustomRevert") > 0) { ^"REJ_SOLIDITY_CUSTOMREVERT" };
+  ?(rg_count_lit(body, "unchecked") > 0 || rg_count_lit(sig, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
+  ?(rg_count_lit(body, "toUint160") > 0 || rg_count_lit(body, "toUint128") > 0 || rg_count_lit(body, "toInt256") > 0 || rg_count_lit(body, "SafeCast") > 0) { ^"REJ_SOLIDITY_SAFECAST" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +78,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u128 = "function update(uint128 liquidity, int128 liquidityDelta) internal returns (uint256)";
+  body_u128 = "return liquidity;";
+  r4 = sol_reason(sig_u128, body_u128);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_host = "function update(uint liquidity, int liquidityDelta, uint feeGrowthInside0X128) internal pure returns (uint)";
+  body_host = "unchecked { return FullMath.mulDiv(feeGrowthInside0X128, liquidity, FixedPoint128.Q128); keccak256(abi.encodePacked(owner)); CustomRevert.revertWith(); }";
+  r5 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

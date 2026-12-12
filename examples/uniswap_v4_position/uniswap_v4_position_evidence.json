@@ -1,0 +1,251 @@
+{
+  "schema": "LIN_UNISWAP_V4_POSITION_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 restore remainder agrees with C % identity and __int128 muldiv",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Position.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=40821ae31e9d9f30c317d6aca01618cca81ca0ae"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Position.sol: update feesOwed FullMath Q128 keccak mapping (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Position.sol",
+      "note": "40821ae31e9d9f30c317d6aca01618cca81ca0ae"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_position.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4pos_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint128 / uint256 / int128 / assembly / keccak256 / Q128 / unchecked / CustomRevert",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul / wrapping_sub / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / _umul128 / __builtin_mul_overflow / keccak",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "30/30 vectors: C11 restore == C %/__int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "30/30 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "L=1000 one-Q growth \u2192 1000 fees; half-Q \u2192 500; dust dfg=1 \u2192 0 rem 1000; 70000-8000 \u2192 946 rem 2944; empty poke fail-closes; mint from empty newL=100 fees=0; add +500 still 1000 fees on old L then newL=1500; drain y=-L fees=1000 newL=0; wrap and 2^32 overflow and INT64_MIN fail-close",
+      "note": "golden=(1000, 500, 0, 1000, 946, 2944, 0, 100, 1000, 1500, 1000, 0, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Position.update leftover (not TVL): an LP with L=1000 and one Q16 unit of in-range fee growth is owed 1000 token units. Increasing liquidity by +500 does not inflate that credit (fees use old L). Burning the position still pays 1000 then newL=0. Independent C11 remainder identity, __int128, Python bigint and lin_c0 recompute the same vectors.",
+      "note": "unit=int64_q16 L1000_oneQ_fees=1000 add500_fees=1000 add500_newL=1500 drain_fees=1000 drain_newL=0 empty_poke_ok=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes liquidity, delta and fee-growth as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 liquidity is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 fee growth is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 liquidityDelta is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 position keys are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "mapping/storage is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity unchecked wrapping sub is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-FULLMATH",
+      "status": "PASS",
+      "description": "FullMath.mulDiv is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-Q128",
+      "status": "PASS",
+      "description": "FixedPoint128.Q128 is not executed; leftover is Q16",
+      "note": ""
+    },
+    {
+      "id": "NO-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "CustomRevert is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close keccak256 / Q128 / wrapping_sub (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-Q128",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host Q128, uint256 and uint128",
+      "note": ""
+    },
+    {
+      "id": "TR-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close unchecked / CustomRevert / __builtin_mul_overflow / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_position_kernel.c) is eligible for lin_from_c; oracle C % / __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/keccak/Q128/mapping/_umul128/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Position.sol",
+    "git_blob_sha": "40821ae31e9d9f30c317d6aca01618cca81ca0ae",
+    "file_sha256": "3dc4e2ad1564fa94eddf3ff06ce9ac592c9d578ea64ca194050382da454c8fcb",
+    "license": "BUSL-1.1",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_position.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_position_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_position_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "L1000_oneQ_fees": 1000,
+    "L1000_halfQ_fees": 500,
+    "L1000_dust_fees": 0,
+    "L1000_dust_rem": 1000,
+    "L1000_70000_8000_fees": 946,
+    "L1000_70000_8000_rem": 2944,
+    "empty_poke_ok": 0,
+    "mint_from_empty_newL": 100,
+    "add500_oldL_fees": 1000,
+    "add500_newL": 1500,
+    "drain_fees": 1000,
+    "drain_newL": 0,
+    "wrap_failclose": 0,
+    "overflow_2pow32_failclose": 0,
+    "int64_min_failclose": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-position",
+  "clone_lin_head": "c84007841d2dc3a11bdfcf79346adb1b24e4ca98",
+  "clone_lin_lin_commit": "c84007841d2dc3a11bdfcf79346adb1b24e4ca98",
+  "clone_lin_lin_blob": "d277dcbb244c61db761275d5b0051d15666373b5",
+  "clone_lin_c_blob": "b51d21ea85897f818d4b8db3ed707df775ca531e"
+}
