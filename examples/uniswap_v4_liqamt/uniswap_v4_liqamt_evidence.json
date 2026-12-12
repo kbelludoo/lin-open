@@ -1,0 +1,246 @@
+{
+  "schema": "LIN_UNISWAP_V4_LIQAMT_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 restore remainder agrees with C % identity and __int128 muldiv",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-periphery LiquidityAmounts.sol matches hash pin",
+      "note": "commit=b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef blob=a06e91fa95c48dfc40b53b0b007a668c5f59c426"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned LiquidityAmounts.sol: getLiquidityForAmount0/1/Amounts uint160 FullMath toUint128 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of LiquidityAmounts.sol",
+      "note": "a06e91fa95c48dfc40b53b0b007a668c5f59c426"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_liqamt.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4la_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint160 / uint128 / uint256 / assembly / mulmod / Q96 / unchecked / toUint128",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / _umul128 / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "31/31 vectors: C11 restore == C %/__int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "31/31 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "below-range 500 token0 \u2192 L=1000; above-range 1000 token1 \u2192 L=1000; in-range 2.25 with 500+1000 \u2192 L=2000 (token1 binds); 500+0 in-range \u2192 L=0; dust 1-tick amount0=1 \u2192 L=65537; remainder 8143; 2^32 overflow fail-closes",
+      "note": "golden=(1000, 1000, 2000, 0, 1000, 1000, 65537, 65536, 8143, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 LiquidityAmounts leftover (not TVL): minting into 1.0\u20134.0 with 500 token0 yields L=1000; with 1000 token1 yields L=1000. At price 2.25 the same 500+1000 bag is token1-constrained at L=2000; supplying 500 token0 and 0 token1 in-range yields 0. Independent C11 remainder identity, __int128, Python bigint and lin_c0 recompute the same vectors.",
+      "note": "unit=int64_q16 below_L=1000 above_L=1000 inrange_L=2000 inrange_token1_zero_L=0 dust_L=65537"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes sqrt prices and amounts as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 liquidity is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MULMOD",
+      "status": "PASS",
+      "description": "Solidity mulmod is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-Q96",
+      "status": "PASS",
+      "description": "FixedPoint96.Q96 is not executed; leftover is Q16",
+      "note": ""
+    },
+    {
+      "id": "NO-FULLMATH",
+      "status": "PASS",
+      "description": "FullMath.mulDiv is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity unchecked is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SAFECAST",
+      "status": "PASS",
+      "description": "SafeCast.toUint128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TOUINT128",
+      "status": "PASS",
+      "description": "toUint128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / toUint128 / _umul128 / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-Q96",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host Q96, mulmod and uint256",
+      "note": ""
+    },
+    {
+      "id": "TR-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close unchecked / toUint128 / __builtin_mul_overflow / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_liqamt_kernel.c) is eligible for lin_from_c; oracle C % / __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint160/Q96/mulmod/_umul128/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-periphery",
+    "commit": "b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef",
+    "path": "src/libraries/LiquidityAmounts.sol",
+    "git_blob_sha": "a06e91fa95c48dfc40b53b0b007a668c5f59c426",
+    "file_sha256": "02d6eaaa62d45ac8170b3668e92a31808d2003b0f8eb821581cb4a028b175b45",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_liqamt.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_liqamt_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_liqamt_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "below_range_500_token0": 1000,
+    "above_range_1000_token1": 1000,
+    "inrange_2p25_500_1000": 2000,
+    "inrange_2p25_500_0": 0,
+    "liq0_1_to_4_a0_500": 1000,
+    "liq1_1_to_4_a1_1000": 1000,
+    "dust_1tick_amount0": 65537,
+    "dust_1tick_amount1": 65536,
+    "liq0_rem_70000_80000_7": 8143,
+    "overflow_2pow32_failclose": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-liqamt",
+  "clone_lin_head": "43d39f3053c28968caee34d52186d4270f4332db",
+  "clone_lin_lin_commit": "43d39f3053c28968caee34d52186d4270f4332db",
+  "clone_lin_lin_blob": "acb789e7a88acb5b8ecac0fe75f289edf85ec21e",
+  "clone_lin_c_blob": "6cb05ca40573eb2d59c0cd1f5216c98357b82595"
+}

@@ -1,0 +1,299 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_LIQAMT{
+  version=1
+  repo="Uniswap/v4-periphery"
+  source="src/libraries/LiquidityAmounts.sol getLiquidityForAmount0 getLiquidityForAmount1 getLiquidityForAmounts"
+  license="MIT"
+  commit="b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef"
+  liquidityamounts_sol_sha256="02d6eaaa62d45ac8170b3668e92a31808d2003b0f8eb821581cb4a028b175b45"
+  liquidityamounts_sol_blob="a06e91fa95c48dfc40b53b0b007a668c5f59c426"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_liquidityamounts_q16_amount_to_liquidity"
+  note="Not mainnet uint160 Q64.96 LiquidityAmounts parity. Not assembly, mulmod, uint128, uint256, FullMath, FixedPoint96.Q96, unchecked, SafeCast.toUint128. Specified leftover: Q16 getLiquidityForAmount0 L=amount0*sa*sb/(Q*(sb-sa)), getLiquidityForAmount1 L=amount1*Q/(sb-sa), getLiquidityForAmounts min in-range. Distinct from SqrtPriceMath amount0/amount1 leftovers, signed amounts, next-from-input/output, FullMath, UnsafeMath, TickMath, TickBitmap, BitMath, LPFeeLibrary, ProtocolFeeLibrary, ParseBytes, SwapMath and LiquidityMath. Upstream Solidity is not vendored."
+}
+
+!u4la_uses_uint160() -> int {
+  ^ 0;
+}
+
+!u4la_uses_uint128() -> int {
+  ^ 0;
+}
+
+!u4la_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4la_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4la_uses_mulmod() -> int {
+  ^ 0;
+}
+
+!u4la_uses_q96() -> int {
+  ^ 0;
+}
+
+!u4la_uses_fullmath() -> int {
+  ^ 0;
+}
+
+!u4la_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!u4la_uses_safecast() -> int {
+  ^ 0;
+}
+
+!u4la_uses_touint128() -> int {
+  ^ 0;
+}
+
+!u4la_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!u4la_q() -> int {
+  ^ 65536;
+}
+
+!u4la_mul_ok(a: int, b: int) -> int {
+  q = 0;
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(a == 0) { ^ 1; };
+  ?(b == 0) { ^ 1; };
+  q = 9223372036854775807 / a;
+  ?(b > q) { ^ 0; };
+  ^ 1;
+}
+
+!u4la_lo(a: int, b: int) -> int {
+  ?(a < b) { ^ a; };
+  ^ b;
+}
+
+!u4la_hi(a: int, b: int) -> int {
+  ?(a > b) { ^ a; };
+  ^ b;
+}
+
+!u4la_liq0_ok(sa: int, sb: int, a0: int) -> int {
+  lo = 0;
+  hi = 0;
+  prod = 0;
+  inter = 0;
+  d = 0;
+  ?(sa <= 0) { ^ 0; };
+  ?(sb <= 0) { ^ 0; };
+  ?(a0 < 0) { ^ 0; };
+  ?(sa == sb) { ^ 0; };
+  lo = u4la_lo(sa, sb);
+  hi = u4la_hi(sa, sb);
+  ?(u4la_mul_ok(lo, hi) == 0) { ^ 0; };
+  prod = lo * hi;
+  inter = prod / 65536;
+  d = hi - lo;
+  ?(u4la_mul_ok(a0, inter) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4la_liq0_inter(sa: int, sb: int) -> int {
+  lo = 0;
+  hi = 0;
+  prod = 0;
+  ?(u4la_liq0_ok(sa, sb, 0) == 0) { ^ 0; };
+  lo = u4la_lo(sa, sb);
+  hi = u4la_hi(sa, sb);
+  prod = lo * hi;
+  ^ prod / 65536;
+}
+
+!u4la_liq0_inter_rem(sa: int, sb: int) -> int {
+  lo = 0;
+  hi = 0;
+  prod = 0;
+  q = 0;
+  ?(u4la_liq0_ok(sa, sb, 0) == 0) { ^ 0; };
+  lo = u4la_lo(sa, sb);
+  hi = u4la_hi(sa, sb);
+  prod = lo * hi;
+  q = prod / 65536;
+  ^ prod - q * 65536;
+}
+
+!u4la_liq0(sa: int, sb: int, a0: int) -> int {
+  lo = 0;
+  hi = 0;
+  prod = 0;
+  inter = 0;
+  d = 0;
+  ?(u4la_liq0_ok(sa, sb, a0) == 0) { ^ 0; };
+  lo = u4la_lo(sa, sb);
+  hi = u4la_hi(sa, sb);
+  prod = lo * hi;
+  inter = prod / 65536;
+  d = hi - lo;
+  ^ (a0 * inter) / d;
+}
+
+!u4la_liq0_rem(sa: int, sb: int, a0: int) -> int {
+  lo = 0;
+  hi = 0;
+  prod = 0;
+  inter = 0;
+  d = 0;
+  num = 0;
+  q = 0;
+  ?(u4la_liq0_ok(sa, sb, a0) == 0) { ^ 0; };
+  lo = u4la_lo(sa, sb);
+  hi = u4la_hi(sa, sb);
+  prod = lo * hi;
+  inter = prod / 65536;
+  d = hi - lo;
+  num = a0 * inter;
+  q = num / d;
+  ^ num - q * d;
+}
+
+!u4la_liq1_ok(sa: int, sb: int, a1: int) -> int {
+  d = 0;
+  ?(sa <= 0) { ^ 0; };
+  ?(sb <= 0) { ^ 0; };
+  ?(a1 < 0) { ^ 0; };
+  ?(sa == sb) { ^ 0; };
+  d = u4la_hi(sa, sb) - u4la_lo(sa, sb);
+  ?(u4la_mul_ok(a1, 65536) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4la_liq1(sa: int, sb: int, a1: int) -> int {
+  d = 0;
+  ?(u4la_liq1_ok(sa, sb, a1) == 0) { ^ 0; };
+  d = u4la_hi(sa, sb) - u4la_lo(sa, sb);
+  ^ (a1 * 65536) / d;
+}
+
+!u4la_liq1_rem(sa: int, sb: int, a1: int) -> int {
+  d = 0;
+  prod = 0;
+  q = 0;
+  ?(u4la_liq1_ok(sa, sb, a1) == 0) { ^ 0; };
+  d = u4la_hi(sa, sb) - u4la_lo(sa, sb);
+  prod = a1 * 65536;
+  q = prod / d;
+  ^ prod - q * d;
+}
+
+!u4la_liqs_ok(sp: int, sa: int, sb: int, a0: int, a1: int) -> int {
+  lo = 0;
+  hi = 0;
+  ?(sp <= 0) { ^ 0; };
+  ?(sa <= 0) { ^ 0; };
+  ?(sb <= 0) { ^ 0; };
+  ?(a0 < 0) { ^ 0; };
+  ?(a1 < 0) { ^ 0; };
+  lo = u4la_lo(sa, sb);
+  hi = u4la_hi(sa, sb);
+  ?(sp <= lo) { ^ u4la_liq0_ok(lo, hi, a0); };
+  ?(sp < hi) {
+    ?(u4la_liq0_ok(sp, hi, a0) == 0) { ^ 0; };
+    ?(u4la_liq1_ok(lo, sp, a1) == 0) { ^ 0; };
+    ^ 1;
+  };
+  ^ u4la_liq1_ok(lo, hi, a1);
+}
+
+!u4la_liqs(sp: int, sa: int, sb: int, a0: int, a1: int) -> int {
+  lo = 0;
+  hi = 0;
+  L0 = 0;
+  L1 = 0;
+  ?(u4la_liqs_ok(sp, sa, sb, a0, a1) == 0) { ^ 0; };
+  lo = u4la_lo(sa, sb);
+  hi = u4la_hi(sa, sb);
+  ?(sp <= lo) { ^ u4la_liq0(lo, hi, a0); };
+  ?(sp < hi) {
+    L0 = u4la_liq0(sp, hi, a0);
+    L1 = u4la_liq1(lo, sp, a1);
+    ?(L0 < L1) { ^ L0; };
+    ^ L1;
+  };
+  ^ u4la_liq1(lo, hi, a1);
+}
+
+!u4la_test_suite() -> int {
+  ?(u4la_uses_uint160() != 0) { ^ -1; };
+  ?(u4la_uses_uint128() != 0) { ^ -2; };
+  ?(u4la_uses_uint256() != 0) { ^ -3; };
+  ?(u4la_uses_assembly() != 0) { ^ -4; };
+  ?(u4la_uses_mulmod() != 0) { ^ -5; };
+  ?(u4la_uses_q96() != 0) { ^ -6; };
+  ?(u4la_uses_fullmath() != 0) { ^ -7; };
+  ?(u4la_uses_unchecked() != 0) { ^ -8; };
+  ?(u4la_uses_safecast() != 0) { ^ -9; };
+  ?(u4la_uses_touint128() != 0) { ^ -10; };
+  ?(u4la_i64_max() != 9223372036854775807) { ^ -11; };
+  ?(u4la_q() != 65536) { ^ -12; };
+  ?(u4la_liq0(65536, 131072, 500) != 1000) { ^ -13; };
+  ?(u4la_liq1(65536, 131072, 1000) != 1000) { ^ -14; };
+  ?(u4la_liq0(131072, 65536, 500) != 1000) { ^ -15; };
+  ?(u4la_liqs(65536, 65536, 131072, 500, 1000) != 1000) { ^ -16; };
+  ?(u4la_liqs(131072, 65536, 131072, 500, 1000) != 1000) { ^ -17; };
+  ?(u4la_liqs(98304, 65536, 131072, 500, 1000) != 2000) { ^ -18; };
+  ?(u4la_liqs(98304, 65536, 131072, 500, 0) != 0) { ^ -19; };
+  ?(u4la_liqs(98304, 65536, 131072, 0, 1000) != 0) { ^ -20; };
+  ?(u4la_liq0(65536, 65537, 1) != 65537) { ^ -21; };
+  ?(u4la_liq1(65536, 65537, 1) != 65536) { ^ -22; };
+  ?(u4la_liq0(70000, 80000, 7) != 59) { ^ -23; };
+  ?(u4la_liq0_rem(70000, 80000, 7) != 8143) { ^ -24; };
+  ?(u4la_liq0_inter(70000, 80000) != 85449) { ^ -25; };
+  ?(u4la_liq0_inter_rem(70000, 80000) != 14336) { ^ -26; };
+  ?(u4la_liq1(70000, 80000, 7) != 45) { ^ -27; };
+  ?(u4la_liq1_rem(70000, 80000, 7) != 8752) { ^ -28; };
+  ?(u4la_liq0_ok(0, 131072, 500) != 0) { ^ -29; };
+  ?(u4la_liq0_ok(65536, 65536, 500) != 0) { ^ -30; };
+  ?(u4la_liq0_ok(65536, 131072, 0 - 1) != 0) { ^ -31; };
+  ?(u4la_liq0(65536, 65536, 500) != 0) { ^ -32; };
+  ?(u4la_mul_ok(4294967296, 4294967296) != 0) { ^ -33; };
+  ?(u4la_liq0_ok(4294967296, 4294967297, 1) != 0) { ^ -34; };
+  ?(u4la_liq0(98304, 131072, 500) != 3000) { ^ -35; };
+  ?(u4la_liq1(65536, 98304, 1000) != 2000) { ^ -36; };
+  ?(u4la_liq0_rem(65536, 131072, 500) != 0) { ^ -37; };
+  ?(u4la_liq1_rem(65536, 131072, 1000) != 0) { ^ -38; };
+  ?(u4la_liqs_ok(0, 65536, 131072, 500, 1000) != 0) { ^ -39; };
+  ^ 1;
+}
+
+=ex{
+  u4la_uses_uint160,
+  u4la_uses_uint128,
+  u4la_uses_uint256,
+  u4la_uses_assembly,
+  u4la_uses_mulmod,
+  u4la_uses_q96,
+  u4la_uses_fullmath,
+  u4la_uses_unchecked,
+  u4la_uses_safecast,
+  u4la_uses_touint128,
+  u4la_i64_max,
+  u4la_q,
+  u4la_mul_ok,
+  u4la_lo,
+  u4la_hi,
+  u4la_liq0_ok,
+  u4la_liq0_inter,
+  u4la_liq0_inter_rem,
+  u4la_liq0,
+  u4la_liq0_rem,
+  u4la_liq1_ok,
+  u4la_liq1,
+  u4la_liq1_rem,
+  u4la_liqs_ok,
+  u4la_liqs,
+  u4la_test_suite
+}
