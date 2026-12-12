@@ -1,0 +1,239 @@
+{
+  "schema": "LIN_UNISWAP_V4_CROSSTICK_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 reconstruction agrees with checked flip/addDelta and __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol: crossTick wrapping-sub mapping TickInfo (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_crosstick.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4xt_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / int24 / int128 / assembly / unchecked / CustomRevert / Q128",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_sub / wrapping_mul / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / _umul128 / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "38/38 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "38/38 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "flip glo=100 fo=10 \u2192 90 recon=10; token0=90 token1=40; LTR L=1000 net=+500 \u2192 1500; RTL L=1500 net=+500 \u2192 1000; drain y=-L \u2192 0; zero net L unchanged; wrapping token0/token1, INT64_MIN zfo, overflow and bad dir fail-close",
+      "note": "golden=(90, 10, 90, 40, 1500, 1000, 0, 1000, 0, 0, 0, 0, 0, 500, -500)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.crossTick leftover (not TVL): crossing a tick with global growth 100 and outside 10 flips outside to 90; the same tick with liquidityNet +500 adds 500 liquidity left-to-right and subtracts it right-to-left (zeroForOne). Independent C11 reconstruction identity, __int128, Python bigint and lin_c0 recompute the same vectors. This is the kernel a v4 swap uses to move in-range liquidity when price crosses an initialized tick.",
+      "note": "unit=int64_checked_flip_adddelta flip=90 ltr=1500 rtl=1000 drain=0 wrap_ok=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes growth, liquidity and net as arguments (no SLOAD / mapping)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 fee growth is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 liquidityGross is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 liquidityNet is not executed as a host type",
+      "note": ""
+    },
+    {
+      "id": "NO-INT24",
+      "status": "PASS",
+      "description": "int24 ticks are not executed as host types",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "mapping/storage ticks are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity unchecked wrapping sub is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-Q128",
+      "status": "PASS",
+      "description": "FixedPoint128.Q128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "CustomRevert is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int24 / int128 / wrapping_sub (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close unchecked / uint256 / __builtin_mul_overflow / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_crosstick_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/Q128/mapping/_umul128/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "license": "BUSL-1.1",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_crosstick.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_crosstick_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_crosstick_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "flip_100_10": 90,
+    "recon_100_10": 10,
+    "token0_fo": 90,
+    "token1_fo": 40,
+    "ltr_liq": 1500,
+    "rtl_liq": 1000,
+    "drain_liq": 0,
+    "zero_net_liq": 1000,
+    "wrap_token0_ok": 0,
+    "wrap_token1_ok": 0,
+    "int64_min_zfo_ok": 0,
+    "overflow_ok": 0,
+    "bad_dir_ok": 0,
+    "ltr_net": 500,
+    "rtl_net": -500
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-crosstick",
+  "clone_lin_head": "f347fe3660eb1766a87a6744fa8a896b0b36b8f2",
+  "clone_lin_lin_commit": "f347fe3660eb1766a87a6744fa8a896b0b36b8f2",
+  "clone_lin_lin_blob": "0f522906084353102150df2e73c0cad363d93acf",
+  "clone_lin_c_blob": "11e865939448c34a8e7f9979ef75e1381907449c"
+}
