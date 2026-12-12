@@ -1,0 +1,262 @@
+{
+  "schema": "LIN_UNISWAP_V4_NEXTPRICE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 restore remainder agrees with C % identity and __int128 muldiv",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core SqrtPriceMath.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=0b706ba1397d9f489cfbda35598cd82848318d1b"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SqrtPriceMath.sol: getNextSqrtPriceFromInput/Output uint160 Q96 assembly (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of SqrtPriceMath.sol",
+      "note": "0b706ba1397d9f489cfbda35598cd82848318d1b"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_nextprice.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4np_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint160 / uint128 / uint256 / int128 / assembly / mulmod / Q96 / unchecked / toUint160",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / _umul128 / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "30/30 vectors: C11 restore == C %/__int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "30/30 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "input 500 token0 at Q16 4.0 L=1000: 131072\u219265536; input 1000 token1 at 1.0: 65536\u2192131072; reverse exact-out restores; dust token1 +65 vs \u221266; exact drain fail-closes",
+      "note": "golden=(65536, 131072, 65536, 131072, 65601, 65470, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 SwapMath-facing next-price leftover (not TVL): exact-in 500 token0 at L=1000 halves Q16 sqrtP 131072\u219265536 (price 4\u21921); exact-in 1000 token1 doubles 65536\u2192131072 (price 1\u21924); the matching exact-out restores the start; a 1-unit token1 dust floors +65 vs protocol-favorable ceil-remove \u221266; exact drain fail-closes like InvalidPriceOrLiquidity/PriceOverflow/NotEnoughLiquidity. Independent C11 remainder identity, __int128, Python bigint and lin_c0 recompute the same 30 vectors.",
+      "note": "unit=int64_q16 in500_token0=65536 in1000_token1=131072 dust_token1_add=65601 drain_failclose=1"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes sqrtP/L/amount/zfo as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 liquidity is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 signed liquidity leftover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MULMOD",
+      "status": "PASS",
+      "description": "Solidity mulmod is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-Q96",
+      "status": "PASS",
+      "description": "FixedPoint96.Q96 is not executed; leftover is Q16",
+      "note": ""
+    },
+    {
+      "id": "NO-FULLMATH",
+      "status": "PASS",
+      "description": "FullMath.mulDiv is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNSAFEMATH",
+      "status": "PASS",
+      "description": "UnsafeMath.divRoundingUp is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-AMOUNT0",
+      "status": "PASS",
+      "description": "getAmount0Delta is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-AMOUNT1",
+      "status": "PASS",
+      "description": "getAmount1Delta is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity unchecked is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SAFECAST",
+      "status": "PASS",
+      "description": "SafeCast.toUint160 is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / _umul128 / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-Q96",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host Q96, mulmod and uint256",
+      "note": ""
+    },
+    {
+      "id": "TR-NEXTPRICE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int128 / unchecked / toUint160 / __builtin_mul_overflow / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_nextprice_kernel.c) is eligible for lin_from_c; oracle C % / __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint160/Q96/mulmod/_umul128/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/SqrtPriceMath.sol",
+    "git_blob_sha": "0b706ba1397d9f489cfbda35598cd82848318d1b",
+    "file_sha256": "42440c21bbab86c7eed4716b281ed5ca281cf14af8b5e06dc6dc3bc6864bcfdf",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_nextprice.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_nextprice_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_nextprice_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "from_input_500_token0": 65536,
+    "from_input_1000_token1": 131072,
+    "from_output_1000_token1": 65536,
+    "from_output_500_token0": 131072,
+    "from_input_dust_token1": 65601,
+    "from_output_dust_token1": 65470,
+    "from_output_drain_token0_failclose": 0,
+    "from_output_drain_token1_failclose": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-nextprice",
+  "clone_lin_head": "01bc6c8a6ef47591bdc86faf30b31642b36de312",
+  "clone_lin_lin_commit": "01bc6c8a6ef47591bdc86faf30b31642b36de312",
+  "clone_lin_lin_blob": "233f3569e4b9e2924d15fae9a1970fc1e4313376",
+  "clone_lin_c_blob": "225e1b8bab7bf6decc90f6bc0852fe127aab377c"
+}

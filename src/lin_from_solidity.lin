@@ -46,6 +46,15 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint160") > 0 || rg_count_lit(body, "uint160") > 0) { ^"REJ_SOLIDITY_UINT160" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "int128") > 0 || rg_count_lit(body, "int128") > 0) { ^"REJ_SOLIDITY_INT128" };
+  ?(rg_count_lit(body, "mulmod") > 0) { ^"REJ_SOLIDITY_MULMOD" };
+  ?(rg_count_lit(body, "FixedPoint96") > 0 || rg_count_lit(sig, "FixedPoint96") > 0) { ^"REJ_SOLIDITY_FIXEDPOINT96" };
+  ?(rg_count_lit(body, "Q96") > 0) { ^"REJ_SOLIDITY_FIXEDPOINT96" };
+  ?(rg_count_lit(body, "unchecked") > 0 || rg_count_lit(sig, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
+  ?(rg_count_lit(body, "toUint160") > 0 || rg_count_lit(body, "SafeCast") > 0) { ^"REJ_SOLIDITY_SAFECAST" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +73,18 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u160 = "function getNextSqrtPriceFromInput(uint160 a, uint128 L, uint256 amt, bool z) internal pure returns (uint160)";
+  body_u160 = "return a;";
+  r4 = sol_reason(sig_u160, body_u160);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_host = "function getNextSqrtPriceFromInput(uint a, uint L, uint amt, bool z) internal pure returns (uint)";
+  body_host = "unchecked { return FullMath.mulDiv(a, amt, FixedPoint96.Q96).toUint160(); }";
+  r5 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  sig_i128 = "function getAmount0Delta(uint a, uint b, int128 L) internal pure returns (int256)";
+  body_i128 = "return L;";
+  r6 = sol_reason(sig_i128, body_i128);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
