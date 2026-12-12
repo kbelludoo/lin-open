@@ -46,6 +46,11 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "uint64") > 0 || rg_count_lit(body, "uint64") > 0) { ^"REJ_SOLIDITY_UINT64" };
+  ?(rg_count_lit(sig, "uint40") > 0 || rg_count_lit(body, "uint40") > 0) { ^"REJ_SOLIDITY_UINT40" };
+  ?(rg_count_lit(sig, "bytes32") > 0 || rg_count_lit(body, "bytes32") > 0) { ^"REJ_SOLIDITY_BYTES32" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +69,10 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_host = "function set(bytes32 encoded, uint256 value, uint256 mask, uint256 offset) internal pure returns (bytes32 newEncoded)";
+  body_host = "assembly { newEncoded := or(and(encoded, not(shl(offset, mask))), shl(offset, and(value, mask))) }";
+  r4 = sol_reason(sig_host, body_host);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
