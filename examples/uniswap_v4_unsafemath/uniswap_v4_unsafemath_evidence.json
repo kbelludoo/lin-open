@@ -1,0 +1,218 @@
+{
+  "schema": "LIN_UNISWAP_V4_UNSAFEMATH_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 restore remainder agrees with C % identity and __int128 muldiv",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core UnsafeMath.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=ed88beca38d5ff65eff1532d5b3cf256231bb013"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned UnsafeMath.sol: divRoundingUp + simpleMulDiv uint256 Yul (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of UnsafeMath.sol",
+      "note": "ed88beca38d5ff65eff1532d5b3cf256231bb013"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_unsafemath.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4um_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / assembly / Yul mod / gt / div",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / _umul128",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "28/28 vectors: C11 restore == C %/__int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "28/28 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "ceil(1e6/3)=333334 vs floor 333333; fee(1e6,3000)=3000; 1e15*997/1000=997e12; WAD 1e18*997/1000 fail-closes; 2^32*2^32 fail-closes",
+      "note": "golden=(333334, 333333, 3000, 997000000000000, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 0.30% leftover (not TVL): simpleMulDiv(1_000_000, 3000, 1e6)=3000 and ceil(1_000_000/3)=333334 (protocol-favorable vs floor 333333). Milli-ETH 1e15*997/1000=997e12 fits int64; full WAD 1e18*997/1000 fail-closes. Independent C11 remainder identity, __int128, Python bigint and lin_c0 recompute the same 28 vectors.",
+      "note": "unit=int64_scale fee_1e6_at_3000_pips=3000 ceil_1e6_div_3=333334 wad_failclose=1"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes x/y/a/b/d as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL-MOD",
+      "status": "PASS",
+      "description": "Yul mod() is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL-GT",
+      "status": "PASS",
+      "description": "Yul gt() is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL-DIV",
+      "status": "PASS",
+      "description": "Yul div() wrapping 0/0 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WRAP-MUL",
+      "status": "PASS",
+      "description": "wrapping a*b is not executed; overflow fail-closes",
+      "note": ""
+    },
+    {
+      "id": "NO-UMUL128",
+      "status": "PASS",
+      "description": "host _umul128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close Yul mod / _umul128 / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-YUL-DIV",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host Yul div(), gt() and uint256",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_unsafemath_kernel.c) is eligible for lin_from_c; oracle C % / __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint256/_umul128/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/UnsafeMath.sol",
+    "git_blob_sha": "ed88beca38d5ff65eff1532d5b3cf256231bb013",
+    "file_sha256": "2de236e7ca0b9572a6b0184557565b6fd54e177224e202c727fe248785ede427",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_unsafemath.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_unsafemath_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_unsafemath_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "divup_1e6_div_3": 333334,
+    "floor_1e6_div_3": 333333,
+    "fee_1e6_at_3000_pips": 3000,
+    "muldiv_1e15_997_1000": 997000000000000,
+    "muldiv_wad_1e18_997_1000_failclose": 0,
+    "muldiv_2pow32_overflow_failclose": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-unsafemath",
+  "clone_lin_head": "99f1e92422646ed870388172405df33c390f6147",
+  "clone_lin_lin_commit": "99f1e92422646ed870388172405df33c390f6147",
+  "clone_lin_lin_blob": "ac5cca72297f388bfb7f1037a9d2ca0b8831b4c7",
+  "clone_lin_c_blob": "5158f6c3f151920f8a2f225ce238e0eb406cee1b"
+}
