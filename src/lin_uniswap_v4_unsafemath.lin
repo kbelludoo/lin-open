@@ -1,0 +1,160 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_UNSAFEMATH{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/UnsafeMath.sol divRoundingUp simpleMulDiv"
+  license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  unsafemath_sol_sha256="2de236e7ca0b9572a6b0184557565b6fd54e177224e202c727fe248785ede427"
+  unsafemath_sol_blob="ed88beca38d5ff65eff1532d5b3cf256231bb013"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_unsafemath_ceil_div_and_checked_muldiv"
+  note="Not mainnet uint256 Yul wrapping UnsafeMath parity. Not assembly, Yul div/mod/gt/mul, or wrapping a*b. Specified leftover: ceil(x/y) via remainder and floor(a*b/d) with int64 overflow fail-close. Distinct from TickMath, TickBitmap, BitMath, LPFeeLibrary, ProtocolFeeLibrary, ParseBytes, SwapMath, LiquidityMath and FullMath 512-bit CRT. Upstream Solidity is not vendored."
+}
+
+!u4um_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4um_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4um_uses_yul_mod() -> int {
+  ^ 0;
+}
+
+!u4um_uses_yul_gt() -> int {
+  ^ 0;
+}
+
+!u4um_uses_yul_div() -> int {
+  ^ 0;
+}
+
+!u4um_uses_wrap_mul() -> int {
+  ^ 0;
+}
+
+!u4um_uses_umul128() -> int {
+  ^ 0;
+}
+
+!u4um_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!u4um_fee_scale() -> int {
+  ^ 1000000;
+}
+
+!u4um_divup_ok(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4um_floor_div(x: int, y: int) -> int {
+  ?(u4um_divup_ok(x, y) == 0) { ^ 0; };
+  ^ x / y;
+}
+
+!u4um_rem(x: int, y: int) -> int {
+  q = 0;
+  ?(u4um_divup_ok(x, y) == 0) { ^ 0; };
+  q = x / y;
+  ^ x - q * y;
+}
+
+!u4um_divup(x: int, y: int) -> int {
+  q = 0;
+  r = 0;
+  ?(u4um_divup_ok(x, y) == 0) { ^ 0; };
+  q = x / y;
+  r = x - q * y;
+  ?(r > 0) { ^ q + 1; };
+  ^ q;
+}
+
+!u4um_mul_ok(a: int, b: int) -> int {
+  q = 0;
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(a == 0) { ^ 1; };
+  ?(b == 0) { ^ 1; };
+  q = 9223372036854775807 / a;
+  ?(b > q) { ^ 0; };
+  ^ 1;
+}
+
+!u4um_muldiv_ok(a: int, b: int, d: int) -> int {
+  ?(d <= 0) { ^ 0; };
+  ?(u4um_mul_ok(a, b) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4um_muldiv(a: int, b: int, d: int) -> int {
+  ?(u4um_muldiv_ok(a, b, d) == 0) { ^ 0; };
+  ^ (a * b) / d;
+}
+
+!u4um_fee(amount: int, pips: int) -> int {
+  ^ u4um_muldiv(amount, pips, 1000000);
+}
+
+!u4um_test_suite() -> int {
+  ?(u4um_uses_uint256() != 0) { ^ -1; };
+  ?(u4um_uses_assembly() != 0) { ^ -2; };
+  ?(u4um_uses_yul_mod() != 0) { ^ -3; };
+  ?(u4um_uses_yul_gt() != 0) { ^ -4; };
+  ?(u4um_uses_yul_div() != 0) { ^ -5; };
+  ?(u4um_uses_wrap_mul() != 0) { ^ -6; };
+  ?(u4um_uses_umul128() != 0) { ^ -7; };
+  ?(u4um_i64_max() != 9223372036854775807) { ^ -8; };
+  ?(u4um_fee_scale() != 1000000) { ^ -9; };
+  ?(u4um_divup(10, 3) != 4) { ^ -10; };
+  ?(u4um_divup(9, 3) != 3) { ^ -11; };
+  ?(u4um_floor_div(10, 3) != 3) { ^ -12; };
+  ?(u4um_rem(10, 3) != 1) { ^ -13; };
+  ?(u4um_divup(1000000, 3) != 333334) { ^ -14; };
+  ?(u4um_floor_div(1000000, 3) != 333333) { ^ -15; };
+  ?(u4um_divup(0, 5) != 0) { ^ -16; };
+  ?(u4um_divup(1, 1000000) != 1) { ^ -17; };
+  ?(u4um_divup_ok(1, 0) != 0) { ^ -18; };
+  ?(u4um_divup(1, 0) != 0) { ^ -19; };
+  ?(u4um_divup_ok(0 - 1, 2) != 0) { ^ -20; };
+  ?(u4um_fee(1000000, 3000) != 3000) { ^ -21; };
+  ?(u4um_muldiv(10, 3, 2) != 15) { ^ -22; };
+  ?(u4um_muldiv(1000000000000000, 997, 1000) != 997000000000000) { ^ -23; };
+  ?(u4um_muldiv_ok(1000000000000000000, 997, 1000) != 0) { ^ -24; };
+  ?(u4um_muldiv(1000000000000000000, 997, 1000) != 0) { ^ -25; };
+  ?(u4um_mul_ok(4294967296, 4294967296) != 0) { ^ -26; };
+  ?(u4um_muldiv(4294967296, 4294967296, 1) != 0) { ^ -27; };
+  ?(u4um_muldiv_ok(10, 3, 0) != 0) { ^ -28; };
+  ?(u4um_muldiv(1, 1, 1) != 1) { ^ -29; };
+  ?(u4um_muldiv(0, 99, 7) != 0) { ^ -30; };
+  ?(u4um_fee(1000000000000000, 3000) != 3000000000000) { ^ -31; };
+  ^ 1;
+}
+
+=ex{
+  u4um_uses_uint256,
+  u4um_uses_assembly,
+  u4um_uses_yul_mod,
+  u4um_uses_yul_gt,
+  u4um_uses_yul_div,
+  u4um_uses_wrap_mul,
+  u4um_uses_umul128,
+  u4um_i64_max,
+  u4um_fee_scale,
+  u4um_divup_ok,
+  u4um_floor_div,
+  u4um_rem,
+  u4um_divup,
+  u4um_mul_ok,
+  u4um_muldiv_ok,
+  u4um_muldiv,
+  u4um_fee,
+  u4um_test_suite
+}

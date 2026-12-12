@@ -46,6 +46,10 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(body, "mod(") > 0) { ^"REJ_SOLIDITY_YUL_MOD" };
+  ?(rg_count_lit(body, "gt(") > 0) { ^"REJ_SOLIDITY_YUL_GT" };
+  ?(rg_count_lit(body, "div(") > 0) { ^"REJ_SOLIDITY_YUL_DIV" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +68,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u256 = "function divRoundingUp(uint256 x, uint256 y) internal pure returns (uint256 z)";
+  body_u256 = "return x;";
+  r4 = sol_reason(sig_u256, body_u256);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_yul = "function divRoundingUp(uint x, uint y) internal pure returns (uint z)";
+  body_yul = "z := add(div(x, y), gt(mod(x, y), 0));";
+  r5 = sol_reason(sig_yul, body_yul);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
