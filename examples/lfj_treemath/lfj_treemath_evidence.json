@@ -1,0 +1,234 @@
+{
+  "schema": "LIN_LFJ_TREEMATH_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 3-level nibble walk agrees with __int128 pow2/add",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned lfj-gg/joe-v2 TreeMath.sol matches hash pin",
+      "note": "commit=067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73 blob=08569ee8b16a9ec20f999243ed63d96b23189539"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned TreeMath.sol: TreeUint24 bytes32+mapping, uint24 findFirstLeft/Right, BitMath (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of TreeMath.sol",
+      "note": "08569ee8b16a9ec20f999243ed63d96b23189539"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_lfj_treemath.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lftm_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects bytes32 / uint256 / uint24 / assembly / mapping",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / leading_zeros",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / __builtin_mul_overflow / __builtin_clzll",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "52/52 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "52/52 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "treemath leftover: add(0,5)=32; findFirstRight from 6 finds 5 (strict, from 5 is none=63); findFirstLeft from 4 finds 5; parent walk 5|20; same-nibble 4|6; id 62=2^62; uint24/WAD/63 fail-close",
+      "note": "golden=(32, 1, 0, 5, 63, 5, 0, 1056, 5, 10, 80, 1048608, 5, 20, 4611686018427387904, 0, 0, 0, 1, 1, 2, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured LFJ Liquidity Book nearest-bin leftover (not TVL): a 3-level 4-child packed tree finds the next occupied bin without scanning all 63 ids. Independent C11, __int128, Python bigint and lin_c0 recompute findFirstRight(32,6)=5 and the parent-level walk findFirstRight(1048608,20)=5. This is the kernel Liquidity Book uses to hop to the next active bin during a swap.",
+      "note": "unit=int64_tree_id add5=32 findR_from6=5 parent_walk_5_20=5 same_nibble_4_6=80"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes packed tree and id as arguments (no TreeUint24 storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 level words are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 BitMath words are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT24",
+      "status": "PASS",
+      "description": "uint24 bin ids are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "mapping level1/level2 storage is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul BitMath msb/lsb is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SHL",
+      "status": "PASS",
+      "description": "Yul shl closestBit is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MSB-YUL",
+      "status": "PASS",
+      "description": "Yul mostSignificantBit is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close bytes32 / uint24 / leading_zeros (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-CLZ",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close mapping storage / __builtin_clzll",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (lfj_treemath_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/bytes32/uint24/mapping/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/lfj-gg/joe-v2",
+    "commit": "067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73",
+    "path": "src/libraries/math/TreeMath.sol",
+    "git_blob_sha": "08569ee8b16a9ec20f999243ed63d96b23189539",
+    "file_sha256": "b3536d3fb2b3c3f7ac7ff5f6855a921705631f70ab84dbd03362b8c479db5bd2",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_lfj_treemath.lin",
+  "c11_oracle": "test/oracles/lfj_treemath_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/lfj_treemath_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "add_5": 32,
+    "contains_5": 1,
+    "contains_4": 0,
+    "find_right_from_6": 5,
+    "find_right_from_5_strict_none": 63,
+    "find_left_from_4": 5,
+    "find_left_from_5_strict_none": 0,
+    "add_5_and_10": 1056,
+    "find_right_10_to_5": 5,
+    "find_left_6_to_10": 10,
+    "same_nibble_4_6": 80,
+    "parent_walk_5_20": 1048608,
+    "find_right_20_to_5": 5,
+    "find_left_6_to_20": 20,
+    "add_id62": 4611686018427387904,
+    "ok_id63": 0,
+    "ok_uint24": 0,
+    "ok_wad": 0,
+    "recon_ok_5": 1,
+    "parent_ok_5": 1,
+    "l1_of_32": 2,
+    "l0_of_32": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-lfj-treemath",
+  "clone_lin_head": "db106e9b86ce6c75fb8e1cfeae7e141ee5a8f6c3",
+  "clone_lin_lin_commit": "db106e9b86ce6c75fb8e1cfeae7e141ee5a8f6c3",
+  "clone_lin_lin_blob": "ec68894a716191633d764900b67f6fa3f9e19b95",
+  "clone_lin_c_blob": "52596cc6a3363aec476ab00a3f5eeee4dfb88206"
+}
