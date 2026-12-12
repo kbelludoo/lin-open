@@ -1,0 +1,288 @@
+@LIN:L1c:0.2
+@LFJ_ENCODED{
+  version=1
+  repo="lfj-gg/joe-v2"
+  source="src/libraries/math/Encoded.sol"
+  license="MIT"
+  commit="067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73"
+  encoded_sol_sha256="58a5b13426c603c23bc9889b6d92ce99648b24df465779b9ea2c511a8384489d"
+  encoded_sol_blob="77b5cabda5a14358dfe0f5cc0e5758cb6a2f0053"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_lfj_encoded_generic_set_decode"
+  note="Not mainnet bytes32/uint256/uint128/uint64/uint40 Encoded parity. Not Yul shl/shr/and/or/not, MASK_UINT40/64/128, or silent overflow. Specified leftover: byte-aligned generic set/decode of leftover masks 1/255/4095/16383/65535 at offsets 0/8/16/24/32/40/48 on non-negative i64, fail-closed if value does not fit the mask. Distinct from SampleMath four-field pack and PackedUint128Math uint16-pair add/sub/scalar. Upstream Solidity is not vendored."
+}
+
+!lfenc_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!lfenc_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lfenc_uses_uint128() -> int {
+  ^ 0;
+}
+
+!lfenc_uses_uint64() -> int {
+  ^ 0;
+}
+
+!lfenc_uses_uint40() -> int {
+  ^ 0;
+}
+
+!lfenc_uses_assembly() -> int {
+  ^ 0;
+}
+
+!lfenc_uses_shl() -> int {
+  ^ 0;
+}
+
+!lfenc_uses_shr() -> int {
+  ^ 0;
+}
+
+!lfenc_uses_not() -> int {
+  ^ 0;
+}
+
+!lfenc_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!lfenc_mask1() -> int {
+  ^ 1;
+}
+
+!lfenc_mask8() -> int {
+  ^ 255;
+}
+
+!lfenc_mask12() -> int {
+  ^ 4095;
+}
+
+!lfenc_mask14() -> int {
+  ^ 16383;
+}
+
+!lfenc_mask16() -> int {
+  ^ 65535;
+}
+
+!lfenc_mask40() -> int {
+  ^ 1099511627775;
+}
+
+!lfenc_pow2(n: int) -> int {
+  ?(n == 0) { ^ 1; };
+  ?(n == 8) { ^ 256; };
+  ?(n == 16) { ^ 65536; };
+  ?(n == 24) { ^ 16777216; };
+  ?(n == 32) { ^ 4294967296; };
+  ?(n == 40) { ^ 1099511627776; };
+  ?(n == 48) { ^ 281474976710656; };
+  ^ 0;
+}
+
+!lfenc_mul_ok(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(b == 0) { ^ 1; };
+  ?(a > lfenc_i64_max() / b) { ^ 0; };
+  ^ 1;
+}
+
+!lfenc_mask_ok(mask: int) -> int {
+  ?(mask == lfenc_mask1()) { ^ 1; };
+  ?(mask == lfenc_mask8()) { ^ 1; };
+  ?(mask == lfenc_mask12()) { ^ 1; };
+  ?(mask == lfenc_mask14()) { ^ 1; };
+  ?(mask == lfenc_mask16()) { ^ 1; };
+  ^ 0;
+}
+
+!lfenc_offset_ok(offset: int) -> int {
+  ?(lfenc_pow2(offset) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!lfenc_decode_ok(encoded: int, mask: int, offset: int) -> int {
+  pow = 0;
+  ?(encoded < 0) { ^ 0; };
+  ?(lfenc_mask_ok(mask) == 0) { ^ 0; };
+  ?(lfenc_offset_ok(offset) == 0) { ^ 0; };
+  pow = lfenc_pow2(offset);
+  ?(lfenc_mul_ok(mask, pow) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!lfenc_decode(encoded: int, mask: int, offset: int) -> int {
+  pow = 0;
+  q = 0;
+  width = 0;
+  ?(lfenc_decode_ok(encoded, mask, offset) == 0) { ^ 0; };
+  pow = lfenc_pow2(offset);
+  q = encoded / pow;
+  width = mask + 1;
+  ^ q % width;
+}
+
+!lfenc_set_ok(encoded: int, value: int, mask: int, offset: int) -> int {
+  pow = 0;
+  old = 0;
+  add = 0;
+  ?(encoded < 0) { ^ 0; };
+  ?(value < 0) { ^ 0; };
+  ?(value > mask) { ^ 0; };
+  ?(lfenc_decode_ok(encoded, mask, offset) == 0) { ^ 0; };
+  pow = lfenc_pow2(offset);
+  old = lfenc_decode(encoded, mask, offset);
+  ?(lfenc_mul_ok(value, pow) == 0) { ^ 0; };
+  ?(lfenc_mul_ok(old, pow) == 0) { ^ 0; };
+  ?(value >= old) {
+    add = (value - old) * pow;
+    ?(encoded > lfenc_i64_max() - add) { ^ 0; };
+    ^ 1;
+  };
+  ^ 1;
+}
+
+!lfenc_set(encoded: int, value: int, mask: int, offset: int) -> int {
+  pow = 0;
+  old = 0;
+  ?(lfenc_set_ok(encoded, value, mask, offset) == 0) { ^ 0; };
+  pow = lfenc_pow2(offset);
+  old = lfenc_decode(encoded, mask, offset);
+  ^ encoded - (old * pow) + (value * pow);
+}
+
+!lfenc_set_bool_ok(encoded: int, boolean: int, offset: int) -> int {
+  ?(boolean != 0) {
+    ?(boolean != 1) { ^ 0; };
+  };
+  ^ lfenc_set_ok(encoded, boolean, lfenc_mask1(), offset);
+}
+
+!lfenc_set_bool(encoded: int, boolean: int, offset: int) -> int {
+  ?(lfenc_set_bool_ok(encoded, boolean, offset) == 0) { ^ 0; };
+  ^ lfenc_set(encoded, boolean, lfenc_mask1(), offset);
+}
+
+!lfenc_decode_bool(encoded: int, offset: int) -> int {
+  ^ lfenc_decode(encoded, lfenc_mask1(), offset);
+}
+
+!lfenc_recon_ok(encoded: int, value: int, mask: int, offset: int) -> int {
+  z = 0;
+  ?(lfenc_set_ok(encoded, value, mask, offset) == 0) { ^ 0; };
+  z = lfenc_set(encoded, value, mask, offset);
+  ?(lfenc_decode(z, mask, offset) != value) { ^ 0; };
+  ^ 1;
+}
+
+!lfenc_other_ok(encoded: int, value: int, mask: int, offset: int, mask2: int, offset2: int) -> int {
+  z = 0;
+  ?(offset == offset2) { ^ 0; };
+  ?(lfenc_set_ok(encoded, value, mask, offset) == 0) { ^ 0; };
+  ?(lfenc_decode_ok(encoded, mask2, offset2) == 0) { ^ 0; };
+  z = lfenc_set(encoded, value, mask, offset);
+  ?(lfenc_decode(z, mask2, offset2) != lfenc_decode(encoded, mask2, offset2)) { ^ 0; };
+  ^ 1;
+}
+
+!lfenc_test_suite() -> int {
+  ?(lfenc_uses_bytes32() != 0) { ^ -1; };
+  ?(lfenc_uses_uint256() != 0) { ^ -2; };
+  ?(lfenc_uses_uint128() != 0) { ^ -3; };
+  ?(lfenc_uses_uint64() != 0) { ^ -4; };
+  ?(lfenc_uses_uint40() != 0) { ^ -5; };
+  ?(lfenc_uses_assembly() != 0) { ^ -6; };
+  ?(lfenc_uses_shl() != 0) { ^ -7; };
+  ?(lfenc_uses_shr() != 0) { ^ -8; };
+  ?(lfenc_uses_not() != 0) { ^ -9; };
+  ?(lfenc_mask1() != 1) { ^ -10; };
+  ?(lfenc_mask8() != 255) { ^ -11; };
+  ?(lfenc_mask12() != 4095) { ^ -12; };
+  ?(lfenc_mask14() != 16383) { ^ -13; };
+  ?(lfenc_mask16() != 65535) { ^ -14; };
+  ?(lfenc_pow2(0) != 1) { ^ -15; };
+  ?(lfenc_pow2(8) != 256) { ^ -16; };
+  ?(lfenc_pow2(16) != 65536) { ^ -17; };
+  ?(lfenc_pow2(1) != 0) { ^ -18; };
+  ?(lfenc_set(0, 1, 255, 0) != 1) { ^ -19; };
+  ?(lfenc_decode(1, 255, 0) != 1) { ^ -20; };
+  ?(lfenc_set(0, 2, 255, 8) != 512) { ^ -21; };
+  ?(lfenc_decode(512, 255, 8) != 2) { ^ -22; };
+  ?(lfenc_set(1, 2, 255, 8) != 513) { ^ -23; };
+  ?(lfenc_decode(513, 255, 0) != 1) { ^ -24; };
+  ?(lfenc_decode(513, 255, 8) != 2) { ^ -25; };
+  ?(lfenc_set(513, 0, 255, 0) != 512) { ^ -26; };
+  ?(lfenc_set(0, 100, 65535, 0) != 100) { ^ -27; };
+  ?(lfenc_set(100, 200, 65535, 16) != 13107300) { ^ -28; };
+  ?(lfenc_decode(13107300, 65535, 0) != 100) { ^ -29; };
+  ?(lfenc_decode(13107300, 65535, 16) != 200) { ^ -30; };
+  ?(lfenc_set_bool(0, 1, 0) != 1) { ^ -31; };
+  ?(lfenc_decode_bool(1, 0) != 1) { ^ -32; };
+  ?(lfenc_set_bool(0, 1, 8) != 256) { ^ -33; };
+  ?(lfenc_decode_bool(256, 8) != 1) { ^ -34; };
+  ?(lfenc_decode_bool(256, 0) != 0) { ^ -35; };
+  ?(lfenc_set(0, 1000, 4095, 0) != 1000) { ^ -36; };
+  ?(lfenc_set(0, 10000, 16383, 0) != 10000) { ^ -37; };
+  ?(lfenc_set(0, 7, 1, 0) != 0) { ^ -38; };
+  ?(lfenc_set_ok(0, 7, 1, 0) != 0) { ^ -39; };
+  ?(lfenc_recon_ok(0, 1, 255, 0) != 1) { ^ -40; };
+  ?(lfenc_recon_ok(1, 2, 255, 8) != 1) { ^ -41; };
+  ?(lfenc_recon_ok(100, 200, 65535, 16) != 1) { ^ -42; };
+  ?(lfenc_other_ok(1, 2, 255, 8, 255, 0) != 1) { ^ -43; };
+  ?(lfenc_other_ok(100, 200, 65535, 16, 65535, 0) != 1) { ^ -44; };
+  ?(lfenc_mask_ok(1099511627775) != 0) { ^ -45; };
+  ?(lfenc_offset_ok(1) != 0) { ^ -46; };
+  ?(lfenc_set_ok(0, 256, 255, 0) != 0) { ^ -47; };
+  ?(lfenc_set(0, 256, 255, 0) != 0) { ^ -48; };
+  ?(lfenc_set_ok(0, 1000000000000000000, 255, 0) != 0) { ^ -49; };
+  ?(lfenc_set_ok(0, 1, 65535, 48) != 0) { ^ -50; };
+  ?(lfenc_set_ok(0 - 1, 1, 255, 0) != 0) { ^ -51; };
+  ?(lfenc_decode_ok(0 - 1, 255, 0) != 0) { ^ -52; };
+  ?(lfenc_set_bool_ok(0, 2, 0) != 0) { ^ -53; };
+  ?(lfenc_set(0, 1, 255, 48) != 281474976710656) { ^ -54; };
+  ?(lfenc_decode(281474976710656, 255, 48) != 1) { ^ -55; };
+  ?(lfenc_mul_ok(0, 100) != 1) { ^ -56; };
+  ^ 1;
+}
+
+=ex{
+  lfenc_uses_bytes32,
+  lfenc_uses_uint256,
+  lfenc_uses_uint128,
+  lfenc_uses_uint64,
+  lfenc_uses_uint40,
+  lfenc_uses_assembly,
+  lfenc_uses_shl,
+  lfenc_uses_shr,
+  lfenc_uses_not,
+  lfenc_i64_max,
+  lfenc_mask1,
+  lfenc_mask8,
+  lfenc_mask12,
+  lfenc_mask14,
+  lfenc_mask16,
+  lfenc_mask40,
+  lfenc_pow2,
+  lfenc_mul_ok,
+  lfenc_mask_ok,
+  lfenc_offset_ok,
+  lfenc_decode_ok,
+  lfenc_decode,
+  lfenc_set_ok,
+  lfenc_set,
+  lfenc_set_bool_ok,
+  lfenc_set_bool,
+  lfenc_decode_bool,
+  lfenc_recon_ok,
+  lfenc_other_ok,
+  lfenc_test_suite
+}

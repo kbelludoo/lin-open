@@ -1,0 +1,243 @@
+{
+  "schema": "LIN_LFJ_ENCODED_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 reconstruction agrees with checked generic set/decode and __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned lfj-gg/joe-v2 Encoded.sol matches hash pin",
+      "note": "commit=067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73 blob=77b5cabda5a14358dfe0f5cc0e5758cb6a2f0053"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Encoded.sol: bytes32 Yul set/decode, MASK_UINT1..128, setBool (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Encoded.sol",
+      "note": "77b5cabda5a14358dfe0f5cc0e5758cb6a2f0053"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_lfj_encoded.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lfenc_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects bytes32 / uint256 / uint128 / uint64 / uint40 / assembly",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_shl",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "49/49 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "49/49 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "encoded leftover: set(1,2,255,8)=513 unpacks 1|2; clear low byte=512; uint16 pair 100|200=13107300; setBool offset8=256; uint12 1000; uint14 10000; value>mask, MASK_UINT40, bit offset 1, WAD and uint16@48 fail-close",
+      "note": "golden=(513, 1, 2, 512, 13107300, 100, 200, 256, 1, 1000, 10000, 0, 1, 1, 0, 0, 0, 0, 281474976710656)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured LFJ Liquidity Book generic pack leftover (not TVL): two uint8 fields 1 and 2 pack as 513 and unpack identically, and a uint16 pair 100|200 packs as 13107300. Independent C11 reconstruction identity, __int128, Python bigint and lin_c0 recompute the same vectors. This is the kernel Liquidity Book uses to pack bin ids, fees, oracle samples and pair parameters into one word without a mapping.",
+      "note": "unit=int64_encoded_pack set_u8_1_2=513 u16_100_200=13107300 set_bool_off8=256"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes encoded/value/mask/offset as arguments (no bytes32 host pack)",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 Encoded word is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 Encoded masks are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 decodeUint128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT64",
+      "status": "PASS",
+      "description": "uint64 decodeUint64 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT40",
+      "status": "PASS",
+      "description": "uint40 decodeUint40 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul Encoded.set/decode is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SHL",
+      "status": "PASS",
+      "description": "Yul shl(offset, mask) is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SHR",
+      "status": "PASS",
+      "description": "Yul shr(offset, encoded) is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-NOT",
+      "status": "PASS",
+      "description": "Yul not(shl(...)) is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close bytes32 / uint128 / wrapping_shl (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-OVERFLOW",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close uint40 / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (lfj_encoded_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/bytes32/uint64/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/lfj-gg/joe-v2",
+    "commit": "067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73",
+    "path": "src/libraries/math/Encoded.sol",
+    "git_blob_sha": "77b5cabda5a14358dfe0f5cc0e5758cb6a2f0053",
+    "file_sha256": "58a5b13426c603c23bc9889b6d92ce99648b24df465779b9ea2c511a8384489d",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_lfj_encoded.lin",
+  "c11_oracle": "test/oracles/lfj_encoded_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/lfj_encoded_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "set_u8_1_2": 513,
+    "decode_lo_513": 1,
+    "decode_hi_513": 2,
+    "clear_low_byte": 512,
+    "set_u16_100_200": 13107300,
+    "decode_u16_lo": 100,
+    "decode_u16_hi": 200,
+    "set_bool_off8": 256,
+    "decode_bool_off8": 1,
+    "set_u12_1000": 1000,
+    "set_u14_10000": 10000,
+    "ok_value_gt_mask": 0,
+    "recon_ok_u8": 1,
+    "other_ok_u8": 1,
+    "ok_mask40": 0,
+    "ok_offset1": 0,
+    "ok_wad_field": 0,
+    "ok_u16_off48": 0,
+    "set_u8_off48": 281474976710656
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-lfj-encoded",
+  "clone_lin_head": "d44feef8503a371a2eb168337e87809b4e1e29bc",
+  "clone_lin_lin_commit": "d44feef8503a371a2eb168337e87809b4e1e29bc",
+  "clone_lin_lin_blob": "992bc0f4cf579c9857da866d05792dacb2e357bb",
+  "clone_lin_c_blob": "9c11003aea476b817682904be60b3c82be43a2bb"
+}
