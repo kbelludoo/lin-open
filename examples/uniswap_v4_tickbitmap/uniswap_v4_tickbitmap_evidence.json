@@ -1,0 +1,212 @@
+{
+  "schema": "LIN_UNISWAP_V4_TICKBITMAP_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 floor-div TickBitmap agrees with __builtin_clzll/ctzll scan",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core TickBitmap.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=15104a199cb80346661763a6af8357906bc77238"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned TickBitmap.sol: compress/position/flip/next uint256 mapping Yul keccak (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of TickBitmap.sol",
+      "note": "15104a199cb80346661763a6af8357906bc77238"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_tickbitmap.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4tb_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / keccak / sar / signextend / assembly / mapping",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / HashMap",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / __builtin_clzll",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "36/36 vectors: C11 floor-div == clz/ctz == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "36/36 vectors: Python // floor matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "lte(360)=300; gt(300)=1140; gt(1140) word-edge=3720; compress(-1,60)=-1; misaligned flip fail-closes; flip(300)=bit5",
+      "note": "golden=(300, 1140, 3720, -1, 0, 32)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 0.30%-style tickSpacing=60 word walk (not TVL): a 63-bit word with initialized ticks at 300 and 1140 (mask=524320) yields nextInitializedTickWithinOneWord(lte, 360)=300 and (gt, 300)=1140. Negative ticks floor-compress (compress(-1,60)=-1, not C toward-zero 0). Independent C11 clz/ctz and Python // recompute the same indices.",
+      "note": "unit=int64_scale spacing=60 lte_360=300 gt_300=1140 compress_neg1=-1"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes word/tick/spacing/lte as arguments (no SLOAD mapping)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "mapping(int16=>uint256) storage is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 storage slot is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Yul signextend is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SAR",
+      "status": "PASS",
+      "description": "Yul sar() is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __builtin_clzll / HashMap (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-KECCAK-SAR",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host keccak256, Yul sar() and signextend",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_tickbitmap_kernel.c) is eligible for lin_from_c; oracle __builtin_clzll is not",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint256/keccak/mapping/clz or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/TickBitmap.sol",
+    "git_blob_sha": "15104a199cb80346661763a6af8357906bc77238",
+    "file_sha256": "19b25dccfac8bd90f9d615fb182547eb7b5908a5cbf21a1c5920b92c47383cb6",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_tickbitmap.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_tickbitmap_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_tickbitmap_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "lte_360_spacing60": 300,
+    "gt_300_spacing60": 1140,
+    "gt_1140_word_edge": 3720,
+    "compress_neg1_spacing60": -1,
+    "flip_ok_misaligned_301": 0,
+    "flip_300_on_empty": 32
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-tickbitmap",
+  "clone_lin_head": "687206f3def286da8a4df5465182da1fb16aa0bd",
+  "clone_lin_lin_commit": "687206f3def286da8a4df5465182da1fb16aa0bd",
+  "clone_lin_lin_blob": "ceab3100c68c09a17015918108660b61e690fb88",
+  "clone_lin_c_blob": "6da7412f5fea147e10693a8753ce251eec53e16c"
+}

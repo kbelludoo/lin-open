@@ -46,6 +46,11 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(body, "keccak256") > 0 || rg_count_lit(sig, "keccak256") > 0) { ^"REJ_SOLIDITY_KECCAK" };
+  ?(rg_count_lit(body, "sstore") > 0 || rg_count_lit(body, "sload") > 0) { ^"REJ_SOLIDITY_SSTORE" };
+  ?(rg_count_lit(body, "signextend") > 0) { ^"REJ_SOLIDITY_SIGNEXTEND" };
+  ?(rg_count_lit(body, "sar(") > 0) { ^"REJ_SOLIDITY_YUL_SAR" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +69,18 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u256 = "function nextInitializedTickWithinOneWord(uint256 word) internal pure returns (uint)";
+  body_u256 = "return word;";
+  r4 = sol_reason(sig_u256, body_u256);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_kecc = "function flipTick(int tick) internal pure returns (uint)";
+  body_kecc = "let slot = keccak256(tick); sstore(slot, 1); return slot;";
+  r5 = sol_reason(sig_kecc, body_kecc);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  sig_sar = "function position(int tick) internal pure returns (int)";
+  body_sar = "return sar(8, signextend(2, tick));";
+  r6 = sol_reason(sig_sar, body_sar);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
