@@ -1,0 +1,239 @@
+{
+  "schema": "LIN_UNISWAP_V4_FEEGROWTH_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 reconstruction agrees with checked three-region formula and __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol: getFeeGrowthInside three-region wrapping sub mapping Slot0 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_feegrowth.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4fg_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / int24 / assembly / unchecked / Slot0 / CustomRevert / Q128",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_sub / wrapping_mul / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / _umul128 / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "31/31 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "31/31 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "in-range glo=100 lo=10 uo=20 \u2192 inside=70 recon=100; below lo=50 uo=20 \u2192 30 recon=50; above uo=50 lo=20 \u2192 30 recon=50; wrapping below/inside/above fail-close; exact glo=lo+uo \u2192 0; token0=70 token1=40; equal ticks fail-close; tick==lower is inside; tick==upper is above",
+      "note": "golden=(70, 100, 30, 50, 30, 50, 0, 0, 0, 0, 70, 40, 0, 1, 2)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.getFeeGrowthInside leftover (not TVL): an in-range LP with global growth 100, lower-outside 10 and upper-outside 20 has inside growth 70. The same outside pair below-range credits lo-uo=30 and above-range credits uo-lo=30. Independent C11 reconstruction identity, __int128, Python bigint and lin_c0 recompute the same vectors. This is the kernel Position.update consumes for LP fee credit.",
+      "note": "unit=int64_checked_sub in_range_inside=70 below=30 above=30 wrap_ok=0 token1_inside=40"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes tick, bounds and growth as arguments (no SLOAD / Slot0)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 fee growth is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 liquidityGross is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT24",
+      "status": "PASS",
+      "description": "int24 ticks are not executed as host types",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "mapping/storage ticks are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SLOT0",
+      "status": "PASS",
+      "description": "Slot0 packed tick is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity unchecked wrapping sub is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-Q128",
+      "status": "PASS",
+      "description": "FixedPoint128.Q128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "CustomRevert is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close Slot0 / int24 / wrapping_sub (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-UNCHECKED",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close unchecked / uint256 / __builtin_mul_overflow / overflowing_mul",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_feegrowth_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/Slot0/Q128/mapping/_umul128/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "license": "BUSL-1.1",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_feegrowth.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_feegrowth_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_feegrowth_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "in_range_inside": 70,
+    "in_range_recon": 100,
+    "below_inside": 30,
+    "below_recon": 50,
+    "above_inside": 30,
+    "above_recon": 50,
+    "wrap_below_ok": 0,
+    "wrap_inside_ok": 0,
+    "wrap_above_ok": 0,
+    "exact_zero_inside": 0,
+    "token0_inside": 70,
+    "token1_inside": 40,
+    "equal_ticks_ok": 0,
+    "tick_eq_lower_region": 1,
+    "tick_eq_upper_region": 2
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-feegrowth",
+  "clone_lin_head": "f375ca876e0f30d2d75adc9acf7f4320ae83ee13",
+  "clone_lin_lin_commit": "f375ca876e0f30d2d75adc9acf7f4320ae83ee13",
+  "clone_lin_lin_blob": "0ff38a384d2691c8f884f30971b1925a95668ca2",
+  "clone_lin_c_blob": "6c78ec58a7963d299d66e9e6642437e1cadb19c1"
+}
