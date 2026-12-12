@@ -1,0 +1,212 @@
+{
+  "schema": "LIN_UNISWAP_V4_TICKMATH_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 toward-zero TickMath agrees with C a/b remainder identity",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core TickMath.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=e5dc4adca2983dae7cd159dcd321477973656104"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned TickMath.sol: max/minUsableTick \u00b1887272 uint160/uint256 Yul (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of TickMath.sol",
+      "note": "e5dc4adca2983dae7cd159dcd321477973656104"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_tickmath.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "u4tm_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint160 / sar / sgt / signextend / assembly / revertWith",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / leading_zeros / f64 sqrt",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / memcpy / __builtin_clzll / libm sqrt",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "40/40 vectors: C11 toward-zero == C a/b == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-TRUNC",
+      "status": "PASS",
+      "description": "40/40 vectors: Python trunc-div matches C11 and LIN (not floor //)",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "maxUsable(60)=887220; minUsable(60)=-887220; trunc(-887272,60)=-14787 not floor -14788; Q16 tick0=65536 tick1=65540; tick_at(65539)=0",
+      "note": "golden=(887220, -887220, -14787, 65536, 65540, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 0.30%-style tickSpacing=60 usable bounds (not TVL): maxUsableTick(60)=887220 and minUsableTick(60)=-887220, matching Solidity toward-zero int24 division of MIN/MAX_TICK=\u00b1887272. Python floor // would yield min=-887280; independent C11 a/b and Python trunc-div recompute -887220. Q16 leftover getSqrtPriceAtTick(|tick|<=16) is specified, not mainnet Q64.96.",
+      "note": "unit=int64_scale spacing=60 max=887220 min=-887220 trunc_neg=-14787 q16_tick0=65536"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes spacing/tick/price as arguments (no SLOAD)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 is not executed; leftover is int64-scale",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 Q64.96 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Yul signextend is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SAR",
+      "status": "PASS",
+      "description": "Yul sar() is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-LIBM",
+      "status": "PASS",
+      "description": "libm sqrt/pow/log is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / libm sqrt / f64 sqrt (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-YUL-SGT",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host Yul sgt(), sar() and signextend",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_tickmath_kernel.c) is eligible for lin_from_c; oracle C a/b is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/uint160/libm/clz or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/TickMath.sol",
+    "git_blob_sha": "e5dc4adca2983dae7cd159dcd321477973656104",
+    "file_sha256": "272d4f6d3ff9ae33596ebcdb84a71a3c2d4542ae8fb5c88ddf1aca8043f5d06b",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_tickmath.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_tickmath_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_tickmath_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "max_usable_spacing60": 887220,
+    "min_usable_spacing60": -887220,
+    "trunc_div_min_tick_60": -14787,
+    "q16_tick0": 65536,
+    "q16_tick1": 65540,
+    "tick_at_between_0_and_1": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-tickmath",
+  "clone_lin_head": "db7236bad37157b3b5150b06e40c009fbce52651",
+  "clone_lin_lin_commit": "db7236bad37157b3b5150b06e40c009fbce52651",
+  "clone_lin_lin_blob": "ccbdeefa8030b70cffadb24d9c6d58b79a59daa6",
+  "clone_lin_c_blob": "ea4e4f135d9eeec24e8c9dd19b297b57243e1b4c"
+}
