@@ -1,0 +1,261 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_TICKMATH{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/TickMath.sol maxUsableTick minUsableTick getSqrtPriceAtTick getTickAtSqrtPrice"
+  license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  tickmath_sol_sha256="272d4f6d3ff9ae33596ebcdb84a71a3c2d4542ae8fb5c88ddf1aca8043f5d06b"
+  tickmath_sol_blob="e5dc4adca2983dae7cd159dcd321477973656104"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_tickmath_usable_bounds_q16"
+  note="Not mainnet uint160 / uint256 / int24 / Q64.96 TickMath parity. Not Yul assembly, signextend, sar, sgt or CustomRevert. maxUsableTick/minUsableTick use Solidity toward-zero int division of MIN/MAX_TICK=±887272. getSqrtPriceAtTick leftover is specified Q16.16 for |tick|<=16 (not 2^96). getTickAtSqrtPrice leftover walks that table; price>=sqrt(16) fail-closes like Uniswap MAX_SQRT_PRICE. Distinct from TickBitmap, BitMath, LPFeeLibrary, ProtocolFeeLibrary, ParseBytes, SwapMath and LiquidityMath. Upstream Solidity is not vendored."
+}
+
+!u4tm_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4tm_uses_uint160() -> int {
+  ^ 0;
+}
+
+!u4tm_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4tm_uses_signextend() -> int {
+  ^ 0;
+}
+
+!u4tm_uses_sar() -> int {
+  ^ 0;
+}
+
+!u4tm_uses_libm() -> int {
+  ^ 0;
+}
+
+!u4tm_min_tick() -> int {
+  ^ 0 - 887272;
+}
+
+!u4tm_max_tick() -> int {
+  ^ 887272;
+}
+
+!u4tm_min_spacing() -> int {
+  ^ 1;
+}
+
+!u4tm_max_spacing() -> int {
+  ^ 32767;
+}
+
+!u4tm_q16_one() -> int {
+  ^ 65536;
+}
+
+!u4tm_leftover_abs() -> int {
+  ^ 16;
+}
+
+!u4tm_spacing_ok(spacing: int) -> int {
+  ?(spacing < 1) { ^ 0; };
+  ?(spacing > 32767) { ^ 0; };
+  ^ 1;
+}
+
+!u4tm_tick_ok(tick: int) -> int {
+  ?(tick < 0 - 887272) { ^ 0; };
+  ?(tick > 887272) { ^ 0; };
+  ^ 1;
+}
+
+!u4tm_abs_tick(tick: int) -> int {
+  ?(u4tm_tick_ok(tick) == 0) { ^ 0; };
+  ?(tick >= 0) { ^ tick; };
+  ^ 0 - tick;
+}
+
+!u4tm_trunc_div(a: int, b: int) -> int {
+  ?(b <= 0) { ^ 0; };
+  ?(a >= 0) { ^ a / b; };
+  ^ 0 - ((0 - a) / b);
+}
+
+!u4tm_max_usable_ok(spacing: int) -> int {
+  ^ u4tm_spacing_ok(spacing);
+}
+
+!u4tm_max_usable(spacing: int) -> int {
+  ?(u4tm_max_usable_ok(spacing) == 0) { ^ 0; };
+  q = u4tm_trunc_div(887272, spacing);
+  ^ q * spacing;
+}
+
+!u4tm_min_usable_ok(spacing: int) -> int {
+  ^ u4tm_spacing_ok(spacing);
+}
+
+!u4tm_min_usable(spacing: int) -> int {
+  ?(u4tm_min_usable_ok(spacing) == 0) { ^ 0; };
+  q = u4tm_trunc_div(0 - 887272, spacing);
+  ^ q * spacing;
+}
+
+!u4tm_pow2(r: int) -> int {
+  ?(r < 0) { ^ 0; };
+  ?(r > 4) { ^ 0; };
+  v = 1;
+  k = 0;
+  while (k < r) {
+    v = v * 2;
+    k = k + 1;
+  };
+  ^ v;
+}
+
+!u4tm_bit(x: int, i: int) -> int {
+  ?(x < 0) { ^ 0; };
+  d = u4tm_pow2(i);
+  ?(d == 0) { ^ 0; };
+  q = x / d;
+  ^ q - (q / 2) * 2;
+}
+
+!u4tm_magic(i: int) -> int {
+  ?(i == 0) { ^ 65533; };
+  ?(i == 1) { ^ 65529; };
+  ?(i == 2) { ^ 65523; };
+  ?(i == 3) { ^ 65510; };
+  ?(i == 4) { ^ 65484; };
+  ^ 0;
+}
+
+!u4tm_sqrt_ok(tick: int) -> int {
+  ?(u4tm_tick_ok(tick) == 0) { ^ 0; };
+  a = tick;
+  ?(a < 0) { a = 0 - a; };
+  ?(a > 16) { ^ 0; };
+  ^ 1;
+}
+
+!u4tm_sqrt_price(tick: int) -> int {
+  a = 0;
+  price = 0;
+  i = 0;
+  ?(u4tm_sqrt_ok(tick) == 0) { ^ 0; };
+  a = tick;
+  ?(a < 0) { a = 0 - a; };
+  price = 65536;
+  ?(u4tm_bit(a, 0) == 1) { price = 65533; };
+  i = 1;
+  while (i <= 4) {
+    ?(u4tm_bit(a, i) == 1) {
+      price = (price * u4tm_magic(i)) / 65536;
+    };
+    i = i + 1;
+  };
+  ?(tick > 0) {
+    price = (65536 * 65536 + price - 1) / price;
+  };
+  ^ price;
+}
+
+!u4tm_tick_at_ok(price: int) -> int {
+  lo = 0;
+  hi = 0;
+  ?(price <= 0) { ^ 0; };
+  lo = u4tm_sqrt_price(0 - 16);
+  hi = u4tm_sqrt_price(16);
+  ?(price < lo) { ^ 0; };
+  ?(price >= hi) { ^ 0; };
+  ^ 1;
+}
+
+!u4tm_tick_at_sqrt(price: int) -> int {
+  t = 0;
+  ?(u4tm_tick_at_ok(price) == 0) { ^ 0; };
+  t = 16;
+  while (t >= 0 - 16) {
+    ?(u4tm_sqrt_price(t) <= price) { ^ t; };
+    t = t - 1;
+  };
+  ^ 0;
+}
+
+!u4tm_test_suite() -> int {
+  ?(u4tm_uses_uint256() != 0) { ^ -1; };
+  ?(u4tm_uses_uint160() != 0) { ^ -2; };
+  ?(u4tm_uses_assembly() != 0) { ^ -3; };
+  ?(u4tm_uses_signextend() != 0) { ^ -4; };
+  ?(u4tm_uses_sar() != 0) { ^ -5; };
+  ?(u4tm_uses_libm() != 0) { ^ -6; };
+  ?(u4tm_min_tick() != 0 - 887272) { ^ -7; };
+  ?(u4tm_max_tick() != 887272) { ^ -8; };
+  ?(u4tm_min_spacing() != 1) { ^ -9; };
+  ?(u4tm_max_spacing() != 32767) { ^ -10; };
+  ?(u4tm_max_usable(60) != 887220) { ^ -11; };
+  ?(u4tm_min_usable(60) != 0 - 887220) { ^ -12; };
+  ?(u4tm_max_usable(1) != 887272) { ^ -13; };
+  ?(u4tm_min_usable(1) != 0 - 887272) { ^ -14; };
+  ?(u4tm_max_usable(10) != 887270) { ^ -15; };
+  ?(u4tm_min_usable(200) != 0 - 887200) { ^ -16; };
+  ?(u4tm_max_usable(32767) != 884709) { ^ -17; };
+  ?(u4tm_min_usable(32767) != 0 - 884709) { ^ -18; };
+  ?(u4tm_spacing_ok(0) != 0) { ^ -19; };
+  ?(u4tm_spacing_ok(32768) != 0) { ^ -20; };
+  ?(u4tm_spacing_ok(0 - 1) != 0) { ^ -21; };
+  ?(u4tm_tick_ok(0 - 887273) != 0) { ^ -22; };
+  ?(u4tm_tick_ok(887273) != 0) { ^ -23; };
+  ?(u4tm_abs_tick(0 - 5) != 5) { ^ -24; };
+  ?(u4tm_trunc_div(0 - 887272, 60) != 0 - 14787) { ^ -25; };
+  ?(u4tm_sqrt_price(0) != 65536) { ^ -26; };
+  ?(u4tm_sqrt_price(0 - 1) != 65533) { ^ -27; };
+  ?(u4tm_sqrt_price(1) != 65540) { ^ -28; };
+  ?(u4tm_sqrt_price(0 - 16) != 65484) { ^ -29; };
+  ?(u4tm_sqrt_ok(17) != 0) { ^ -30; };
+  ?(u4tm_sqrt_ok(0 - 17) != 0) { ^ -31; };
+  ?(u4tm_tick_at_sqrt(65536) != 0) { ^ -32; };
+  ?(u4tm_tick_at_sqrt(65540) != 1) { ^ -33; };
+  ?(u4tm_tick_at_sqrt(65539) != 0) { ^ -34; };
+  ?(u4tm_tick_at_ok(65589) != 0) { ^ -35; };
+  ?(u4tm_tick_at_ok(65483) != 0) { ^ -36; };
+  ?(u4tm_tick_at_sqrt(65484) != 0 - 16) { ^ -37; };
+  ?(u4tm_q16_one() != 65536) { ^ -38; };
+  ?(u4tm_leftover_abs() != 16) { ^ -39; };
+  ^ 1;
+}
+
+=ex{
+  u4tm_uses_uint256,
+  u4tm_uses_uint160,
+  u4tm_uses_assembly,
+  u4tm_uses_signextend,
+  u4tm_uses_sar,
+  u4tm_uses_libm,
+  u4tm_min_tick,
+  u4tm_max_tick,
+  u4tm_min_spacing,
+  u4tm_max_spacing,
+  u4tm_q16_one,
+  u4tm_leftover_abs,
+  u4tm_spacing_ok,
+  u4tm_tick_ok,
+  u4tm_abs_tick,
+  u4tm_trunc_div,
+  u4tm_max_usable_ok,
+  u4tm_max_usable,
+  u4tm_min_usable_ok,
+  u4tm_min_usable,
+  u4tm_pow2,
+  u4tm_bit,
+  u4tm_magic,
+  u4tm_sqrt_ok,
+  u4tm_sqrt_price,
+  u4tm_tick_at_ok,
+  u4tm_tick_at_sqrt,
+  u4tm_test_suite
+}
