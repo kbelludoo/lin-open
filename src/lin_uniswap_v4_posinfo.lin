@@ -1,0 +1,258 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_POSINFO{
+  version=1
+  repo="Uniswap/v4-periphery"
+  source="src/libraries/PositionInfoLibrary.sol"
+  license="MIT"
+  commit="b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef"
+  positioninfolibrary_sol_sha256="6abfa1c06d62753d177df1a4ce7af8028ea3724943ca8673f7083c1cf09bc4d9"
+  positioninfolibrary_sol_blob="a42330b6894d5000f7734d7eb3c85d0fa126f371"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_positioninfo_pack_unpack_subscribe"
+  note="Not mainnet uint256 200+24+24+8 packed-position packing parity. Not assembly, signextend, int24, bytes25, PoolKey, keccak256 toId. Specified leftover: 23-bit truncated poolId | 16-bit tickUpper | 16-bit tickLower | 8-bit hasSubscriber in a non-negative i64. Distinct from Position.update, LiquidityAmounts, getFeeGrowthInside, crossTick, SwapMath and TickMath. Upstream Solidity is not vendored."
+}
+
+!u4pi_uses_uint256() -> int {
+  ^ 0;
+}
+
+!u4pi_uses_int24() -> int {
+  ^ 0;
+}
+
+!u4pi_uses_assembly() -> int {
+  ^ 0;
+}
+
+!u4pi_uses_signextend() -> int {
+  ^ 0;
+}
+
+!u4pi_uses_bytes25() -> int {
+  ^ 0;
+}
+
+!u4pi_uses_poolkey() -> int {
+  ^ 0;
+}
+
+!u4pi_uses_keccak() -> int {
+  ^ 0;
+}
+
+!u4pi_uses_mapping() -> int {
+  ^ 0;
+}
+
+!u4pi_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!u4pi_mask8() -> int {
+  ^ 255;
+}
+
+!u4pi_mask16() -> int {
+  ^ 65535;
+}
+
+!u4pi_mask_pool() -> int {
+  ^ 8388607;
+}
+
+!u4pi_tick_lo_off() -> int {
+  ^ 8;
+}
+
+!u4pi_tick_hi_off() -> int {
+  ^ 24;
+}
+
+!u4pi_pool_off() -> int {
+  ^ 40;
+}
+
+!u4pi_tick_min() -> int {
+  ^ 0 - 32768;
+}
+
+!u4pi_tick_max() -> int {
+  ^ 32767;
+}
+
+!u4pi_info_ok(info: int) -> int {
+  ?(info < 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4pi_tick_ok(t: int) -> int {
+  ?(t < u4pi_tick_min()) { ^ 0; };
+  ?(t > u4pi_tick_max()) { ^ 0; };
+  ^ 1;
+}
+
+!u4pi_pool_ok(pid: int) -> int {
+  ?(pid < 0) { ^ 0; };
+  ?(pid > u4pi_mask_pool()) { ^ 0; };
+  ^ 1;
+}
+
+!u4pi_init_ok(pid: int, lo: int, hi: int) -> int {
+  ?(u4pi_pool_ok(pid) == 0) { ^ 0; };
+  ?(u4pi_tick_ok(lo) == 0) { ^ 0; };
+  ?(u4pi_tick_ok(hi) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4pi_pack16(t: int) -> int {
+  ?(u4pi_tick_ok(t) == 0) { ^ 0; };
+  ?(t < 0) { ^ 65536 + t; };
+  ^ t;
+}
+
+!u4pi_sx16(w: int) -> int {
+  b = 0;
+  b = w & 65535;
+  ?(b >= 32768) { ^ b - 65536; };
+  ^ b;
+}
+
+!u4pi_initialize(pid: int, lo: int, hi: int) -> int {
+  z = 0;
+  ?(u4pi_init_ok(pid, lo, hi) == 0) { ^ 0; };
+  z = _lia_shl(pid, 40);
+  z = z | _lia_shl(u4pi_pack16(hi), 24);
+  z = z | _lia_shl(u4pi_pack16(lo), 8);
+  ^ z;
+}
+
+!u4pi_pool_id(info: int) -> int {
+  ?(u4pi_info_ok(info) == 0) { ^ 0; };
+  ^ _lia_ushr(info, 40) & 8388607;
+}
+
+!u4pi_tick_lower(info: int) -> int {
+  ?(u4pi_info_ok(info) == 0) { ^ 0; };
+  ^ u4pi_sx16(_lia_ushr(info, 8));
+}
+
+!u4pi_tick_upper(info: int) -> int {
+  ?(u4pi_info_ok(info) == 0) { ^ 0; };
+  ^ u4pi_sx16(_lia_ushr(info, 24));
+}
+
+!u4pi_has_subscriber(info: int) -> int {
+  ?(u4pi_info_ok(info) == 0) { ^ 0; };
+  ?((info & 255) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4pi_set_subscribe(info: int) -> int {
+  ?(u4pi_info_ok(info) == 0) { ^ 0; };
+  ^ info | 1;
+}
+
+!u4pi_set_unsubscribe(info: int) -> int {
+  ?(u4pi_info_ok(info) == 0) { ^ 0; };
+  ^ (info / 256) * 256;
+}
+
+!u4pi_roundtrip_ok(pid: int, lo: int, hi: int) -> int {
+  z = 0;
+  ?(u4pi_init_ok(pid, lo, hi) == 0) { ^ 0; };
+  z = u4pi_initialize(pid, lo, hi);
+  ?(u4pi_pool_id(z) != pid) { ^ 0; };
+  ?(u4pi_tick_lower(z) != lo) { ^ 0; };
+  ?(u4pi_tick_upper(z) != hi) { ^ 0; };
+  ?(u4pi_has_subscriber(z) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!u4pi_test_suite() -> int {
+  z = 0;
+  s = 0;
+  ?(u4pi_uses_uint256() != 0) { ^ -1; };
+  ?(u4pi_uses_int24() != 0) { ^ -2; };
+  ?(u4pi_uses_assembly() != 0) { ^ -3; };
+  ?(u4pi_uses_signextend() != 0) { ^ -4; };
+  ?(u4pi_uses_bytes25() != 0) { ^ -5; };
+  ?(u4pi_uses_poolkey() != 0) { ^ -6; };
+  ?(u4pi_uses_keccak() != 0) { ^ -7; };
+  ?(u4pi_uses_mapping() != 0) { ^ -8; };
+  ?(u4pi_mask8() != 255) { ^ -9; };
+  ?(u4pi_mask16() != 65535) { ^ -10; };
+  ?(u4pi_mask_pool() != 8388607) { ^ -11; };
+  ?(u4pi_tick_lo_off() != 8) { ^ -12; };
+  ?(u4pi_tick_hi_off() != 24) { ^ -13; };
+  ?(u4pi_pool_off() != 40) { ^ -14; };
+  ?(u4pi_initialize(291, 0 - 10, 20) != 319958236001792) { ^ -15; };
+  z = u4pi_initialize(291, 0 - 10, 20);
+  ?(u4pi_pool_id(z) != 291) { ^ -16; };
+  ?(u4pi_tick_lower(z) != 0 - 10) { ^ -17; };
+  ?(u4pi_tick_upper(z) != 20) { ^ -18; };
+  ?(u4pi_has_subscriber(z) != 0) { ^ -19; };
+  ?(u4pi_roundtrip_ok(291, 0 - 10, 20) != 1) { ^ -20; };
+  s = u4pi_set_subscribe(z);
+  ?(s != 319958236001793) { ^ -21; };
+  ?(u4pi_has_subscriber(s) != 1) { ^ -22; };
+  ?(u4pi_set_unsubscribe(s) != z) { ^ -23; };
+  ?(u4pi_has_subscriber(u4pi_set_unsubscribe(s)) != 0) { ^ -24; };
+  ?(u4pi_initialize(0, 0, 0) != 0) { ^ -25; };
+  ?(u4pi_pool_id(0) != 0) { ^ -26; };
+  ?(u4pi_tick_lower(0) != 0) { ^ -27; };
+  ?(u4pi_tick_upper(0) != 0) { ^ -28; };
+  ?(u4pi_has_subscriber(0) != 0) { ^ -29; };
+  ?(u4pi_initialize(0, 0 - 1, 1) != 33554176) { ^ -30; };
+  ?(u4pi_roundtrip_ok(0, 0 - 1, 1) != 1) { ^ -31; };
+  ?(u4pi_roundtrip_ok(1, 0 - 32768, 32767) != 1) { ^ -32; };
+  ?(u4pi_initialize(1, 0 - 32768, 32767) != 1649259053056) { ^ -33; };
+  ?(u4pi_init_ok(1, 0 - 32769, 0) != 0) { ^ -34; };
+  ?(u4pi_initialize(1, 0 - 32769, 0) != 0) { ^ -35; };
+  ?(u4pi_init_ok(1, 0, 32768) != 0) { ^ -36; };
+  ?(u4pi_initialize(1, 0, 32768) != 0) { ^ -37; };
+  ?(u4pi_init_ok(8388608, 0, 1) != 0) { ^ -38; };
+  ?(u4pi_init_ok(0 - 1, 0, 1) != 0) { ^ -39; };
+  ?(u4pi_info_ok(0 - 1) != 0) { ^ -40; };
+  ?(u4pi_pool_id(0 - 1) != 0) { ^ -41; };
+  ?(u4pi_set_subscribe(0) != 1) { ^ -42; };
+  ?(u4pi_has_subscriber(1) != 1) { ^ -43; };
+  ?(u4pi_set_unsubscribe(1) != 0) { ^ -44; };
+  ?(u4pi_roundtrip_ok(8388607, 0 - 10, 20) != 1) { ^ -45; };
+  ^ 1;
+}
+
+=ex{
+  u4pi_uses_uint256,
+  u4pi_uses_int24,
+  u4pi_uses_assembly,
+  u4pi_uses_signextend,
+  u4pi_uses_bytes25,
+  u4pi_uses_poolkey,
+  u4pi_uses_keccak,
+  u4pi_uses_mapping,
+  u4pi_i64_max,
+  u4pi_mask8,
+  u4pi_mask16,
+  u4pi_mask_pool,
+  u4pi_tick_lo_off,
+  u4pi_tick_hi_off,
+  u4pi_pool_off,
+  u4pi_tick_min,
+  u4pi_tick_max,
+  u4pi_info_ok,
+  u4pi_tick_ok,
+  u4pi_pool_ok,
+  u4pi_init_ok,
+  u4pi_pack16,
+  u4pi_sx16,
+  u4pi_initialize,
+  u4pi_pool_id,
+  u4pi_tick_lower,
+  u4pi_tick_upper,
+  u4pi_has_subscriber,
+  u4pi_set_subscribe,
+  u4pi_set_unsubscribe,
+  u4pi_roundtrip_ok,
+  u4pi_test_suite
+}
