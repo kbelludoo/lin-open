@@ -1,0 +1,235 @@
+{
+  "schema": "LIN_LFJ_SAMPLE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 reconstruction agrees with checked sample pack/wavg/update and __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned lfj-gg/joe-v2 SampleMath.sol matches hash pin",
+      "note": "commit=067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73 blob=1e52ff02788ad9ee9845bc89120bcc58ec420329"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SampleMath.sol: bytes32 Encoded.set pack, uint64 cumulatives, uint40 createdAt, getWeightedAverage (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of SampleMath.sol",
+      "note": "1e52ff02788ad9ee9845bc89120bcc58ec420329"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_lfj_sample.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lfsamp_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects bytes32 / uint256 / uint64 / uint40 / assembly",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "50/50 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "50/50 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "sample leftover: encode(1,100,200,8)=8799448491009 unpacks; 50/50 of ids 100 and 200 is 150; 3:1 is 125; dust 1 and 0 floors to 0 rem=1; update 1000+50*2=1100; last(8,100)=108; overflow and WAD fields fail-close",
+      "note": "golden=(8799448491009, 1, 100, 200, 8, 281474976710655, 150, 125, 100, 0, 1, 1100, 0, 108, 0, 1, 300)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured LFJ Liquidity Book oracle-sample leftover (not TVL): 50/50 weighted average of cumulative ids 100 and 200 is 150, and a 1-tick pair floors to 0 rem=1. Independent C11 reconstruction identity, __int128, Python bigint and lin_c0 recompute the same vectors. This is the kernel Liquidity Book uses to interpolate consecutive oracle samples for TWAP id/volatility quotes.",
+      "note": "unit=int64_sample_pack pow_id=256 pow_vol=16777216 pow_life=1099511627776 wavg_50_50_100_200=150 wavg_3_1_100_200=125"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes sample fields as arguments (no bytes32 host pack)",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 SampleMath word is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 Encoded masks are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT64",
+      "status": "PASS",
+      "description": "uint64 cumulative fields are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT40",
+      "status": "PASS",
+      "description": "uint40 createdAt is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASSEMBLY",
+      "status": "PASS",
+      "description": "Yul Encoded.set/decode is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ENCSET",
+      "status": "PASS",
+      "description": "Encoded.set host helper is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OFF216",
+      "status": "PASS",
+      "description": "OFFSET_SAMPLE_CREATION=216 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MASK64",
+      "status": "PASS",
+      "description": "MASK_UINT64 host constant is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close bytes32 / uint64 / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-OVERFLOW",
+      "status": "PASS",
+      "description": "Solidity/C transpilers fail-close uint40 / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (lfj_sample_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host Yul/bytes32/uint64/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/lfj-gg/joe-v2",
+    "commit": "067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73",
+    "path": "src/libraries/math/SampleMath.sol",
+    "git_blob_sha": "1e52ff02788ad9ee9845bc89120bcc58ec420329",
+    "file_sha256": "758293af2bdee11b9635190ecbebe687163f770c9e2ced735f9e7b390daf1747",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_lfj_sample.lin",
+  "c11_oracle": "test/oracles/lfj_sample_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/lfj_sample_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "encode_1_100_200_8": 8799448491009,
+    "length_sample": 1,
+    "cid_sample": 100,
+    "vol_sample": 200,
+    "life_sample": 8,
+    "encode_max": 281474976710655,
+    "wavg_50_50_100_200": 150,
+    "wavg_3_1_100_200": 125,
+    "wavg_weight2_zero": 100,
+    "wavg_dust_1_0": 0,
+    "rem_dust_1_0": 1,
+    "update_1000_50_2": 1100,
+    "ok_update_overflow": 0,
+    "last_8_100": 108,
+    "ok_wad_field": 0,
+    "recon_ok_50_50": 1,
+    "wavg_vol_50_50_200_400": 300
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-lfj-sample",
+  "clone_lin_head": "d3a551b2ce78e4d46d364fc5000d94e2d9d13084",
+  "clone_lin_lin_commit": "d3a551b2ce78e4d46d364fc5000d94e2d9d13084",
+  "clone_lin_lin_blob": "47f04f8266aca16492f6c9faab965978fbb977dd",
+  "clone_lin_c_blob": "cdba72960a0e0ae19ca57504046c927d59f4899c"
+}
