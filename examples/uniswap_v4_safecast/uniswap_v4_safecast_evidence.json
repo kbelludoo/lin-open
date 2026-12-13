@@ -1,0 +1,231 @@
+{
+  "schema": "LIN_UNISWAP_V4_SAFECAST_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 signed-family leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core SafeCast.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=118b02cd1bdafa7333785b4b081e9d411e8afc85"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SafeCast.sol: toUint160/toUint128/toInt128/toInt256, uint256/uint160/int128/CustomRevert/1<<127 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of SafeCast.sol",
+      "note": "118b02cd1bdafa7333785b4b081e9d411e8afc85"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_safecast.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "sc_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint160 / uint128 / int256 / int128 / SafeCast",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / try_from",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin / uint16_t",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "54/54 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "54/54 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "safecast leftover: to_u16(10000)=10000 leftover of toUint128 liquidity; to_u16(256)=256 leftover of toUint160 price; to_i16(-1000)=-1000 / to_i16(997)=997 leftover of signed swap amounts; to_i16(I16MIN)=-32768; to_u16_from_i(-1) fail-closes leftover of toUint128(int128); to_i16_from_u(32767)=32767 / 32768 fail leftover of toInt128(uint256) bound 1<<15 leftover of 1<<127; to_i64_from_u(WAD)=WAD leftover of toInt256; reconstruction identities hold; WAD unsigned-16 fail-close",
+      "note": "golden=(10000, 256, -1000, 997, -32768, 0, 32767, 0, 1000000000000000000, 1, 1, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 SafeCast leftover (not TVL): SafeCast is the hot-path overflow gate every v4 swap uses for amounts (toInt128) and liquidity/price (toUint128/toUint160). Independent C11, __int128, Python bigint and lin_c0 recompute to_i16(-1000)=-1000 / to_i16(997)=997 leftover of a 1000-in 997-out swap, to_u16(10000)=10000 leftover of liquidity.",
+      "note": "unit=safecast_leftover in=-1000 out=997 liq=10000"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes x as an argument (no host uint256/int128 assignment-in-condition)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 host prices are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host liquidity is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT256",
+      "status": "PASS",
+      "description": "int256 host amounts are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 host amounts are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "CustomRevert is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WIDE-SHIFT",
+      "status": "PASS",
+      "description": "host 1<<127 is not executed (bound leftover is 32768)",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint160 / int128 / SafeCast / __int128 / uint16_t / try_from (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-SAFECAST",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes SafeCastOverflow / CustomRevert (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_safecast_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint160/int128/SafeCast/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/SafeCast.sol",
+    "constants": "SafeCast leftover 16-bit unsigned downcast leftover of toUint160/toUint128; signed-to-unsigned leftover of toUint128(int128); signed downcast leftover of toInt128(int256); unsigned-to-signed leftover of toInt256/toInt128(uint256) with bound 32768 leftover of 1<<127; host uint256/uint160/uint128/int256/int128/CustomRevert/SafeCastOverflow/1<<127 not executed",
+    "git_blob_sha": "118b02cd1bdafa7333785b4b081e9d411e8afc85",
+    "file_sha256": "c1a815a41607be5b4c86ca588a951f368156da8ee21bdfc18b5d51b58a0f27be",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_safecast.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_safecast_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_safecast_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "to_u16_10000": 10000,
+    "to_u16_256": 256,
+    "to_i16_neg1000": -1000,
+    "to_i16_997": 997,
+    "to_i16_min": -32768,
+    "to_u16_from_i_neg1_ok": 0,
+    "to_i16_from_u_32767": 32767,
+    "to_i16_from_u_32768_ok": 0,
+    "to_i64_from_u_wad": 1000000000000000000,
+    "recon_signed_unsigned_1000": 1,
+    "recon_u_to_i_32767": 1,
+    "to_u16_wad_ok": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-safecast",
+  "clone_lin_head": "0e09d110a12a8713aa8d79a1f1b382d4956d4959",
+  "clone_lin_lin_commit": "0e09d110a12a8713aa8d79a1f1b382d4956d4959",
+  "clone_lin_lin_blob": "556ddf2515c29bc3613df4eafff7bb49a27cb1e9",
+  "clone_lin_c_blob": "2d8cb62d3008dbcb61a9c7deec57cc5ca5cf1381"
+}

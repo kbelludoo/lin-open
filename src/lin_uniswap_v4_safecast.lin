@@ -1,0 +1,244 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_SAFECAST{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/SafeCast.sol"
+  license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  safecast_sol_sha256="c1a815a41607be5b4c86ca588a951f368156da8ee21bdfc18b5d51b58a0f27be"
+  safecast_sol_blob="118b02cd1bdafa7333785b4b081e9d411e8afc85"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_safecast_signed_family_leftover"
+  note="Not mainnet uint256/uint160/uint128/int256/int128/CustomRevert/SafeCastOverflow/1<<127 parity. Specified leftover: 16-bit unsigned downcast leftover of toUint160/toUint128; signed-to-unsigned leftover of toUint128(int128) that rejects x<0; signed downcast leftover of toInt128(int256); unsigned-to-signed same-width leftover of toInt256(uint256); unsigned-to-signed downcast leftover of toInt128(uint256) with bound 32768 leftover of 1<<127. Distinct from LFJ SafeCast leftover (unsigned-only n in {8,16,24,32,40,48,56}). Host uint256/uint160/uint128/int256/int128/CustomRevert/SafeCastOverflow/1<<127 are fail-closed. Upstream Solidity is not vendored."
+}
+
+!sc_uses_uint256() -> int {
+  ^ 0;
+}
+
+!sc_uses_uint160() -> int {
+  ^ 0;
+}
+
+!sc_uses_uint128() -> int {
+  ^ 0;
+}
+
+!sc_uses_int256() -> int {
+  ^ 0;
+}
+
+!sc_uses_int128() -> int {
+  ^ 0;
+}
+
+!sc_uses_customrevert() -> int {
+  ^ 0;
+}
+
+!sc_uses_safecast_overflow() -> int {
+  ^ 0;
+}
+
+!sc_uses_wide_shift() -> int {
+  ^ 0;
+}
+
+!sc_u16_max() -> int {
+  ^ 65535;
+}
+
+!sc_i16_max() -> int {
+  ^ 32767;
+}
+
+!sc_i16_min() -> int {
+  ^ 0 - 32768;
+}
+
+!sc_i16_bound() -> int {
+  ^ 32768;
+}
+
+!sc_to_u16_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(x > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!sc_to_u16(x: int) -> int {
+  ?(sc_to_u16_ok(x) == 0) { ^ 0; };
+  ^ x;
+}
+
+!sc_to_u16_from_i_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(sc_to_u16_ok(x) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!sc_to_u16_from_i(x: int) -> int {
+  ?(sc_to_u16_from_i_ok(x) == 0) { ^ 0; };
+  ^ x;
+}
+
+!sc_to_i16_ok(x: int) -> int {
+  ?(x < (0 - 32768)) { ^ 0; };
+  ?(x > 32767) { ^ 0; };
+  ^ 1;
+}
+
+!sc_to_i16(x: int) -> int {
+  ?(sc_to_i16_ok(x) == 0) { ^ 0; };
+  ^ x;
+}
+
+!sc_to_i64_from_u_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ^ 1;
+}
+
+!sc_to_i64_from_u(x: int) -> int {
+  ?(sc_to_i64_from_u_ok(x) == 0) { ^ 0; };
+  ^ x;
+}
+
+!sc_to_i16_from_u_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(x >= 32768) { ^ 0; };
+  ^ 1;
+}
+
+!sc_to_i16_from_u(x: int) -> int {
+  ?(sc_to_i16_from_u_ok(x) == 0) { ^ 0; };
+  ^ x;
+}
+
+!sc_recon_u16(x: int) -> int {
+  ?(sc_to_u16_ok(x) == 0) { ^ 0; };
+  ?(sc_to_u16(x) != x) { ^ 0; };
+  ^ 1;
+}
+
+!sc_recon_i16(x: int) -> int {
+  ?(sc_to_i16_ok(x) == 0) { ^ 0; };
+  ?(sc_to_i16(x) != x) { ^ 0; };
+  ^ 1;
+}
+
+!sc_recon_signed_unsigned(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(sc_to_i16_ok(x) == 0) { ^ 0; };
+  ?(sc_to_u16_from_i(sc_to_i16(x)) != x) { ^ 0; };
+  ?(sc_to_i16(sc_to_u16_from_i(x)) != x) { ^ 0; };
+  ^ 1;
+}
+
+!sc_recon_u_to_i(x: int) -> int {
+  ?(sc_to_i16_from_u_ok(x) == 0) { ^ 0; };
+  ?(sc_to_i16_from_u(x) != x) { ^ 0; };
+  ?(sc_to_i64_from_u(x) != x) { ^ 0; };
+  ?(sc_to_i16(x) != x) { ^ 0; };
+  ^ 1;
+}
+
+!sc_test_suite() -> int {
+  minv = 0;
+  wad = 0;
+  minv = 0 - 32768;
+  wad = 1000000000000000000;
+  ?(sc_uses_uint256() != 0) { ^ -1; };
+  ?(sc_uses_uint160() != 0) { ^ -2; };
+  ?(sc_uses_uint128() != 0) { ^ -3; };
+  ?(sc_uses_int256() != 0) { ^ -4; };
+  ?(sc_uses_int128() != 0) { ^ -5; };
+  ?(sc_uses_customrevert() != 0) { ^ -6; };
+  ?(sc_uses_safecast_overflow() != 0) { ^ -7; };
+  ?(sc_uses_wide_shift() != 0) { ^ -8; };
+  ?(sc_u16_max() != 65535) { ^ -9; };
+  ?(sc_i16_max() != 32767) { ^ -10; };
+  ?(sc_i16_min() != minv) { ^ -11; };
+  ?(sc_i16_bound() != 32768) { ^ -12; };
+  ?(sc_to_u16(10000) != 10000) { ^ -13; };
+  ?(sc_to_u16(65535) != 65535) { ^ -14; };
+  ?(sc_to_u16(0) != 0) { ^ -15; };
+  ?(sc_to_u16(256) != 256) { ^ -16; };
+  ?(sc_to_u16_ok(65536) != 0) { ^ -17; };
+  ?(sc_to_u16(65536) != 0) { ^ -18; };
+  ?(sc_to_u16_ok(wad) != 0) { ^ -19; };
+  ?(sc_to_u16_from_i(1000) != 1000) { ^ -20; };
+  ?(sc_to_u16_from_i(0) != 0) { ^ -21; };
+  ?(sc_to_u16_from_i_ok(0 - 1) != 0) { ^ -22; };
+  ?(sc_to_u16_from_i(0 - 1) != 0) { ^ -23; };
+  ?(sc_to_u16_from_i_ok(0 - 500) != 0) { ^ -24; };
+  ?(sc_to_u16_from_i(65535) != 65535) { ^ -25; };
+  ?(sc_to_u16_from_i_ok(65536) != 0) { ^ -26; };
+  ?(sc_to_i16(1000) != 1000) { ^ -27; };
+  ?(sc_to_i16(0 - 1000) != (0 - 1000)) { ^ -28; };
+  ?(sc_to_i16(997) != 997) { ^ -29; };
+  ?(sc_to_i16(32767) != 32767) { ^ -30; };
+  ?(sc_to_i16(minv) != minv) { ^ -31; };
+  ?(sc_to_i16_ok(32768) != 0) { ^ -32; };
+  ?(sc_to_i16(32768) != 0) { ^ -33; };
+  ?(sc_to_i16_ok(0 - 32769) != 0) { ^ -34; };
+  ?(sc_to_i16_ok(wad) != 0) { ^ -35; };
+  ?(sc_to_i64_from_u(0) != 0) { ^ -36; };
+  ?(sc_to_i64_from_u(1000) != 1000) { ^ -37; };
+  ?(sc_to_i64_from_u(wad) != wad) { ^ -38; };
+  ?(sc_to_i64_from_u_ok(0 - 1) != 0) { ^ -39; };
+  ?(sc_to_i16_from_u(0) != 0) { ^ -40; };
+  ?(sc_to_i16_from_u(1000) != 1000) { ^ -41; };
+  ?(sc_to_i16_from_u(32767) != 32767) { ^ -42; };
+  ?(sc_to_i16_from_u_ok(32768) != 0) { ^ -43; };
+  ?(sc_to_i16_from_u(32768) != 0) { ^ -44; };
+  ?(sc_to_i16_from_u_ok(wad) != 0) { ^ -45; };
+  ?(sc_recon_u16(10000) != 1) { ^ -46; };
+  ?(sc_recon_u16(65535) != 1) { ^ -47; };
+  ?(sc_recon_u16(0) != 1) { ^ -48; };
+  ?(sc_recon_u16(256) != 1) { ^ -49; };
+  ?(sc_recon_u16(65536) != 0) { ^ -50; };
+  ?(sc_recon_i16(1000) != 1) { ^ -51; };
+  ?(sc_recon_i16(0 - 1000) != 1) { ^ -52; };
+  ?(sc_recon_i16(minv) != 1) { ^ -53; };
+  ?(sc_recon_i16(32767) != 1) { ^ -54; };
+  ?(sc_recon_i16(32768) != 0) { ^ -55; };
+  ?(sc_recon_signed_unsigned(1000) != 1) { ^ -56; };
+  ?(sc_recon_signed_unsigned(32767) != 1) { ^ -57; };
+  ?(sc_recon_signed_unsigned(0) != 1) { ^ -58; };
+  ?(sc_recon_signed_unsigned(0 - 1) != 0) { ^ -59; };
+  ?(sc_recon_u_to_i(1000) != 1) { ^ -60; };
+  ?(sc_recon_u_to_i(32767) != 1) { ^ -61; };
+  ?(sc_recon_u_to_i(32768) != 0) { ^ -62; };
+  ^ 1;
+}
+
+=ex{
+  sc_uses_uint256,
+  sc_uses_uint160,
+  sc_uses_uint128,
+  sc_uses_int256,
+  sc_uses_int128,
+  sc_uses_customrevert,
+  sc_uses_safecast_overflow,
+  sc_uses_wide_shift,
+  sc_u16_max,
+  sc_i16_max,
+  sc_i16_min,
+  sc_i16_bound,
+  sc_to_u16_ok,
+  sc_to_u16,
+  sc_to_u16_from_i_ok,
+  sc_to_u16_from_i,
+  sc_to_i16_ok,
+  sc_to_i16,
+  sc_to_i64_from_u_ok,
+  sc_to_i64_from_u,
+  sc_to_i16_from_u_ok,
+  sc_to_i16_from_u,
+  sc_recon_u16,
+  sc_recon_i16,
+  sc_recon_signed_unsigned,
+  sc_recon_u_to_i,
+  sc_test_suite
+}
