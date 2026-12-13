@@ -46,6 +46,12 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "bytes32") > 0 || rg_count_lit(body, "bytes32") > 0) { ^"REJ_SOLIDITY_BYTES32" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint40") > 0 || rg_count_lit(body, "uint40") > 0) { ^"REJ_SOLIDITY_UINT40" };
+  ?(rg_count_lit(sig, "uint24") > 0 || rg_count_lit(body, "uint24") > 0) { ^"REJ_SOLIDITY_UINT24" };
+  ?(rg_count_lit(sig, "uint16") > 0 || rg_count_lit(body, "uint16") > 0) { ^"REJ_SOLIDITY_UINT16" };
+  ?(rg_count_lit(body, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +70,18 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_pp = "function getBaseFee(bytes32 params, uint16 binStep) internal pure returns (uint256)";
+  body_pp = "unchecked { return uint256(getBaseFactor(params)) * binStep * 1e10; }";
+  r4 = sol_reason(sig_pp, body_pp);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_uc = "function wrap(uint a, uint b) internal pure returns (uint)";
+  body_uc = "unchecked { return a * b; }";
+  r5 = sol_reason(sig_uc, body_uc);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  sig_u24 = "function getDeltaId(bytes32 params, uint24 activeId) internal pure returns (uint24)";
+  body_u24 = "uint24 id = getActiveId(params); unchecked { return activeId > id ? activeId - id : id - activeId; }";
+  r6 = sol_reason(sig_u24, body_u24);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
