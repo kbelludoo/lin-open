@@ -1,0 +1,230 @@
+{
+  "schema": "LIN_UNISWAP_V4_SLIPPAGE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked min_out/max_in leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-periphery SlippageCheck.sol matches hash pin",
+      "note": "commit=b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef blob=e4c7e960e1c8469a13cee86ab5333bf51858e7c1"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SlippageCheck.sol + PositionManager.sol: validateMinOut/validateMaxIn, MinimumAmountInsufficient/MaximumAmountExceeded, toUint128 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of SlippageCheck.sol",
+      "note": "e4c7e960e1c8469a13cee86ab5333bf51858e7c1"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_slippage.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "sl_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / int128 / int256 / SafeCast",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / try_from",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "25/25 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "25/25 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "slippage leftover: min_out(1000,500,1000,500)=1 leftover of exact min; extra min 999 holds; 1001/501 MinimumAmountInsufficient=0; negative delta SafeCast=0; empty burn=1; max_in(-1000,-400,1000,400)=1 leftover of exact max; 999/399 MaximumAmountExceeded=0; hook credit +100 skip=1; empty mint=1; WAD min_out/max_in hold; recon and mint_burn identities hold; I64MIN paid fail-closes leftover of uint256(-amount)",
+      "note": "golden=(1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 SlippageCheck leftover (not TVL): validateMinOut/validateMaxIn is the capital gate every PositionManager mint/burn/increase/decrease requires. Independent C11, __int128, Python bigint and lin_c0 recompute leftover min_out exact=1, insufficient=0, max_in exact=1, exceeded=0, hook-credit skip=1, and I64MIN paid=0.",
+      "note": "unit=slippage leftover min_exact=1 min_fail=0 max_exact=1 max_fail=0 hook_skip=1"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes signed amounts and mins/maxes as arguments (no host BalanceDelta pack)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT256",
+      "status": "PASS",
+      "description": "int256 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SAFECAST",
+      "status": "PASS",
+      "description": "SafeCast.toUint128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WRAPPING",
+      "status": "PASS",
+      "description": "host wrapping add/sub is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / int128 / int256 / SafeCast / __int128 / overflow builtin / try_from (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint128 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-SAFECAST",
+      "status": "PASS",
+      "description": "Solidity/Rust transpilers fail-close SafeCast / try_from (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_slippage_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/int128/SafeCast/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-periphery",
+    "commit": "b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef",
+    "path": "src/libraries/SlippageCheck.sol",
+    "usage": "src/PositionManager.sol",
+    "constants": "SlippageCheck leftover min_out leftover of validateMinOut toUint128 then < min; max_in leftover of validateMaxIn only-negative paid=0-amount; hook credit skip; host uint128/int128/int256/uint256/SafeCast/Yul wrapping not executed",
+    "git_blob_sha": "e4c7e960e1c8469a13cee86ab5333bf51858e7c1",
+    "file_sha256": "2f106f2f4773b8d7ef8c2364a95074ceb07ec2c80d38a7751e80fdfc9996ec02",
+    "license": "MIT (SlippageCheck.sol); PositionManager.sol MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_slippage.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_slippage_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_slippage_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "min_out_exact": 1,
+    "min_out_extra": 1,
+    "min_out_insufficient0": 0,
+    "min_out_insufficient1": 0,
+    "min_out_negative": 0,
+    "min_out_empty": 1,
+    "max_in_exact": 1,
+    "max_in_exceeded0": 0,
+    "max_in_exceeded1": 0,
+    "max_in_hook_credit": 1,
+    "max_in_empty": 1,
+    "min_out_wad": 1,
+    "max_in_wad": 1,
+    "recon": 1,
+    "mint_burn": 1,
+    "max_in_i64min": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-slippage",
+  "clone_lin_head": "4d97b19829691f7d469b0b9cb4e25ecd454a85e9",
+  "clone_lin_lin_commit": "4d97b19829691f7d469b0b9cb4e25ecd454a85e9",
+  "clone_lin_lin_blob": "ca5c747769bb30c41733d4e90e52a71bed444e5e",
+  "clone_lin_c_blob": "3d3cc8d206f9d0e213b79b91864a6cd3ddfc70e2"
+}

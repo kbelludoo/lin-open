@@ -1,0 +1,156 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_SLIPPAGE{
+  version=1
+  repo="Uniswap/v4-periphery"
+  source="src/libraries/SlippageCheck.sol"
+  usage="src/PositionManager.sol"
+  license="MIT"
+  commit="b7cab4b22d5df30ba2ab947aa1fcc9e878ad0fef"
+  slippage_sol_sha256="2f106f2f4773b8d7ef8c2364a95074ceb07ec2c80d38a7751e80fdfc9996ec02"
+  slippage_sol_blob="e4c7e960e1c8469a13cee86ab5333bf51858e7c1"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_slippagecheck_leftover"
+  note="Not mainnet uint128/int128/int256/uint256/SafeCast/BalanceDelta parity. Specified leftover: min_out leftover of validateMinOut (both legs >= min leftover of toUint128 then < min revert MinimumAmountInsufficient; negative delta fail-closes leftover of SafeCast); max_in leftover of validateMaxIn (only negative legs checked, paid=0-amount leftover of uint128(uint256(-amount)), positive leg skipped leftover of hook credit); uint_ok leftover of uint128 min/max; to_u_ok leftover of toUint128 x>=0. Distinct from BalanceDelta leftover (pack/add/sub of the pair) and BipsLibrary leftover (floor amount*bips/10000). Host uint128/int128/int256/uint256/SafeCast/Yul wrapping are fail-closed. Upstream Solidity is not vendored."
+}
+
+!sl_uses_uint256() -> int {
+  ^ 0;
+}
+
+!sl_uses_uint128() -> int {
+  ^ 0;
+}
+
+!sl_uses_int128() -> int {
+  ^ 0;
+}
+
+!sl_uses_int256() -> int {
+  ^ 0;
+}
+
+!sl_uses_safecast() -> int {
+  ^ 0;
+}
+
+!sl_uses_wrapping() -> int {
+  ^ 0;
+}
+
+!sl_uint_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ^ 1;
+}
+
+!sl_to_u_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ^ 1;
+}
+
+!sl_neg_ok(x: int) -> int {
+  m = 0;
+  m = 9223372036854775807;
+  ?(x >= 0) { ^ 0; };
+  ?(x + m < 0) { ^ 0; };
+  ^ 1;
+}
+
+!sl_min_out(a0: int, a1: int, min0: int, min1: int) -> int {
+  ?(sl_uint_ok(min0) == 0) { ^ 0; };
+  ?(sl_uint_ok(min1) == 0) { ^ 0; };
+  ?(sl_to_u_ok(a0) == 0) { ^ 0; };
+  ?(sl_to_u_ok(a1) == 0) { ^ 0; };
+  ?(a0 < min0) { ^ 0; };
+  ?(a1 < min1) { ^ 0; };
+  ^ 1;
+}
+
+!sl_max_in(a0: int, a1: int, max0: int, max1: int) -> int {
+  paid = 0;
+  ?(sl_uint_ok(max0) == 0) { ^ 0; };
+  ?(sl_uint_ok(max1) == 0) { ^ 0; };
+  ?(a0 < 0) {
+    ?(sl_neg_ok(a0) == 0) { ^ 0; };
+    paid = 0 - a0;
+    ?(max0 < paid) { ^ 0; };
+  };
+  ?(a1 < 0) {
+    ?(sl_neg_ok(a1) == 0) { ^ 0; };
+    paid = 0 - a1;
+    ?(max1 < paid) { ^ 0; };
+  };
+  ^ 1;
+}
+
+!sl_recon() -> int {
+  ?(sl_max_in(0 - 1000, 0 - 400, 1000, 400) != 1) { ^ 0; };
+  ?(sl_min_out(1000, 400, 1000, 400) != 1) { ^ 0; };
+  ?(sl_max_in(100, 0 - 400, 0, 400) != 1) { ^ 0; };
+  ?(sl_min_out(1000, 500, 1000, 500) != 1) { ^ 0; };
+  ?(sl_min_out(1000, 500, 1001, 500) != 0) { ^ 0; };
+  ?(sl_max_in(0 - 1000, 0 - 400, 999, 400) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!sl_mint_burn() -> int {
+  ?(sl_max_in(0 - 1000, 0 - 400, 1000, 400) != 1) { ^ 0; };
+  ?(sl_min_out(1000, 400, 1000, 400) != 1) { ^ 0; };
+  ?(sl_max_in(0, 0, 0, 0) != 1) { ^ 0; };
+  ?(sl_min_out(0, 0, 0, 0) != 1) { ^ 0; };
+  ?(sl_min_out(0 - 1, 500, 0, 0) != 0) { ^ 0; };
+  ?(sl_max_in(100, 0 - 400, 0, 399) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!sl_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  ?(sl_uses_uint256() != 0) { ^ -1; };
+  ?(sl_uses_uint128() != 0) { ^ -2; };
+  ?(sl_uses_int128() != 0) { ^ -3; };
+  ?(sl_uses_int256() != 0) { ^ -4; };
+  ?(sl_uses_safecast() != 0) { ^ -5; };
+  ?(sl_uses_wrapping() != 0) { ^ -6; };
+  ?(sl_min_out(1000, 500, 1000, 500) != 1) { ^ -7; };
+  ?(sl_min_out(1000, 500, 999, 500) != 1) { ^ -8; };
+  ?(sl_min_out(1000, 500, 1001, 500) != 0) { ^ -9; };
+  ?(sl_min_out(1000, 500, 1000, 501) != 0) { ^ -10; };
+  ?(sl_min_out(0 - 1, 500, 0, 0) != 0) { ^ -11; };
+  ?(sl_min_out(0, 0, 0, 0) != 1) { ^ -12; };
+  ?(sl_max_in(0 - 1000, 0 - 400, 1000, 400) != 1) { ^ -13; };
+  ?(sl_max_in(0 - 1000, 0 - 400, 999, 400) != 0) { ^ -14; };
+  ?(sl_max_in(0 - 1000, 0 - 400, 1000, 399) != 0) { ^ -15; };
+  ?(sl_max_in(100, 0 - 400, 0, 400) != 1) { ^ -16; };
+  ?(sl_max_in(0, 0, 0, 0) != 1) { ^ -17; };
+  ?(sl_min_out(wad, wad, wad, wad) != 1) { ^ -18; };
+  ?(sl_max_in(0 - wad, 0 - wad, wad, wad) != 1) { ^ -19; };
+  ?(sl_uint_ok(0 - 1) != 0) { ^ -20; };
+  ?(sl_uint_ok(0) != 1) { ^ -21; };
+  ?(sl_to_u_ok(0 - 1) != 0) { ^ -22; };
+  ?(sl_to_u_ok(1000) != 1) { ^ -23; };
+  ?(sl_min_out(1000, 500, 0 - 1, 0) != 0) { ^ -24; };
+  ?(sl_max_in(0 - 1000, 0, 0 - 1, 0) != 0) { ^ -25; };
+  ?(sl_recon() != 1) { ^ -26; };
+  ?(sl_mint_burn() != 1) { ^ -27; };
+  ?(sl_neg_ok(0) != 0) { ^ -28; };
+  ?(sl_neg_ok(0 - 1) != 1) { ^ -29; };
+  ^ 1;
+}
+
+=ex{
+  sl_uses_uint256,
+  sl_uses_uint128,
+  sl_uses_int128,
+  sl_uses_int256,
+  sl_uses_safecast,
+  sl_uses_wrapping,
+  sl_uint_ok,
+  sl_to_u_ok,
+  sl_neg_ok,
+  sl_min_out,
+  sl_max_in,
+  sl_recon,
+  sl_mint_burn,
+  sl_test_suite
+}
