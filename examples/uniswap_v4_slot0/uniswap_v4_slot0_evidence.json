@@ -1,0 +1,224 @@
+{
+  "schema": "LIN_UNISWAP_V4_SLOT0_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 packed slot leftover agrees with __int128 pack fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Slot0.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=bd440d586a20ff483c0fcf93a04fb4794e54d10e"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Slot0.sol: sqrtPriceX96/tick/protocolFee/lpFee/set*, uint160/uint24/int24/bytes32/assembly/signextend (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Slot0.sol",
+      "note": "bd440d586a20ff483c0fcf93a04fb4794e54d10e"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_slot0.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "s0_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint160 / uint24 / int24 / bytes32 / signextend",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_shl",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "44/44 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "44/44 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "slot0 leftover: pack(1,2,3,4)=1125912791875585 unpacks 1|2|3|4; pack(1,-2,0,3000)=844424934426804225 unpacks 1|-2|0|3000; pack(256,0,1000,3000)=844429225099264256 leftover of 0.1% protocol + 0.30% lp; setters preserve other fields; reconstruction identities hold; WAD / sqrt>65535 / lp>32767 fail-close",
+      "note": "golden=(1125912791875585, 1, 2, 3, 4, 844424934426804225, -2, 844429225099264256, 1125912791875593, 1125917086384129, 1130194874269697, 844424943017000961, 1, 1, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 packed pool-state leftover (not TVL): Slot0 is the hot-path packed (sqrtPrice,tick,protocolFee,lpFee) every v4 swap reads. Independent C11, __int128, Python bigint and lin_c0 recompute pack(1,2,3,4)=1125912791875585, 0.30% lp pack=844429225099264256.",
+      "note": "unit=slot0_leftover pack=1125912791875585 pool=844429225099264256"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes sqrt/tick/protocol/lp as arguments (no Yul pack or signextend)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 host prices are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT24",
+      "status": "PASS",
+      "description": "uint24 host fees are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT24",
+      "status": "PASS",
+      "description": "int24 host ticks are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASM",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Yul signextend is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / uint24 / int24 / bytes32 / __int128 / wrapping_shl (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes signextend (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_slot0_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint160/Yul/signextend/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/types/Slot0.sol",
+    "constants": "Slot0 leftover 16+16+16+15 pack leftover of 160+24+24+24 (lpFee 15-bit because 16-bit at offset 48 overflows i64); getters/setters leftover of sqrtPriceX96/tick/protocolFee/lpFee; host Yul/uint160/uint24/int24/bytes32/signextend/shl-160 not executed",
+    "git_blob_sha": "bd440d586a20ff483c0fcf93a04fb4794e54d10e",
+    "file_sha256": "378b45486644dc7e49726358e83d0e2fffdaee088d18cac1a3df00d02c3635b4",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_slot0.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_slot0_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_slot0_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "pack_1_2_3_4": 1125912791875585,
+    "unpack_sqrt": 1,
+    "unpack_tick": 2,
+    "unpack_protocol_fee": 3,
+    "unpack_lp_fee": 4,
+    "pack_1_neg2_0_3000": 844424934426804225,
+    "unpack_neg_tick": -2,
+    "pack_256_0_1000_3000": 844429225099264256,
+    "set_sqrt_9": 1125912791875593,
+    "set_tick_neg5": 1125917086384129,
+    "set_protocol_fee_1000": 1130194874269697,
+    "set_lp_fee_3000": 844424943017000961,
+    "recon_pack": 1,
+    "recon_set": 1,
+    "wad_fail": 0,
+    "sqrt_65536_fail": 0,
+    "lp_32768_fail": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-slot0",
+  "clone_lin_head": "57d1346bc749ea4310a1a9af22173ecc9739dcae",
+  "clone_lin_lin_commit": "57d1346bc749ea4310a1a9af22173ecc9739dcae",
+  "clone_lin_lin_blob": "c1e73267ae8a5e81b91ab90760316245247d19b3",
+  "clone_lin_c_blob": "3809fa7458c3d04eb88e66e2d54951345ffe3fb9"
+}

@@ -1,0 +1,294 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_SLOT0{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/types/Slot0.sol"
+  license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  slot0_sol_sha256="378b45486644dc7e49726358e83d0e2fffdaee088d18cac1a3df00d02c3635b4"
+  slot0_sol_blob="bd440d586a20ff483c0fcf93a04fb4794e54d10e"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_slot0_packed_sqrt_tick_protocol_lp_leftover"
+  note="Not mainnet uint160/uint24/int24/bytes32/Yul/signextend/shl-160 parity. Specified leftover: 16+16+16+15 pack of sqrtPrice|tick|protocolFee|lpFee leftover of 160+24+24+24 Slot0 (lpFee is 15-bit because 16-bit at offset 48 overflows i64); getters leftover of sqrtPriceX96/tick/protocolFee/lpFee; setters leftover of setSqrtPriceX96/setTick/setProtocolFee/setLpFee; signed tick leftover of signextend(2,shr(160)). Distinct from BalanceDelta leftover (signed pair pack), ProtocolFeeLibrary leftover (12+12 split + compose), and LPFeeLibrary leftover (dynamic-flag + override). Host Yul, uint160, uint24, int24, bytes32, signextend and shl 160/184/208 are fail-closed. Upstream Solidity is not vendored."
+}
+
+!s0_uses_uint160() -> int {
+  ^ 0;
+}
+
+!s0_uses_uint24() -> int {
+  ^ 0;
+}
+
+!s0_uses_int24() -> int {
+  ^ 0;
+}
+
+!s0_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!s0_uses_asm() -> int {
+  ^ 0;
+}
+
+!s0_uses_signextend() -> int {
+  ^ 0;
+}
+
+!s0_mask16() -> int {
+  ^ 65535;
+}
+
+!s0_mask15() -> int {
+  ^ 32767;
+}
+
+!s0_i16_max() -> int {
+  ^ 32767;
+}
+
+!s0_i16_min() -> int {
+  ^ 0 - 32768;
+}
+
+!s0_pow16() -> int {
+  ^ 65536;
+}
+
+!s0_pow32() -> int {
+  ^ 4294967296;
+}
+
+!s0_pow48() -> int {
+  ^ 281474976710656;
+}
+
+!s0_lp_max() -> int {
+  ^ 32767;
+}
+
+!s0_u16_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(x > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!s0_u15_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(x > 32767) { ^ 0; };
+  ^ 1;
+}
+
+!s0_i16_ok(x: int) -> int {
+  ?(x < (0 - 32768)) { ^ 0; };
+  ?(x > 32767) { ^ 0; };
+  ^ 1;
+}
+
+!s0_pack_ok(sp: int, t: int, pf: int, lp: int) -> int {
+  ?(s0_u16_ok(sp) == 0) { ^ 0; };
+  ?(s0_i16_ok(t) == 0) { ^ 0; };
+  ?(s0_u16_ok(pf) == 0) { ^ 0; };
+  ?(s0_u15_ok(lp) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!s0_pack(sp: int, t: int, pf: int, lp: int) -> int {
+  tu = 0;
+  ?(s0_pack_ok(sp, t, pf, lp) == 0) { ^ 0; };
+  ?(t >= 0) { tu = t; } : { tu = t + 65536; };
+  ^ sp + (tu * 65536) + (pf * 4294967296) + (lp * 281474976710656);
+}
+
+!s0_unpack_ok(slot: int) -> int {
+  ?(slot < 0) { ^ 0; };
+  ^ 1;
+}
+
+!s0_sqrt_price(slot: int) -> int {
+  ?(s0_unpack_ok(slot) == 0) { ^ 0; };
+  ^ slot - ((slot / 65536) * 65536);
+}
+
+!s0_tick(slot: int) -> int {
+  u = 0;
+  ?(s0_unpack_ok(slot) == 0) { ^ 0; };
+  u = (slot / 65536) - ((slot / 4294967296) * 65536);
+  ?(u < 32768) { ^ u; };
+  ^ u - 65536;
+}
+
+!s0_protocol_fee(slot: int) -> int {
+  ?(s0_unpack_ok(slot) == 0) { ^ 0; };
+  ^ (slot / 4294967296) - ((slot / 281474976710656) * 65536);
+}
+
+!s0_lp_fee(slot: int) -> int {
+  ?(s0_unpack_ok(slot) == 0) { ^ 0; };
+  ^ slot / 281474976710656;
+}
+
+!s0_set_sqrt(slot: int, sp: int) -> int {
+  lo = 0;
+  ?(s0_unpack_ok(slot) == 0) { ^ 0; };
+  ?(s0_u16_ok(sp) == 0) { ^ 0; };
+  lo = slot - ((slot / 65536) * 65536);
+  ^ (slot - lo) + sp;
+}
+
+!s0_set_tick(slot: int, t: int) -> int {
+  old = 0;
+  tu = 0;
+  ?(s0_unpack_ok(slot) == 0) { ^ 0; };
+  ?(s0_i16_ok(t) == 0) { ^ 0; };
+  old = (slot / 65536) - ((slot / 4294967296) * 65536);
+  ?(t >= 0) { tu = t; } : { tu = t + 65536; };
+  ^ (slot - (old * 65536)) + (tu * 65536);
+}
+
+!s0_set_protocol_fee(slot: int, pf: int) -> int {
+  old = 0;
+  ?(s0_unpack_ok(slot) == 0) { ^ 0; };
+  ?(s0_u16_ok(pf) == 0) { ^ 0; };
+  old = (slot / 4294967296) - ((slot / 281474976710656) * 65536);
+  ^ (slot - (old * 4294967296)) + (pf * 4294967296);
+}
+
+!s0_set_lp_fee(slot: int, lp: int) -> int {
+  old = 0;
+  ?(s0_unpack_ok(slot) == 0) { ^ 0; };
+  ?(s0_u15_ok(lp) == 0) { ^ 0; };
+  old = slot / 281474976710656;
+  ^ (slot - (old * 281474976710656)) + (lp * 281474976710656);
+}
+
+!s0_recon_pack(sp: int, t: int, pf: int, lp: int) -> int {
+  s = 0;
+  ?(s0_pack_ok(sp, t, pf, lp) == 0) { ^ 0; };
+  s = s0_pack(sp, t, pf, lp);
+  ?(s0_sqrt_price(s) != sp) { ^ 0; };
+  ?(s0_tick(s) != t) { ^ 0; };
+  ?(s0_protocol_fee(s) != pf) { ^ 0; };
+  ?(s0_lp_fee(s) != lp) { ^ 0; };
+  ^ 1;
+}
+
+!s0_recon_set(sp: int, t: int, pf: int, lp: int) -> int {
+  s = 0;
+  n = 0;
+  ?(s0_pack_ok(sp, t, pf, lp) == 0) { ^ 0; };
+  s = s0_pack(sp, t, pf, lp);
+  n = s0_set_sqrt(s, 9);
+  ?(s0_sqrt_price(n) != 9) { ^ 0; };
+  ?(s0_tick(n) != t) { ^ 0; };
+  ?(s0_protocol_fee(n) != pf) { ^ 0; };
+  ?(s0_lp_fee(n) != lp) { ^ 0; };
+  n = s0_set_tick(s, 0 - 5);
+  ?(s0_sqrt_price(n) != sp) { ^ 0; };
+  ?(s0_tick(n) != (0 - 5)) { ^ 0; };
+  ?(s0_protocol_fee(n) != pf) { ^ 0; };
+  ?(s0_lp_fee(n) != lp) { ^ 0; };
+  n = s0_set_protocol_fee(s, 1000);
+  ?(s0_sqrt_price(n) != sp) { ^ 0; };
+  ?(s0_tick(n) != t) { ^ 0; };
+  ?(s0_protocol_fee(n) != 1000) { ^ 0; };
+  ?(s0_lp_fee(n) != lp) { ^ 0; };
+  n = s0_set_lp_fee(s, 3000);
+  ?(s0_sqrt_price(n) != sp) { ^ 0; };
+  ?(s0_tick(n) != t) { ^ 0; };
+  ?(s0_protocol_fee(n) != pf) { ^ 0; };
+  ?(s0_lp_fee(n) != 3000) { ^ 0; };
+  ^ 1;
+}
+
+!s0_test_suite() -> int {
+  minv = 0;
+  minv = 0 - 32768;
+  ?(s0_uses_uint160() != 0) { ^ -1; };
+  ?(s0_uses_uint24() != 0) { ^ -2; };
+  ?(s0_uses_int24() != 0) { ^ -3; };
+  ?(s0_uses_bytes32() != 0) { ^ -4; };
+  ?(s0_uses_asm() != 0) { ^ -5; };
+  ?(s0_uses_signextend() != 0) { ^ -6; };
+  ?(s0_mask16() != 65535) { ^ -7; };
+  ?(s0_mask15() != 32767) { ^ -8; };
+  ?(s0_i16_max() != 32767) { ^ -9; };
+  ?(s0_i16_min() != minv) { ^ -10; };
+  ?(s0_pow16() != 65536) { ^ -11; };
+  ?(s0_pow32() != 4294967296) { ^ -12; };
+  ?(s0_pow48() != 281474976710656) { ^ -13; };
+  ?(s0_lp_max() != 32767) { ^ -14; };
+  ?(s0_pack(1, 2, 3, 4) != 1125912791875585) { ^ -15; };
+  ?(s0_sqrt_price(1125912791875585) != 1) { ^ -16; };
+  ?(s0_tick(1125912791875585) != 2) { ^ -17; };
+  ?(s0_protocol_fee(1125912791875585) != 3) { ^ -18; };
+  ?(s0_lp_fee(1125912791875585) != 4) { ^ -19; };
+  ?(s0_pack(1, 0 - 2, 0, 3000) != 844424934426804225) { ^ -20; };
+  ?(s0_sqrt_price(844424934426804225) != 1) { ^ -21; };
+  ?(s0_tick(844424934426804225) != (0 - 2)) { ^ -22; };
+  ?(s0_protocol_fee(844424934426804225) != 0) { ^ -23; };
+  ?(s0_lp_fee(844424934426804225) != 3000) { ^ -24; };
+  ?(s0_pack(256, 0, 1000, 3000) != 844429225099264256) { ^ -25; };
+  ?(s0_pack(0, 0, 0, 0) != 0) { ^ -26; };
+  ?(s0_set_sqrt(1125912791875585, 9) != 1125912791875593) { ^ -27; };
+  ?(s0_set_tick(1125912791875585, 0 - 5) != 1125917086384129) { ^ -28; };
+  ?(s0_set_protocol_fee(1125912791875585, 1000) != 1130194874269697) { ^ -29; };
+  ?(s0_set_lp_fee(1125912791875585, 3000) != 844424943017000961) { ^ -30; };
+  ?(s0_recon_pack(1, 2, 3, 4) != 1) { ^ -31; };
+  ?(s0_recon_pack(1, 0 - 2, 0, 3000) != 1) { ^ -32; };
+  ?(s0_recon_pack(256, 0, 1000, 3000) != 1) { ^ -33; };
+  ?(s0_recon_pack(0, 0, 0, 0) != 1) { ^ -34; };
+  ?(s0_recon_pack(65535, 32767, 65535, 32767) != 1) { ^ -35; };
+  ?(s0_recon_pack(1, minv, 0, 0) != 1) { ^ -36; };
+  ?(s0_recon_set(1, 2, 3, 4) != 1) { ^ -37; };
+  ?(s0_pack_ok(65536, 0, 0, 0) != 0) { ^ -38; };
+  ?(s0_pack(65536, 0, 0, 0) != 0) { ^ -39; };
+  ?(s0_pack_ok(0, 32768, 0, 0) != 0) { ^ -40; };
+  ?(s0_pack_ok(0, 0 - 32769, 0, 0) != 0) { ^ -41; };
+  ?(s0_pack_ok(1000000000000000000, 0, 0, 0) != 0) { ^ -42; };
+  ?(s0_pack_ok(0, 0, 65536, 0) != 0) { ^ -43; };
+  ?(s0_pack_ok(0, 0, 0, 32768) != 0) { ^ -44; };
+  ?(s0_pack(0, 0, 0, 32768) != 0) { ^ -45; };
+  ?(s0_set_sqrt(0 - 1, 1) != 0) { ^ -46; };
+  ?(s0_set_tick(1125912791875585, 32768) != 0) { ^ -47; };
+  ?(s0_set_lp_fee(1125912791875585, 32768) != 0) { ^ -48; };
+  ?(s0_unpack_ok(0 - 1) != 0) { ^ -49; };
+  ?(s0_pack(1, minv, 0, 0) != 2147483649) { ^ -50; };
+  ^ 1;
+}
+
+=ex{
+  s0_uses_uint160,
+  s0_uses_uint24,
+  s0_uses_int24,
+  s0_uses_bytes32,
+  s0_uses_asm,
+  s0_uses_signextend,
+  s0_mask16,
+  s0_mask15,
+  s0_i16_max,
+  s0_i16_min,
+  s0_pow16,
+  s0_pow32,
+  s0_pow48,
+  s0_lp_max,
+  s0_u16_ok,
+  s0_u15_ok,
+  s0_i16_ok,
+  s0_pack_ok,
+  s0_pack,
+  s0_unpack_ok,
+  s0_sqrt_price,
+  s0_tick,
+  s0_protocol_fee,
+  s0_lp_fee,
+  s0_set_sqrt,
+  s0_set_tick,
+  s0_set_protocol_fee,
+  s0_set_lp_fee,
+  s0_recon_pack,
+  s0_recon_set,
+  s0_test_suite
+}
