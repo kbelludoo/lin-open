@@ -46,6 +46,9 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(body, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +67,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_fee = "function getFeeAmount(uint128 amount, uint128 totalFee) internal pure returns (uint128)";
+  body_fee = "unchecked { uint256 denominator = 1000000000000000000 - totalFee; return uint128((uint256(amount) * totalFee + denominator - 1) / denominator); }";
+  r4 = sol_reason(sig_fee, body_fee);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_uc = "function wrap(uint a, uint b) internal pure returns (uint)";
+  body_uc = "unchecked { return a * b; }";
+  r5 = sol_reason(sig_uc, body_uc);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
