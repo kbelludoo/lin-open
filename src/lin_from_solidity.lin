@@ -46,6 +46,12 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "int256") > 0 || rg_count_lit(body, "int256") > 0) { ^"REJ_SOLIDITY_INT256" };
+  ?(rg_count_lit(sig, "int128") > 0 || rg_count_lit(body, "int128") > 0) { ^"REJ_SOLIDITY_INT128" };
+  ?(rg_count_lit(body, "keccak256") > 0) { ^"REJ_SOLIDITY_KECCAK" };
+  ?(rg_count_lit(body, "tload") > 0) { ^"REJ_SOLIDITY_TLOAD" };
+  ?(rg_count_lit(body, "tstore") > 0) { ^"REJ_SOLIDITY_TSTORE" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +70,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_delta = "function applyDelta(Currency currency, address target, int128 delta) internal returns (int256 previous, int256 next)";
+  body_delta = "bytes32 hashSlot = keccak256(abi.encodePacked(target, currency)); assembly { previous := tload(hashSlot) next := add(previous, delta) tstore(hashSlot, next) }";
+  r4 = sol_reason(sig_delta, body_delta);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_wide = "function getDelta(int256 previous) internal pure returns (int256)";
+  body_wide = "return previous;";
+  r5 = sol_reason(sig_wide, body_wide);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

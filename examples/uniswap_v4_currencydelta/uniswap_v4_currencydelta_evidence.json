@@ -1,0 +1,226 @@
+{
+  "schema": "LIN_UNISWAP_V4_CURRENCYDELTA_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 packed slot + signed apply leftover agrees with __int128 add fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core CurrencyDelta.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=a1049067aee49890a0b93ee605bc2bf8a06d07f7"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned CurrencyDelta.sol: _computeSlot/getDelta/applyDelta, int256/int128/keccak256/tload/tstore/assembly (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of CurrencyDelta.sol",
+      "note": "a1049067aee49890a0b93ee605bc2bf8a06d07f7"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_currencydelta.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "cd_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects int256 / int128 / keccak256 / tload / tstore",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_add",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "45/45 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "45/45 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "currencydelta leftover: pack(1,2)=131073 unpacks 1|2; apply 0+1000=1000 / 1000-400=600 / settle 0; debt 0-500=-500 / repay 0; get (1000,-500) miss=0; pair token0+1000 token1-500; reconstruction identities hold; WAD / I64MAX+1 / I64MIN-1 fail-close",
+      "note": "golden=(131073, 1, 2, 1000, 600, 0, -500, 0, 1000, -500, 0, 1000, -500, 1, 1, 1, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 unlock-delta leftover (not TVL): CurrencyDelta is the per-(caller,currency) signed credit/debt the PoolManager tracks during unlock. Independent C11, __int128, Python bigint and lin_c0 recompute pack(1,2)=131073, credit 1000, partial 600, settle 0, debt -500.",
+      "note": "unit=delta_leftover pack=131073 credit=1000 partial=600 settle=0 debt=-500"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes prev/delta as arguments (no keccak slot or tload/tstore)",
+      "note": ""
+    },
+    {
+      "id": "NO-INT256",
+      "status": "PASS",
+      "description": "int256 host deltas are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 host deltas are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 slot hashing is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TLOAD",
+      "status": "PASS",
+      "description": "tload/tstore transient storage is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASM",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int256 / int128 / keccak / tload / __int128 / wrapping_add (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-TSTORE",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes tstore (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_currencydelta_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host int256/keccak/tload/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/CurrencyDelta.sol",
+    "constants": "CurrencyDelta leftover 16+16 pack leftover of keccak256(target||currency); checked signed apply leftover of int256+int128; host Yul/tload/tstore/keccak256/int256/int128 not executed",
+    "git_blob_sha": "a1049067aee49890a0b93ee605bc2bf8a06d07f7",
+    "file_sha256": "dfbb3d232c2d52bb09c8dcbb38b4a8fd16c616b8e6bf49e6f4ee948760530f7b",
+    "license": "BUSL-1.1",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_currencydelta.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_currencydelta_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_currencydelta_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "pack_1_2": 131073,
+    "unpack_account": 1,
+    "unpack_currency": 2,
+    "apply_credit_1000": 1000,
+    "apply_partial_600": 600,
+    "apply_settle_0": 0,
+    "apply_debt_neg500": -500,
+    "apply_repay_0": 0,
+    "get_token0": 1000,
+    "get_token1": -500,
+    "get_miss": 0,
+    "pair_token0_credit": 1000,
+    "pair_token1_debt": -500,
+    "recon_partial": 1,
+    "recon_debt": 1,
+    "recon_pack": 1,
+    "wad_fail": 0,
+    "i64max_plus1_fail": 0,
+    "i64min_minus1_fail": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-currencydelta",
+  "clone_lin_head": "9e5673bdacf5aa3f2f0d956ff6bfc35ade39ddd2",
+  "clone_lin_lin_commit": "a7bf8fc016b603a0d55c759cb895b60bd32d7162",
+  "clone_lin_lin_blob": "b8a9958835fc3cec06f2612052c023631600380a",
+  "clone_lin_c_blob": "4b52e27ce46cd97a094763786db27e47549026ee"
+}
