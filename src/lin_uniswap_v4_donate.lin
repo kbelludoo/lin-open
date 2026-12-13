@@ -1,0 +1,198 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_DONATE{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/Pool.sol"
+  math="src/libraries/UnsafeMath.sol"
+  scale="src/libraries/FixedPoint128.sol"
+  usage="src/libraries/Pool.sol donate"
+  license="BUSL-1.1 (Pool.sol) / MIT (UnsafeMath.sol, FixedPoint128.sol)"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  pool_sol_sha256="59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e"
+  pool_sol_blob="65a77a20344b700c200ea4d81e1dca050cc5a647"
+  unsafemath_sha256="2de236e7ca0b9572a6b0184557565b6fd54e177224e202c727fe248785ede427"
+  unsafemath_blob="ed88beca38d5ff65eff1532d5b3cf256231bb013"
+  q128_sha256="1ca2f55160697b73bd66fd27c8724d79a57108121ce1e8a0ab8b79f38bb58fbb"
+  q128_blob="ef69ae80e691fd9d3245d0ed711a6270b9aeb916"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_Pool_donate_leftover"
+  note="Not mainnet uint256/uint128/int128/Q128/Yul/unchecked wrapping. Specified leftover: SCALE=65536 leftover of FixedPoint128.Q128; growth leftover of feeGrowthGlobal += UnsafeMath.simpleMulDiv(amount, Q128, liquidity); L<=0 fail-closes leftover of NoLiquidityToReceiveFees; delta leftover of toBalanceDelta(-(amount.toInt128())); collect leftover of floor(L*growth/Q) for reconstruction. Distinct from getFeeGrowthInside leftover, Position.update leftover, UnsafeMath leftover, and FullMath leftover. Host Yul/uint256/uint128/int128/unchecked/Q128 are fail-closed. Upstream Solidity is not vendored."
+}
+
+!dn_uses_yul() -> int {
+  ^ 0;
+}
+
+!dn_uses_wide() -> int {
+  ^ 0;
+}
+
+!dn_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!dn_uses_q128() -> int {
+  ^ 0;
+}
+
+!dn_scale() -> int {
+  ^ 65536;
+}
+
+!dn_amt_cap() -> int {
+  ^ 140737488355327;
+}
+
+!dn_liq_ok(liq: int) -> int {
+  ?(liq <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!dn_amount_ok(amount: int) -> int {
+  ?(amount < 0) { ^ 0; };
+  ?(amount > 140737488355327) { ^ 0; };
+  ^ 1;
+}
+
+!dn_growth_ok(amount: int, liq: int) -> int {
+  ?(dn_amount_ok(amount) == 0) { ^ 0; };
+  ?(dn_liq_ok(liq) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!dn_growth(amount: int, liq: int) -> int {
+  ?(dn_growth_ok(amount, liq) == 0) { ^ 0; };
+  ^ ((amount * 65536) / liq);
+}
+
+!dn_rem(amount: int, liq: int) -> int {
+  ?(dn_growth_ok(amount, liq) == 0) { ^ 0; };
+  ^ ((amount * 65536) - dn_growth(amount, liq) * liq);
+}
+
+!dn_delta_ok(amount: int) -> int {
+  ?(dn_amount_ok(amount) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!dn_delta(amount: int) -> int {
+  ?(dn_delta_ok(amount) == 0) { ^ 0; };
+  ^ (0 - amount);
+}
+
+!dn_collect(liq: int, g: int) -> int {
+  ?(liq <= 0) { ^ 0; };
+  ?(g <= 0) { ^ 0; };
+  ?(g > 140737488355327) { ^ 0; };
+  ?(liq > (9223372036854775807 / g)) { ^ 0; };
+  ^ ((liq * g) / 65536);
+}
+
+!dn_apply_ok(fg: int, amount: int, liq: int) -> int {
+  g = 0;
+  ?(dn_growth_ok(amount, liq) == 0) { ^ 0; };
+  ?(fg < 0) { ^ 0; };
+  g = dn_growth(amount, liq);
+  ?(g > 0) {
+    ?(fg > (9223372036854775807 - g)) { ^ 0; };
+  };
+  ^ 1;
+}
+
+!dn_apply(fg: int, amount: int, liq: int) -> int {
+  g = 0;
+  ?(dn_apply_ok(fg, amount, liq) == 0) { ^ 0; };
+  g = dn_growth(amount, liq);
+  ^ (fg + g);
+}
+
+!dn_recon() -> int {
+  ?(dn_growth(1000, 1000) != 65536) { ^ 0; };
+  ?(dn_rem(1000, 1000) != 0) { ^ 0; };
+  ?(dn_collect(1000, 65536) != 1000) { ^ 0; };
+  ?( (dn_growth(1000, 1000) * 1000 + dn_rem(1000, 1000)) != (1000 * 65536) ) { ^ 0; };
+  ?(dn_growth(1, 1000) != 65) { ^ 0; };
+  ?(dn_rem(1, 1000) != 536) { ^ 0; };
+  ?(dn_collect(1000, 65) != 0) { ^ 0; };
+  ?(dn_growth(10000, 10000) != 65536) { ^ 0; };
+  ?(dn_collect(10000, 65536) != 10000) { ^ 0; };
+  ?(dn_liq_ok(0) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!dn_swap_gate() -> int {
+  ?(dn_growth(997, 1000) != 65339) { ^ 0; };
+  ?(dn_rem(997, 1000) != 392) { ^ 0; };
+  ?(dn_collect(1000, 65339) != 996) { ^ 0; };
+  ?(dn_delta(997) != (0 - 997)) { ^ 0; };
+  ?(dn_apply(0, 997, 1000) != 65339) { ^ 0; };
+  ?(dn_liq_ok(0) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!dn_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  ?(dn_uses_yul() != 0) { ^ -1; };
+  ?(dn_uses_wide() != 0) { ^ -2; };
+  ?(dn_uses_unchecked() != 0) { ^ -3; };
+  ?(dn_uses_q128() != 0) { ^ -4; };
+  ?(dn_scale() != 65536) { ^ -5; };
+  ?(dn_growth(1000, 1000) != 65536) { ^ -6; };
+  ?(dn_rem(1000, 1000) != 0) { ^ -7; };
+  ?(dn_collect(1000, 65536) != 1000) { ^ -8; };
+  ?(dn_growth(500, 1000) != 32768) { ^ -9; };
+  ?(dn_collect(1000, 32768) != 500) { ^ -10; };
+  ?(dn_growth(1, 1000) != 65) { ^ -11; };
+  ?(dn_rem(1, 1000) != 536) { ^ -12; };
+  ?(dn_collect(1000, 65) != 0) { ^ -13; };
+  ?(dn_growth(0, 1000) != 0) { ^ -14; };
+  ?(dn_growth(1000, 0) != 0) { ^ -15; };
+  ?(dn_growth(0 - 1, 1000) != 0) { ^ -16; };
+  ?(dn_growth(wad, 1000) != 0) { ^ -17; };
+  ?(dn_growth(997, 1000) != 65339) { ^ -18; };
+  ?(dn_rem(997, 1000) != 392) { ^ -19; };
+  ?(dn_collect(1000, 65339) != 996) { ^ -20; };
+  ?(dn_growth(10000, 10000) != 65536) { ^ -21; };
+  ?(dn_collect(10000, 65536) != 10000) { ^ -22; };
+  ?(dn_growth(30, 10000) != 196) { ^ -23; };
+  ?(dn_collect(10000, 196) != 29) { ^ -24; };
+  ?(dn_growth(1, 9999) != 6) { ^ -25; };
+  ?(dn_rem(1, 9999) != 5542) { ^ -26; };
+  ?(dn_delta(1000) != (0 - 1000)) { ^ -27; };
+  ?(dn_delta(0) != 0) { ^ -28; };
+  ?(dn_apply(0, 1000, 1000) != 65536) { ^ -29; };
+  ?(dn_apply(100, 1000, 1000) != 65636) { ^ -30; };
+  ?(dn_liq_ok(0) != 0) { ^ -31; };
+  ?(dn_liq_ok(1000) != 1) { ^ -32; };
+  ?(dn_amount_ok(wad) != 0) { ^ -33; };
+  ?(dn_growth_ok(1000, 0) != 0) { ^ -34; };
+  ?(dn_recon() != 1) { ^ -35; };
+  ?(dn_swap_gate() != 1) { ^ -36; };
+  ?( (dn_growth(1000, 1000) * 1000 + dn_rem(1000, 1000)) != (1000 * 65536) ) { ^ -37; };
+  ?(dn_growth(1000, 1) != 65536000) { ^ -38; };
+  ^ 1;
+}
+
+=ex{
+  dn_uses_yul,
+  dn_uses_wide,
+  dn_uses_unchecked,
+  dn_uses_q128,
+  dn_scale,
+  dn_amt_cap,
+  dn_liq_ok,
+  dn_amount_ok,
+  dn_growth_ok,
+  dn_growth,
+  dn_rem,
+  dn_delta_ok,
+  dn_delta,
+  dn_collect,
+  dn_apply_ok,
+  dn_apply,
+  dn_recon,
+  dn_swap_gate,
+  dn_test_suite
+}

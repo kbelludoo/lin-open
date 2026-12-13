@@ -1,0 +1,225 @@
+{
+  "schema": "LIN_UNISWAP_V4_DONATE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked donate leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol + UnsafeMath.sol + FixedPoint128.sol: donate, NoLiquidityToReceiveFees, simpleMulDiv, Q128 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_donate.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "dn_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / int128 / unchecked / UnsafeMath / Q128",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "36/36 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "36/36 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "donate leftover: growth(1000,1000)=65536 leftover of 1.0 Q with rem=0 collect=1000 reconstruction holds; dust growth(1,1000)=65 rem=536 collect=0 leftover of Q16 floor; growth(997,1000)=65339 leftover of 997-in after 0.30% fee 3 collect=996 rem=392; growth(10000,10000)=65536 identity; delta(1000)=-1000 leftover of toBalanceDelta; apply(100,1000,1000)=65636; L=0/WAD/I64MIN fail-close leftover of NoLiquidityToReceiveFees/uint256; recon and swap_gate hold",
+      "note": "golden=(65536, 0, 1000, 65, 536, 0, 65339, 392, 996, 65536, -1000, 65636, 0, 0, 1, 1, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.donate leftover (not TVL): this is the in-range LP fee-growth injector PoolManager.donate uses. Independent C11, __int128, Python bigint and lin_c0 recompute leftover growth(1000,1000)=65536 collect=1000, dust collect=0, and 997-in after 0.30% fee growth=65339 collect=996.",
+      "note": "unit=donate leftover growth(1000,1000)=65536 dust collect=0 fee997 collect=996"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes amount and liquidity as arguments (no host uint256 / Q128 / Yul)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WIDE",
+      "status": "PASS",
+      "description": "uint256/uint128 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-Q128",
+      "status": "PASS",
+      "description": "host Q128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / int128 / unchecked / UnsafeMath / Q128 / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-Q128",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes Q128 / UnsafeMath.simpleMulDiv (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_donate_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/Q128/Yul/unchecked or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "math": "src/libraries/UnsafeMath.sol",
+    "scale": "src/libraries/FixedPoint128.sol",
+    "usage": "src/libraries/Pool.sol donate",
+    "note": "donate leftover growth += amount*Q/L with L<=0 NoLiquidityToReceiveFees; delta leftover of toBalanceDelta; collect leftover of floor(L*growth/Q); host uint256/uint128/int128/Q128/Yul/unchecked not executed",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "unsafemath_blob_sha": "ed88beca38d5ff65eff1532d5b3cf256231bb013",
+    "q128_blob_sha": "ef69ae80e691fd9d3245d0ed711a6270b9aeb916",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "unsafemath_sha256": "2de236e7ca0b9572a6b0184557565b6fd54e177224e202c727fe248785ede427",
+    "q128_sha256": "1ca2f55160697b73bd66fd27c8724d79a57108121ce1e8a0ab8b79f38bb58fbb",
+    "license": "BUSL-1.1 (Pool.sol) / MIT (UnsafeMath.sol, FixedPoint128.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_donate.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_donate_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_donate_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "growth_1000_1000": 65536,
+    "rem_1000_1000": 0,
+    "collect_1000_65536": 1000,
+    "growth_1_1000": 65,
+    "rem_1_1000": 536,
+    "collect_dust": 0,
+    "growth_997_1000": 65339,
+    "rem_997_1000": 392,
+    "collect_997": 996,
+    "growth_10000_10000": 65536,
+    "delta_1000": -1000,
+    "apply_100": 65636,
+    "growth_L0": 0,
+    "growth_wad": 0,
+    "recon": 1,
+    "swap_gate": 1,
+    "liq_ok_i64min": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-donate",
+  "clone_lin_head": "d6117cc9d52f37114e0fadd357e6b15b8424483f",
+  "clone_lin_lin_commit": "d6117cc9d52f37114e0fadd357e6b15b8424483f",
+  "clone_lin_lin_blob": "3147ba159f7da1acd61d8eb62351ca0b3a6ed718",
+  "clone_lin_c_blob": "0a7a7dd3081b2c1c3a48fe9e1444d68b3e6a784c"
+}
