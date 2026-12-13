@@ -1,0 +1,233 @@
+{
+  "schema": "LIN_UNISWAP_V4_NDELTA_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked inc/dec leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core NonzeroDeltaCount.sol + TransientStateLibrary.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=3221df0c90942bec279c65c3302f059beeb62841"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned NonzeroDeltaCount.sol + TransientStateLibrary.sol: increment/decrement/read, tload/tstore/exttload/uint256 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of NonzeroDeltaCount.sol",
+      "note": "3221df0c90942bec279c65c3302f059beeb62841"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_ndelta.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ndc_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / bytes32 / tload / tstore / exttload / keccak256",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_sub",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "28/28 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "28/28 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "ndelta leftover: inc(0)=1 leftover of increment; apply_count(0,0,1000)=1 leftover of open token0; apply_count(1,0,-997)=2 leftover of 1000-in 997-out two-currency open; swap_settle=1 leftover of unlock after both legs settle; lock_ok(0)=1 / lock_ok(1)=0 leftover of CurrencyNotSettled; dec(0) fail-closes leftover of wrapping underflow; settle-from-zero fail-closes; open debt apply_count(0,0,-500)=1; recon 3 inc/dec holds; WAD count fail-close leftover of uint256",
+      "note": "golden=(1, 1, 2, 1, 1, 0, 0, 0, 1, 1, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 NonzeroDeltaCount leftover (not TVL): getNonzeroDeltaCount is the unlock settlement gate every v4 swap/modifyLiquidity/take/settle uses. Independent C11, __int128, Python bigint and lin_c0 recompute a leftover 1000-in 997-out two-currency open (count=2) then both-leg settle (count=0, lock_ok=1).",
+      "note": "unit=nonzero_delta_count leftover in=1000 out=997 open=2 settled=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes count/prev/delta as arguments (no host tstore slot)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 host slots are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TLOAD",
+      "status": "PASS",
+      "description": "tload is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TSTORE",
+      "status": "PASS",
+      "description": "tstore is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EXTTLOAD",
+      "status": "PASS",
+      "description": "exttload is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 slot derivation is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WRAPPING",
+      "status": "PASS",
+      "description": "host wrapping add/sub is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / tload / tstore / exttload / __int128 / overflow builtin / wrapping_sub (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-EXTTLOAD",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes exttload (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_ndelta_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/tload/tstore/exttload/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/NonzeroDeltaCount.sol",
+    "getter": "src/libraries/TransientStateLibrary.sol",
+    "constants": "NonzeroDeltaCount leftover checked inc/dec leftover of tstore add/sub; read leftover of TransientStateLibrary.getNonzeroDeltaCount; lock_ok leftover of unlock requiring count==0; apply leftover of PoolManager._accountDelta 0->nonzero inc / nonzero->0 dec; host uint256/bytes32/tload/tstore/exttload/keccak256/Yul wrapping not executed",
+    "git_blob_sha": "3221df0c90942bec279c65c3302f059beeb62841",
+    "file_sha256": "0ae35ca64da2527b4e1f7afa4ca10c4b65af952dc473c33b6663101e8d199f40",
+    "transient_state_library_blob": "0544716b1787ad26348b2dc8df4721372a781e3d",
+    "transient_state_library_sha256": "9835fca9df8b3f649def66835c5d7ee68de6a6cbe92bf255eb5d8b92a6a8d60e",
+    "license": "BUSL-1.1 (NonzeroDeltaCount.sol); MIT (TransientStateLibrary.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_ndelta.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_ndelta_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_ndelta_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "inc_0": 1,
+    "apply_open_1000": 1,
+    "apply_open_neg997": 2,
+    "swap_settle": 1,
+    "lock_ok_0": 1,
+    "lock_ok_1": 0,
+    "dec_ok_0": 0,
+    "settle_from_zero_ok": 0,
+    "open_debt_neg500": 1,
+    "recon_inc_dec_3": 1,
+    "count_ok_wad": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-ndelta",
+  "clone_lin_head": "170b0b20bb3d1f3a853321791ca6b82a9db1e602",
+  "clone_lin_lin_commit": "d5de0b83f03975a14ba81c90d5c7f96113a9088f",
+  "clone_lin_lin_blob": "ab820f05882604c25cd949f3b12e02f31d13cdf4",
+  "clone_lin_c_blob": "aa2889cc2766b450a84f7c3b77a85895ab4cb869"
+}

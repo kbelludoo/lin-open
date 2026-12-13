@@ -1,0 +1,243 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_NDELTA{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/NonzeroDeltaCount.sol"
+  getter="src/libraries/TransientStateLibrary.sol"
+  license="BUSL-1.1"
+  getter_license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  ndelta_sol_sha256="0ae35ca64da2527b4e1f7afa4ca10c4b65af952dc473c33b6663101e8d199f40"
+  ndelta_sol_blob="3221df0c90942bec279c65c3302f059beeb62841"
+  tsl_sol_sha256="9835fca9df8b3f649def66835c5d7ee68de6a6cbe92bf255eb5d8b92a6a8d60e"
+  tsl_sol_blob="0544716b1787ad26348b2dc8df4721372a781e3d"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_nonzero_delta_count_leftover"
+  note="Not mainnet uint256/bytes32/tload/tstore/exttload/keccak256/Yul wrapping add/sub parity. Specified leftover: checked increment leftover of NonzeroDeltaCount.increment; checked decrement leftover of NonzeroDeltaCount.decrement (host wrapping underflow is fail-closed); read leftover of TransientStateLibrary.getNonzeroDeltaCount; lock_ok leftover of unlock requiring count==0; apply leftover of PoolManager._accountDelta (zero-to-nonzero inc, nonzero-to-zero dec, delta==0 no-op). Distinct from CurrencyDelta leftover (pack+signed apply of the delta itself). Host Yul/tload/tstore/uint256/bytes32/keccak256/exttload/wrapping sub are fail-closed. Upstream Solidity is not vendored."
+}
+
+!ndc_uses_uint256() -> int {
+  ^ 0;
+}
+
+!ndc_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!ndc_uses_tload() -> int {
+  ^ 0;
+}
+
+!ndc_uses_tstore() -> int {
+  ^ 0;
+}
+
+!ndc_uses_exttload() -> int {
+  ^ 0;
+}
+
+!ndc_uses_keccak() -> int {
+  ^ 0;
+}
+
+!ndc_uses_wrapping() -> int {
+  ^ 0;
+}
+
+!ndc_u16_max() -> int {
+  ^ 65535;
+}
+
+!ndc_count_ok(count: int) -> int {
+  ?(count < 0) { ^ 0; };
+  ?(count > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!ndc_read(count: int) -> int {
+  ?(ndc_count_ok(count) == 0) { ^ 0; };
+  ^ count;
+}
+
+!ndc_inc_ok(count: int) -> int {
+  ?(ndc_count_ok(count) == 0) { ^ 0; };
+  ?(count >= 65535) { ^ 0; };
+  ^ 1;
+}
+
+!ndc_inc(count: int) -> int {
+  ?(ndc_inc_ok(count) == 0) { ^ 0; };
+  ^ count + 1;
+}
+
+!ndc_dec_ok(count: int) -> int {
+  ?(ndc_count_ok(count) == 0) { ^ 0; };
+  ?(count <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!ndc_dec(count: int) -> int {
+  ?(ndc_dec_ok(count) == 0) { ^ 0; };
+  ^ count - 1;
+}
+
+!ndc_lock_ok(count: int) -> int {
+  ?(ndc_count_ok(count) == 0) { ^ 0; };
+  ?(count == 0) { ^ 1; };
+  ^ 0;
+}
+
+!ndc_add_ok(a: int, b: int) -> int {
+  maxv = 0;
+  maxv = 9223372036854775807;
+  ?(b > 0) {
+    ?(a > 0) {
+      ?(a > (maxv - b)) { ^ 0; };
+    };
+  };
+  ?(b < 0) {
+    ?(a < 0) {
+      ?(a < ((0 - maxv) - b)) { ^ 0; };
+    };
+  };
+  ^ 1;
+}
+
+!ndc_next_ok(prev: int, delta: int) -> int {
+  ?(ndc_add_ok(prev, delta) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!ndc_next(prev: int, delta: int) -> int {
+  ?(ndc_next_ok(prev, delta) == 0) { ^ 0; };
+  ^ prev + delta;
+}
+
+!ndc_apply_ok(count: int, prev: int, delta: int) -> int {
+  next = 0;
+  ?(ndc_count_ok(count) == 0) { ^ 0; };
+  ?(delta == 0) { ^ 1; };
+  ?(ndc_next_ok(prev, delta) == 0) { ^ 0; };
+  next = prev + delta;
+  ?(next == 0) {
+    ?(ndc_dec_ok(count) == 0) { ^ 0; };
+    ^ 1;
+  };
+  ?(prev == 0) {
+    ?(ndc_inc_ok(count) == 0) { ^ 0; };
+    ^ 1;
+  };
+  ^ 1;
+}
+
+!ndc_apply_count(count: int, prev: int, delta: int) -> int {
+  next = 0;
+  ?(ndc_apply_ok(count, prev, delta) == 0) { ^ 0; };
+  ?(delta == 0) { ^ count; };
+  next = prev + delta;
+  ?(next == 0) { ^ ndc_dec(count); };
+  ?(prev == 0) { ^ ndc_inc(count); };
+  ^ count;
+}
+
+!ndc_recon_inc_dec(n: int) -> int {
+  c = 0;
+  i = 0;
+  ?(n < 0) { ^ 0; };
+  ?(n > 65535) { ^ 0; };
+  c = 0;
+  i = 0;
+  while (i < n) {
+    ?(ndc_inc_ok(c) == 0) { ^ 0; };
+    c = ndc_inc(c);
+    i = i + 1;
+  };
+  i = 0;
+  while (i < n) {
+    ?(ndc_dec_ok(c) == 0) { ^ 0; };
+    c = ndc_dec(c);
+    i = i + 1;
+  };
+  ?(c != 0) { ^ 0; };
+  ?(ndc_lock_ok(c) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!ndc_swap_settle() -> int {
+  c = 0;
+  c = ndc_apply_count(0, 0, 1000);
+  ?(c != 1) { ^ 0; };
+  c = ndc_apply_count(c, 0, 0 - 997);
+  ?(c != 2) { ^ 0; };
+  c = ndc_apply_count(c, 1000, 0 - 1000);
+  ?(c != 1) { ^ 0; };
+  c = ndc_apply_count(c, 0 - 997, 997);
+  ?(c != 0) { ^ 0; };
+  ?(ndc_lock_ok(c) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!ndc_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  ?(ndc_uses_uint256() != 0) { ^ -1; };
+  ?(ndc_uses_bytes32() != 0) { ^ -2; };
+  ?(ndc_uses_tload() != 0) { ^ -3; };
+  ?(ndc_uses_tstore() != 0) { ^ -4; };
+  ?(ndc_uses_exttload() != 0) { ^ -5; };
+  ?(ndc_uses_keccak() != 0) { ^ -6; };
+  ?(ndc_uses_wrapping() != 0) { ^ -7; };
+  ?(ndc_u16_max() != 65535) { ^ -8; };
+  ?(ndc_read(0) != 0) { ^ -9; };
+  ?(ndc_inc(0) != 1) { ^ -10; };
+  ?(ndc_inc(1) != 2) { ^ -11; };
+  ?(ndc_dec(1) != 0) { ^ -12; };
+  ?(ndc_dec(2) != 1) { ^ -13; };
+  ?(ndc_lock_ok(0) != 1) { ^ -14; };
+  ?(ndc_lock_ok(1) != 0) { ^ -15; };
+  ?(ndc_inc_ok(65535) != 0) { ^ -16; };
+  ?(ndc_inc(65535) != 0) { ^ -17; };
+  ?(ndc_dec_ok(0) != 0) { ^ -18; };
+  ?(ndc_dec(0) != 0) { ^ -19; };
+  ?(ndc_count_ok(wad) != 0) { ^ -20; };
+  ?(ndc_count_ok(0 - 1) != 0) { ^ -21; };
+  ?(ndc_apply_count(0, 0, 1000) != 1) { ^ -22; };
+  ?(ndc_apply_count(1, 1000, 0 - 1000) != 0) { ^ -23; };
+  ?(ndc_apply_count(1, 0, 0 - 997) != 2) { ^ -24; };
+  ?(ndc_apply_count(2, 1000, 0 - 1000) != 1) { ^ -25; };
+  ?(ndc_apply_count(1, 0 - 997, 997) != 0) { ^ -26; };
+  ?(ndc_apply_count(5, 100, 0) != 5) { ^ -27; };
+  ?(ndc_apply_count(1, 1000, 500) != 1) { ^ -28; };
+  ?(ndc_apply_ok(0, 1000, 0 - 1000) != 0) { ^ -29; };
+  ?(ndc_recon_inc_dec(3) != 1) { ^ -30; };
+  ?(ndc_recon_inc_dec(0) != 1) { ^ -31; };
+  ?(ndc_swap_settle() != 1) { ^ -32; };
+  ^ 1;
+}
+
+=ex{
+  ndc_uses_uint256,
+  ndc_uses_bytes32,
+  ndc_uses_tload,
+  ndc_uses_tstore,
+  ndc_uses_exttload,
+  ndc_uses_keccak,
+  ndc_uses_wrapping,
+  ndc_u16_max,
+  ndc_count_ok,
+  ndc_read,
+  ndc_inc_ok,
+  ndc_inc,
+  ndc_dec_ok,
+  ndc_dec,
+  ndc_lock_ok,
+  ndc_add_ok,
+  ndc_next_ok,
+  ndc_next,
+  ndc_apply_ok,
+  ndc_apply_count,
+  ndc_recon_inc_dec,
+  ndc_swap_settle,
+  ndc_test_suite
+}
