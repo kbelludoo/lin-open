@@ -1,0 +1,399 @@
+@LIN:L1c:0.2
+@LFJ_PRICEHELPER{
+  version=1
+  repo="lfj-gg/joe-v2"
+  source="src/libraries/PriceHelper.sol"
+  callee_pow="src/libraries/math/Uint128x128Math.sol"
+  callee_shift="src/libraries/math/Uint256x256Math.sol"
+  constants="src/libraries/Constants.sol"
+  license="MIT"
+  commit="067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73"
+  pricehelper_sol_sha256="15cd510359cf8d9a6db4ad6b9a3682a66d8b65a7d319c38734794cc073d00965"
+  pricehelper_sol_blob="f587253059ed510d5eb3b334d6aaac5ef3cd9bcd"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_lfj_pricehelper_dec_q16_and_floor_id"
+  note="Not mainnet uint256/uint24/uint16/int256/unchecked Q128.128 parity. Not Uint128x128Math.pow/log2, Uint256x256Math.shiftDiv/mulShift, SafeCast.safe24, or REAL_ID_SHIFT=2^23. Specified leftover: Q16 SCALE=65536 SCALE_OFFSET=16 PRECISION=10000 CENTER=8, convertDecimalPriceTo128x128 leftover floor(price*SCALE/PRECISION), convert128x128PriceToDecimal leftover floor(q*PRECISION/SCALE), getIdFromPrice leftover largest id with getPrice(id)<=price. Distinct from BinHelper leftover (exact-match get_id plus constant-sum L), OracleHelper leftover, PairParameterHelper leftover, FeeHelper leftover, TreeMath leftover, Encoded leftover, SampleMath leftover, PackedUint128Math leftover. Upstream Solidity is not vendored."
+}
+
+!lfph_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lfph_uses_uint24() -> int {
+  ^ 0;
+}
+
+!lfph_uses_uint16() -> int {
+  ^ 0;
+}
+
+!lfph_uses_int256() -> int {
+  ^ 0;
+}
+
+!lfph_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!lfph_uses_pow() -> int {
+  ^ 0;
+}
+
+!lfph_uses_log2() -> int {
+  ^ 0;
+}
+
+!lfph_uses_shift_div() -> int {
+  ^ 0;
+}
+
+!lfph_uses_mul_shift() -> int {
+  ^ 0;
+}
+
+!lfph_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!lfph_scale() -> int {
+  ^ 65536;
+}
+
+!lfph_scale_off() -> int {
+  ^ 16;
+}
+
+!lfph_precision() -> int {
+  ^ 10000;
+}
+
+!lfph_basis() -> int {
+  ^ 10000;
+}
+
+!lfph_center() -> int {
+  ^ 8;
+}
+
+!lfph_id_max() -> int {
+  ^ 16;
+}
+
+!lfph_none_id() -> int {
+  ^ 17;
+}
+
+!lfph_uint24_max() -> int {
+  ^ 16777215;
+}
+
+!lfph_uint16_max() -> int {
+  ^ 65535;
+}
+
+!lfph_real_id_shift() -> int {
+  ^ 8388608;
+}
+
+!lfph_id_ok(id: int) -> int {
+  ?(id < 0) { ^ 0; };
+  ?(id > lfph_id_max()) { ^ 0; };
+  ^ 1;
+}
+
+!lfph_binstep_ok(bs: int) -> int {
+  ?(bs < 0) { ^ 0; };
+  ?(bs > lfph_basis()) { ^ 0; };
+  ^ 1;
+}
+
+!lfph_dec_ok(price: int) -> int {
+  ?(price < 0) { ^ 0; };
+  ?(price > lfph_i64_max() / lfph_scale()) { ^ 0; };
+  ^ 1;
+}
+
+!lfph_q16_ok(q: int) -> int {
+  ?(q < 0) { ^ 0; };
+  ?(q > lfph_i64_max() / lfph_precision()) { ^ 0; };
+  ^ 1;
+}
+
+!lfph_get_base(bs: int) -> int {
+  prod = 0;
+  ?(lfph_binstep_ok(bs) == 0) { ^ 0; };
+  ?(bs == 0) { ^ lfph_scale(); };
+  ?(bs > lfph_i64_max() / lfph_scale()) { ^ 0; };
+  prod = bs * lfph_scale();
+  ^ lfph_scale() + (prod / lfph_basis());
+}
+
+!lfph_get_exponent(id: int) -> int {
+  ?(lfph_id_ok(id) == 0) { ^ 0; };
+  ^ id - lfph_center();
+}
+
+!lfph_qmul(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b <= 0) { ^ 0; };
+  ?(a > lfph_i64_max() / b) { ^ 0; };
+  ^ (a * b) / lfph_scale();
+}
+
+!lfph_qdiv(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b <= 0) { ^ 0; };
+  ?(a > lfph_i64_max() / lfph_scale()) { ^ 0; };
+  ^ (a * lfph_scale()) / b;
+}
+
+!lfph_get_price(id: int, bs: int) -> int {
+  base = 0;
+  expn = 0;
+  p = 0;
+  i = 0;
+  n = 0;
+  ?(lfph_id_ok(id) == 0) { ^ 0; };
+  ?(lfph_binstep_ok(bs) == 0) { ^ 0; };
+  base = lfph_get_base(bs);
+  ?(base <= 0) { ^ 0; };
+  expn = id - lfph_center();
+  p = lfph_scale();
+  ?(expn > 0) {
+    n = expn;
+    while (i < n) {
+      p = lfph_qmul(p, base);
+      ?(p == 0) { ^ 0; };
+      i = i + 1;
+    };
+  };
+  ?(expn < 0) {
+    n = 0 - expn;
+    while (i < n) {
+      p = lfph_qdiv(p, base);
+      ?(p == 0) { ^ 0; };
+      i = i + 1;
+    };
+  };
+  ^ p;
+}
+
+!lfph_get_id(p: int, bs: int) -> int {
+  i = 0;
+  pi = 0;
+  best = 0;
+  pmax = 0;
+  ?(p <= 0) { ^ lfph_none_id(); };
+  ?(bs <= 0) { ^ lfph_none_id(); };
+  ?(lfph_binstep_ok(bs) == 0) { ^ lfph_none_id(); };
+  best = lfph_none_id();
+  while (i <= lfph_id_max()) {
+    pi = lfph_get_price(i, bs);
+    ?(pi > 0) {
+      ?(pi <= p) { best = i; };
+    };
+    i = i + 1;
+  };
+  ?(best == lfph_none_id()) { ^ lfph_none_id(); };
+  pmax = lfph_get_price(lfph_id_max(), bs);
+  ?(p > pmax) { ^ lfph_none_id(); };
+  ^ best;
+}
+
+!lfph_get_id_rem(p: int, bs: int) -> int {
+  i = 0;
+  pi = 0;
+  ?(p <= 0) { ^ 0; };
+  i = lfph_get_id(p, bs);
+  ?(i == lfph_none_id()) { ^ 0; };
+  pi = lfph_get_price(i, bs);
+  ?(p < pi) { ^ 0; };
+  ^ p - pi;
+}
+
+!lfph_dec_to_q16(price: int) -> int {
+  ?(lfph_dec_ok(price) == 0) { ^ 0; };
+  ^ (price * lfph_scale()) / lfph_precision();
+}
+
+!lfph_dec_to_q16_rem(price: int) -> int {
+  ?(lfph_dec_ok(price) == 0) { ^ 0; };
+  ^ (price * lfph_scale()) % lfph_precision();
+}
+
+!lfph_q16_to_dec(q: int) -> int {
+  ?(lfph_q16_ok(q) == 0) { ^ 0; };
+  ^ (q * lfph_precision()) / lfph_scale();
+}
+
+!lfph_q16_to_dec_rem(q: int) -> int {
+  ?(lfph_q16_ok(q) == 0) { ^ 0; };
+  ^ (q * lfph_precision()) % lfph_scale();
+}
+
+!lfph_recon_dec_ok(d: int) -> int {
+  q = 0;
+  back = 0;
+  ?(lfph_dec_ok(d) == 0) { ^ 0; };
+  ?(d == 0) { ^ 0; };
+  q = lfph_dec_to_q16(d);
+  back = lfph_q16_to_dec(q);
+  ?(back > d) { ^ 0; };
+  ?(d == lfph_precision()) {
+    ?(q != lfph_scale()) { ^ 0; };
+    ?(back != lfph_precision()) { ^ 0; };
+  };
+  ^ 1;
+}
+
+!lfph_recon_q16_ok(q: int) -> int {
+  d = 0;
+  back = 0;
+  ?(lfph_q16_ok(q) == 0) { ^ 0; };
+  ?(q == 0) { ^ 0; };
+  d = lfph_q16_to_dec(q);
+  back = lfph_dec_to_q16(d);
+  ?(back > q) { ^ 0; };
+  ?(q == lfph_scale()) {
+    ?(d != lfph_precision()) { ^ 0; };
+    ?(back != lfph_scale()) { ^ 0; };
+  };
+  ^ 1;
+}
+
+!lfph_recon_id_ok(id: int, bs: int) -> int {
+  p = 0;
+  ?(lfph_id_ok(id) == 0) { ^ 0; };
+  ?(bs <= 0) { ^ 0; };
+  ?(lfph_binstep_ok(bs) == 0) { ^ 0; };
+  p = lfph_get_price(id, bs);
+  ?(p <= 0) { ^ 0; };
+  ?(lfph_get_id(p, bs) != id) { ^ 0; };
+  ?(lfph_get_id_rem(p, bs) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!lfph_test_suite() -> int {
+  ?(lfph_uses_uint256() != 0) { ^ -1; };
+  ?(lfph_uses_uint24() != 0) { ^ -2; };
+  ?(lfph_uses_uint16() != 0) { ^ -3; };
+  ?(lfph_uses_int256() != 0) { ^ -4; };
+  ?(lfph_uses_unchecked() != 0) { ^ -5; };
+  ?(lfph_uses_pow() != 0) { ^ -6; };
+  ?(lfph_uses_log2() != 0) { ^ -7; };
+  ?(lfph_uses_shift_div() != 0) { ^ -8; };
+  ?(lfph_uses_mul_shift() != 0) { ^ -9; };
+  ?(lfph_scale() != 65536) { ^ -10; };
+  ?(lfph_scale_off() != 16) { ^ -11; };
+  ?(lfph_precision() != 10000) { ^ -12; };
+  ?(lfph_basis() != 10000) { ^ -13; };
+  ?(lfph_center() != 8) { ^ -14; };
+  ?(lfph_id_max() != 16) { ^ -15; };
+  ?(lfph_none_id() != 17) { ^ -16; };
+  ?(lfph_get_base(0) != 65536) { ^ -17; };
+  ?(lfph_get_base(25) != 65699) { ^ -18; };
+  ?(lfph_get_base(10000) != 131072) { ^ -19; };
+  ?(lfph_get_exponent(8) != 0) { ^ -20; };
+  ?(lfph_get_exponent(9) != 1) { ^ -21; };
+  ?(lfph_get_exponent(7) != 0 - 1) { ^ -22; };
+  ?(lfph_dec_to_q16(10000) != 65536) { ^ -23; };
+  ?(lfph_dec_to_q16(20000) != 131072) { ^ -24; };
+  ?(lfph_dec_to_q16(5000) != 32768) { ^ -25; };
+  ?(lfph_dec_to_q16(1) != 6) { ^ -26; };
+  ?(lfph_dec_to_q16(9999) != 65529) { ^ -27; };
+  ?(lfph_dec_to_q16_rem(9999) != 4464) { ^ -28; };
+  ?(lfph_q16_to_dec(65536) != 10000) { ^ -29; };
+  ?(lfph_q16_to_dec(131072) != 20000) { ^ -30; };
+  ?(lfph_q16_to_dec(32768) != 5000) { ^ -31; };
+  ?(lfph_q16_to_dec(6) != 0) { ^ -32; };
+  ?(lfph_q16_to_dec(65529) != 9998) { ^ -33; };
+  ?(lfph_q16_to_dec_rem(65529) != 61072) { ^ -34; };
+  ?(lfph_get_price(8, 10000) != 65536) { ^ -35; };
+  ?(lfph_get_price(9, 10000) != 131072) { ^ -36; };
+  ?(lfph_get_price(7, 10000) != 32768) { ^ -37; };
+  ?(lfph_get_price(10, 10000) != 262144) { ^ -38; };
+  ?(lfph_get_price(0, 10000) != 256) { ^ -39; };
+  ?(lfph_get_price(16, 10000) != 16777216) { ^ -40; };
+  ?(lfph_get_price(9, 25) != 65699) { ^ -41; };
+  ?(lfph_get_price(7, 25) != 65373) { ^ -42; };
+  ?(lfph_get_id(65536, 10000) != 8) { ^ -43; };
+  ?(lfph_get_id(131071, 10000) != 8) { ^ -44; };
+  ?(lfph_get_id(131072, 10000) != 9) { ^ -45; };
+  ?(lfph_get_id(32768, 10000) != 7) { ^ -46; };
+  ?(lfph_get_id(32769, 10000) != 7) { ^ -47; };
+  ?(lfph_get_id(65535, 10000) != 7) { ^ -48; };
+  ?(lfph_get_id(256, 10000) != 0) { ^ -49; };
+  ?(lfph_get_id(255, 10000) != 17) { ^ -50; };
+  ?(lfph_get_id(16777216, 10000) != 16) { ^ -51; };
+  ?(lfph_get_id(16777217, 10000) != 17) { ^ -52; };
+  ?(lfph_get_id(65698, 25) != 8) { ^ -53; };
+  ?(lfph_get_id(65699, 25) != 9) { ^ -54; };
+  ?(lfph_get_id_rem(131071, 10000) != 65535) { ^ -55; };
+  ?(lfph_get_id_rem(65698, 25) != 162) { ^ -56; };
+  ?(lfph_recon_dec_ok(10000) != 1) { ^ -57; };
+  ?(lfph_recon_dec_ok(20000) != 1) { ^ -58; };
+  ?(lfph_recon_q16_ok(65536) != 1) { ^ -59; };
+  ?(lfph_recon_id_ok(8, 10000) != 1) { ^ -60; };
+  ?(lfph_recon_id_ok(9, 10000) != 1) { ^ -61; };
+  ?(lfph_recon_id_ok(7, 10000) != 1) { ^ -62; };
+  ?(lfph_recon_id_ok(9, 25) != 1) { ^ -63; };
+  ?(lfph_id_ok(17) != 0) { ^ -64; };
+  ?(lfph_id_ok(16777215) != 0) { ^ -65; };
+  ?(lfph_id_ok(0 - 1) != 0) { ^ -66; };
+  ?(lfph_id_ok(8388608) != 0) { ^ -67; };
+  ?(lfph_binstep_ok(65535) != 0) { ^ -68; };
+  ?(lfph_binstep_ok(10001) != 0) { ^ -69; };
+  ?(lfph_get_price(17, 0) != 0) { ^ -70; };
+  ?(lfph_get_id(0, 10000) != 17) { ^ -71; };
+  ?(lfph_get_id(65536, 0) != 17) { ^ -72; };
+  ?(lfph_dec_to_q16(1000000000000000000) != 0) { ^ -73; };
+  ?(lfph_q16_to_dec(1000000000000000000) != 0) { ^ -74; };
+  ?(lfph_dec_to_q16(0 - 1) != 0) { ^ -75; };
+  ?(lfph_q16_to_dec(0 - 1) != 0) { ^ -76; };
+  ?(lfph_get_base(10001) != 0) { ^ -77; };
+  ?(lfph_recon_dec_ok(9999) != 1) { ^ -78; };
+  ^ 1;
+}
+
+=ex{
+  lfph_uses_uint256,
+  lfph_uses_uint24,
+  lfph_uses_uint16,
+  lfph_uses_int256,
+  lfph_uses_unchecked,
+  lfph_uses_pow,
+  lfph_uses_log2,
+  lfph_uses_shift_div,
+  lfph_uses_mul_shift,
+  lfph_i64_max,
+  lfph_scale,
+  lfph_scale_off,
+  lfph_precision,
+  lfph_basis,
+  lfph_center,
+  lfph_id_max,
+  lfph_none_id,
+  lfph_uint24_max,
+  lfph_uint16_max,
+  lfph_real_id_shift,
+  lfph_id_ok,
+  lfph_binstep_ok,
+  lfph_dec_ok,
+  lfph_q16_ok,
+  lfph_get_base,
+  lfph_get_exponent,
+  lfph_qmul,
+  lfph_qdiv,
+  lfph_get_price,
+  lfph_get_id,
+  lfph_get_id_rem,
+  lfph_dec_to_q16,
+  lfph_dec_to_q16_rem,
+  lfph_q16_to_dec,
+  lfph_q16_to_dec_rem,
+  lfph_recon_dec_ok,
+  lfph_recon_q16_ok,
+  lfph_recon_id_ok,
+  lfph_test_suite
+}
