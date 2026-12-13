@@ -1,0 +1,242 @@
+{
+  "schema": "LIN_LFJ_U256X256_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 Q16 mulShift / shiftDiv / sqrt leftover agrees with __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned lfj-gg/joe-v2 Uint256x256Math.sol matches hash pin",
+      "note": "commit=067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73 blob=8c7d6e58aea0586dd23f2d0fc9bbce7ba17dd336"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Uint256x256Math.sol: mulShift/shiftDiv/sqrt, uint256/unchecked/assembly/mulmod (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Uint256x256Math.sol",
+      "note": "8c7d6e58aea0586dd23f2d0fc9bbce7ba17dd336"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_lfj_u256x256.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lx2_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / unchecked / mulmod",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul / leading_zeros",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin / clz",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "53/53 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "53/53 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "uint256x256 leftover: mulShift(1.0,1.0)=1.0; mulShift(2.0,0.5)=1.0; dust 65535*1 floors 0 ceils 1 rem 65535; 1000*1000/Q16=15 rem 16960; shiftDiv(1,1)=Q16; 1/10000 floors 6 ceils 7 rem 5536; sqrt(Q16)=256; 2^32*2^32 / WAD / negatives fail-close",
+      "note": "golden=(65536, 65536, 7, 0, 1, 65535, 15, 16, 16960, 65536, 7, 65536, 6, 7, 5536, 65529, 4464, 0, 1, 2, 3, 256, 255, 4096, 0, 0, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured LFJ Liquidity Book full-precision leftover (not TVL): Q16 mulShift and shiftDiv are the integer shift family PriceHelper uses to pack a decimal price into 128.128, plus integer sqrt. Independent C11, __int128, Python bigint and lin_c0 recompute floor(1000*1000/65536)=15 and sqrt(65536)=256.",
+      "note": "unit=q16_scale mul_shift_1000=15 sqrt_q16=256 scale_off=16"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes x, y, d as arguments (no host uint256 / offset 128 packing)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 products are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASM",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MULMOD",
+      "status": "PASS",
+      "description": "Yul mulmod is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BITMATH",
+      "status": "PASS",
+      "description": "BitMath.mostSignificantBit is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CRT512",
+      "status": "PASS",
+      "description": "512-bit CRT reconstruction is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close unchecked / mulmod / __builtin_mul_overflow / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly (covers Yul mulmod CRT)",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-CLZ",
+      "status": "PASS",
+      "description": "C/Rust transpilers fail-close clz / leading_zeros (host BitMath msb)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (lfj_u256x256_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/mulmod/asm/CRT or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/lfj-gg/joe-v2",
+    "commit": "067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73",
+    "path": "src/libraries/math/Uint256x256Math.sol",
+    "constants": "Uint256x256Math leftover Q16 SCALE=65536 SCALE_OFFSET=16; host offset 128 / 256-bit CRT / BitMath msb not executed",
+    "git_blob_sha": "8c7d6e58aea0586dd23f2d0fc9bbce7ba17dd336",
+    "file_sha256": "aca625e3691d01fd8f56362fdd23b45c4b3242dfda3a78aebc0e2543c5aea1c6",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_lfj_u256x256.lin",
+  "c11_oracle": "test/oracles/lfj_u256x256_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/lfj_u256x256_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "mul_shift_1_1": 65536,
+    "mul_shift_2_half": 65536,
+    "mul_shift_id_7": 7,
+    "mul_shift_dust": 0,
+    "mul_shift_dust_up": 1,
+    "mul_shift_dust_rem": 65535,
+    "mul_shift_1000": 15,
+    "mul_shift_1000_up": 16,
+    "mul_shift_1000_rem": 16960,
+    "shift_div_1_1": 65536,
+    "shift_div_id_7": 7,
+    "shift_div_10000": 65536,
+    "shift_div_dust": 6,
+    "shift_div_dust_up": 7,
+    "shift_div_dust_rem": 5536,
+    "shift_div_9999": 65529,
+    "shift_div_9999_rem": 4464,
+    "sqrt_0": 0,
+    "sqrt_1": 1,
+    "sqrt_4": 2,
+    "sqrt_9": 3,
+    "sqrt_q16": 256,
+    "sqrt_dust": 255,
+    "sqrt_xmax": 4096,
+    "neg_fail": 0,
+    "div0_fail": 0,
+    "wad_fail": 0,
+    "sqrt_neg_fail": 0,
+    "phantom_2_32_fail": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-lfj-u256x256",
+  "clone_lin_head": "ffb608d639d7353a75c15cd56d75509a3242bb4d",
+  "clone_lin_lin_commit": "ffb608d639d7353a75c15cd56d75509a3242bb4d",
+  "clone_lin_lin_blob": "280d8e028494f8388a43e2c4627dee196e436626",
+  "clone_lin_c_blob": "4028498aa4eaca453d8c7a701c2a7d0a64839a4f"
+}
