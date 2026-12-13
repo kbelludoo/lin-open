@@ -46,6 +46,9 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "int24") > 0 || rg_count_lit(body, "int24") > 0) { ^"REJ_SOLIDITY_INT24" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(body, "signextend") > 0) { ^"REJ_SOLIDITY_SIGNEXTEND" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +67,17 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_i24 = "function tickSpacingToMaxLiquidityPerTick(int24 tickSpacing) internal pure returns (uint128 result)";
+  body_i24 = "return type(uint128).max / numTicks;";
+  r4 = sol_reason(sig_i24, body_i24);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_u128 = "function maxLiq() internal pure returns (uint128)";
+  body_u128 = "return type(uint128).max;";
+  r5 = sol_reason(sig_u128, body_u128);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  body_sext = "tickSpacing := signextend(2, tickSpacing); return 1;";
+  r6 = sol_reason(sig_ok, body_sext);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
