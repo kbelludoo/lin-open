@@ -46,6 +46,12 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "int128") > 0 || rg_count_lit(body, "int128") > 0) { ^"REJ_SOLIDITY_INT128" };
+  ?(rg_count_lit(body, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
+  ?(rg_count_lit(body, "UnsafeMath") > 0 || rg_count_lit(body, "simpleMulDiv") > 0) { ^"REJ_SOLIDITY_UNSAFEMATH" };
+  ?(rg_count_lit(body, "Q128") > 0 || rg_count_lit(body, "FixedPoint128") > 0) { ^"REJ_SOLIDITY_Q128" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +70,24 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u256 = "function donate(uint256 amount0, uint256 amount1) internal pure returns (int amount)";
+  body_u256 = "return 0 - amount0;";
+  r4 = sol_reason(sig_u256, body_u256);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_u128 = "function liq() internal pure returns (uint128)";
+  body_u128 = "return 1;";
+  r5 = sol_reason(sig_u128, body_u128);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  sig_i128 = "function toInt(int128 x) internal pure returns (int128)";
+  body_i128 = "return x;";
+  r6 = sol_reason(sig_i128, body_i128);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
+  body_un = "unchecked { return amount * Q128 / liquidity; }";
+  r7 = sol_reason(sig_ok, body_un);
+  ?(starts_lit(r7, 0, "REJ_") == 0) { ^0 };
+  body_um = "return UnsafeMath.simpleMulDiv(amount, Q128, liquidity);";
+  r8 = sol_reason(sig_ok, body_um);
+  ?(starts_lit(r8, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
