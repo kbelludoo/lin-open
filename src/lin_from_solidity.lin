@@ -46,6 +46,11 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint160") > 0 || rg_count_lit(body, "uint160") > 0) { ^"REJ_SOLIDITY_UINT160" };
+  ?(rg_count_lit(sig, "uint24") > 0 || rg_count_lit(body, "uint24") > 0) { ^"REJ_SOLIDITY_UINT24" };
+  ?(rg_count_lit(sig, "int24") > 0 || rg_count_lit(body, "int24") > 0) { ^"REJ_SOLIDITY_INT24" };
+  ?(rg_count_lit(sig, "bytes32") > 0 || rg_count_lit(body, "bytes32") > 0) { ^"REJ_SOLIDITY_BYTES32" };
+  ?(rg_count_lit(body, "signextend") > 0) { ^"REJ_SOLIDITY_SIGNEXTEND" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +69,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_slot = "function tick(bytes32 packed) internal pure returns (int24 tick_)";
+  body_slot = "assembly { tick_ := signextend(2, shr(160, packed)) }";
+  r4 = sol_reason(sig_slot, body_slot);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_wide = "function sqrtPriceX96(bytes32 packed) internal pure returns (uint160)";
+  body_wide = "return uint160(packed);";
+  r5 = sol_reason(sig_wide, body_wide);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
