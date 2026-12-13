@@ -1,0 +1,224 @@
+{
+  "schema": "LIN_UNISWAP_V4_CLEARTICK_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked clearTick leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol: clearTick, delete ticks, modifyLiquidity drain-flip (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_cleartick.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ct_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects delete / uint128 / int128 / int24 / uint256",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_shl",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "32/32 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "32/32 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "clearTick leftover: should(-1000,1)=1 leftover of drain flip; should(-500,0)=0 leftover of partial drain; should(1000,1)=0 leftover of mint flip (do not delete); pack(1,2,3,4)=1125912791875585 unpacks 1|2|3|4 leftover of TickInfo; pack(1000,-1000,40,20)=5629675562337256; apply drain-flip=0 leftover of delete; apply partial/mint keep pack; is_empty(0)=1 leftover of Echidna gross==0; WAD/I64MIN fail-close leftover of uint128/int128; recon and swap_gate hold",
+      "note": "golden=(1, 0, 0, 0, 1125912791875585, 5629675562337256, 5629671398441960, 0, 5629675562337256, 5629675562337256, 1, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.clearTick leftover (not TVL): this is the storage-delete Pool.modifyLiquidity runs after a drain flip so the last LP exit refunds the tick slot. Independent C11, __int128, Python bigint and lin_c0 recompute leftover apply(-1000,1,pack(1000,-1000,40,20))=0 leftover of delete, while mint-flip and partial-drain keep the packed TickInfo.",
+      "note": "unit=clearTick leftover apply drain-flip=0 should/is_empty gates"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes delta, flipped and packed TickInfo as arguments (no host mapping / delete)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-DELETE",
+      "status": "PASS",
+      "description": "Solidity delete is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "mapping/storage is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT24",
+      "status": "PASS",
+      "description": "int24 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close delete / uint128 / int128 / int24 / __int128 / overflow builtin / wrapping_shl (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint128 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-DELETE",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes delete / storage mapping (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_cleartick_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host mapping/delete/uint128 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "usage": "src/libraries/Pool.sol clearTick modifyLiquidity",
+    "note": "clearTick leftover should=drain-flip, clear=delete ticks, apply=should?0:keep packed TickInfo; host mapping/delete/int24/uint128/int128/uint256/Yul sstore not executed",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "license": "BUSL-1.1 (Pool.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_cleartick.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_cleartick_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_cleartick_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "should_drain_flip": 1,
+    "should_partial": 0,
+    "should_mint_flip": 0,
+    "should_poke": 0,
+    "pack_tiny": 1125912791875585,
+    "pack_drain": 5629675562337256,
+    "pack_mint": 5629671398441960,
+    "apply_drain_flip": 0,
+    "apply_partial": 5629675562337256,
+    "apply_mint_flip": 5629675562337256,
+    "is_empty_zero": 1,
+    "is_empty_drain_pack": 0,
+    "pack_wad": 0,
+    "should_i64min": 0,
+    "recon": 1,
+    "swap_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-cleartick",
+  "clone_lin_head": "6a35015d2fbdefd6d3085fab485372bbdd2c2575",
+  "clone_lin_lin_commit": "6a35015d2fbdefd6d3085fab485372bbdd2c2575",
+  "clone_lin_lin_blob": "ee5c9d2d3e5074d29444acaf9ec03490caa8705c",
+  "clone_lin_c_blob": "77d0d7f7f4537a40d4194cfcce3cd692e4a55e4a"
+}

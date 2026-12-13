@@ -172,6 +172,13 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### Uniswap v4 Pool.clearTick leftover ([`uniswap_v4_cleartick/`](./uniswap_v4_cleartick/))
+* **O que faz:** leftover EXPERIMENTAL uint64-scale de `Pool.clearTick` (delete após drain flip).
+* **Clone-LIN:** https://github.com/kbelludoo/clone-lin-uniswap-v4-cleartick
+* **Provas:** `make uniswap-v4-cleartick-proof`
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 
