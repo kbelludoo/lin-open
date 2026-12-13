@@ -1,0 +1,231 @@
+{
+  "schema": "LIN_FLUID_DEXCALCS_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 withdrawal/borrow limit leftover agrees with __int128 product fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Instadapp/fluid-contracts-public dexCalcs.sol matches hash pin",
+      "note": "commit=404d73f91e6806f881f8dabeb30494f93f9e99b7 blob=63a25eb5f12d97ba1cae74d7f0efa3b4963d15c7"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned dexCalcs.sol: four limit fns, FOUR_DECIMALS, uint256/unchecked/BigMath/block.timestamp (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of dexCalcs.sol",
+      "note": "63a25eb5f12d97ba1cae74d7f0efa3b4963d15c7"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_fluid_dexcalcs.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "fdc_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / unchecked / BigMathMinified",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "38/38 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "38/38 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "dexcalcs leftover: wdraw 10% 60s=940000 / full=900000; deposit instant-expand 1800000; borrow 10% 60s=530000 / over-time=550000 / base=100000 / hard-max=5000000; repay shrink 110000; 30 bps of 10000=9970; dust 9999@1bp stays 9999; WAD / dur=0 / pct>10000 / negatives fail-close",
+      "note": "golden=(0, 940000, 900000, 900000, 750000, 0, 1800000, 940000, 6000, 530000, 550000, 100000, 5000000, 110000, 100000, 530000, 9970, 9999, 0, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Fluid DEX user-supply/borrow limit leftover (not TVL): DexCalcs is the withdrawal floor and borrow ceiling on FluidDexT1 share-denominated positions. Independent C11, __int128, Python bigint and lin_c0 recompute 10% of 1e6 over 60/100 s as 940000 stay-supplied and 530000 borrow ceiling.",
+      "note": "unit=limit_leftover wdraw_60s=940000 wdraw_full=900000 borrow_60s=530000 repay_shrink=110000"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes supply/last/pct/dur/elapsed as arguments (no packed uint256 or block.timestamp)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 packed slots are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "host unchecked 1e73 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BIGMATH",
+      "status": "PASS",
+      "description": "BigMathMinified.fromBigNumber is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASM",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TIMESTAMP",
+      "status": "PASS",
+      "description": "block.timestamp is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / unchecked / BigMath / __int128 / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-ENV",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes block.timestamp (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (fluid_dexcalcs_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/BigMath/asm/timestamp or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Instadapp/fluid-contracts-public",
+    "commit": "404d73f91e6806f881f8dabeb30494f93f9e99b7",
+    "path": "contracts/libraries/dexCalcs.sol",
+    "constants": "DexCalcs leftover FOUR=10000 leftover of 1e4; expandPercent leftover of 14-bit 1e2; expandDuration leftover of 24-bit seconds; host uint256/BigMath/unchecked/block.timestamp not executed",
+    "git_blob_sha": "63a25eb5f12d97ba1cae74d7f0efa3b4963d15c7",
+    "file_sha256": "d8373ea8a96a624a7015d8a7d23f01d9eaa66828d30d83ea1f7c240446387167",
+    "license": "BUSL-1.1",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_fluid_dexcalcs.lin",
+  "c11_oracle": "test/oracles/fluid_dexcalcs_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/fluid_dexcalcs_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "wdraw_inactive": 0,
+    "wdraw_10pct_60s": 940000,
+    "wdraw_10pct_full": 900000,
+    "wdraw_10pct_overtime": 900000,
+    "wdraw_50pct_half": 750000,
+    "wdraw_after_below_base": 0,
+    "wdraw_after_deposit_expand": 1800000,
+    "wdraw_after_keep": 940000,
+    "wdraw_after_25pct_of_8000": 6000,
+    "borrow_10pct_60s": 530000,
+    "borrow_10pct_overtime": 550000,
+    "borrow_first_base": 100000,
+    "borrow_hard_max": 5000000,
+    "borrow_after_repay_shrink": 110000,
+    "borrow_after_base": 100000,
+    "borrow_after_keep": 530000,
+    "wdraw_30bps_of_10000": 9970,
+    "wdraw_dust_9999_1bp": 9999,
+    "dur0_fail": 0,
+    "pct_over_fail": 0,
+    "neg_fail": 0,
+    "wad_fail": 0,
+    "recon_wdraw_full": 1,
+    "recon_borrow_full": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-fluid-dexcalcs",
+  "clone_lin_head": "ff35fad5de28d719b2e7913603e51c1d0f270162",
+  "clone_lin_lin_commit": "ff35fad5de28d719b2e7913603e51c1d0f270162",
+  "clone_lin_lin_blob": "314826e8d1869115c46fb5ce45545c2bd73bdf8f",
+  "clone_lin_c_blob": "7d8bea4e3d6cae03cdaba9b7e85e0b97a1b59289"
+}

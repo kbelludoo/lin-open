@@ -1,0 +1,265 @@
+@LIN:L1c:0.2
+@FLUID_DEXCALCS{
+  version=1
+  repo="Instadapp/fluid-contracts-public"
+  source="contracts/libraries/dexCalcs.sol"
+  license="BUSL-1.1"
+  commit="404d73f91e6806f881f8dabeb30494f93f9e99b7"
+  dexcalcs_sol_sha256="d8373ea8a96a624a7015d8a7d23f01d9eaa66828d30d83ea1f7c240446387167"
+  dexcalcs_sol_blob="63a25eb5f12d97ba1cae74d7f0efa3b4963d15c7"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_fluid_dexcalcs_withdrawal_borrow_limit_leftover"
+  note="Not mainnet uint256/packed slots/BigMath/block.timestamp parity. Specified leftover: FOUR_DECIMALS=10000 leftover of 1e4, expandPercent leftover of 14-bit 1e2, expandDuration leftover of 24-bit seconds, linear elapsed expansion/decay of withdrawal floor and borrow ceiling, base floor and hard-max ceiling. Distinct from LiquidityCalcs.calcExchangePrices leftover. Host packed uint256, BigMathMinified.fromBigNumber, X64/X18/X14/X24/X33 unpack, unchecked 1e73, and block.timestamp are fail-closed. Upstream Solidity is not vendored."
+}
+
+!fdc_uses_uint256() -> int {
+  ^ 0;
+}
+
+!fdc_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!fdc_uses_bigmath() -> int {
+  ^ 0;
+}
+
+!fdc_uses_asm() -> int {
+  ^ 0;
+}
+
+!fdc_uses_timestamp() -> int {
+  ^ 0;
+}
+
+!fdc_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!fdc_four() -> int {
+  ^ 10000;
+}
+
+!fdc_host_x64() -> int {
+  ^ 64;
+}
+
+!fdc_umul_ok(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(b == 0) { ^ 1; };
+  ?(a > 9223372036854775807 / b) { ^ 0; };
+  ^ 1;
+}
+
+!fdc_pct_ok(pct: int) -> int {
+  ?(pct < 0) { ^ 0; };
+  ?(pct > 10000) { ^ 0; };
+  ^ 1;
+}
+
+!fdc_max_withdrawable(supply: int, pct: int) -> int {
+  ?(supply < 0) { ^ 0; };
+  ?(fdc_pct_ok(pct) == 0) { ^ 0; };
+  ?(fdc_umul_ok(supply, pct) == 0) { ^ 0; };
+  ^ (supply * pct) / 10000;
+}
+
+!fdc_wdraw_before_ok(supply: int, last: int, pct: int, dur: int, elapsed: int) -> int {
+  ?(last == 0) {
+    ?(supply < 0) { ^ 0; };
+    ?(last < 0) { ^ 0; };
+    ^ 1;
+  };
+  ?(supply < 0) { ^ 0; };
+  ?(last < 0) { ^ 0; };
+  ?(elapsed < 0) { ^ 0; };
+  ?(dur <= 0) { ^ 0; };
+  ?(fdc_pct_ok(pct) == 0) { ^ 0; };
+  ?(fdc_umul_ok(supply, pct) == 0) { ^ 0; };
+  maxw = (supply * pct) / 10000;
+  ?(fdc_umul_ok(maxw, elapsed) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!fdc_wdraw_before(supply: int, last: int, pct: int, dur: int, elapsed: int) -> int {
+  maxw = 0;
+  temp = 0;
+  current = 0;
+  minl = 0;
+  ?(fdc_wdraw_before_ok(supply, last, pct, dur, elapsed) == 0) { ^ 0; };
+  ?(last == 0) { ^ 0; };
+  maxw = (supply * pct) / 10000;
+  temp = (maxw * elapsed) / dur;
+  ?(last > temp) { current = last - temp; } : { current = 0; };
+  minl = supply - maxw;
+  ?(minl > current) { ^ minl; };
+  ^ current;
+}
+
+!fdc_wdraw_after_ok(supply: int, newl: int, pct: int, base: int) -> int {
+  ?(supply < 0) { ^ 0; };
+  ?(newl < 0) { ^ 0; };
+  ?(base < 0) { ^ 0; };
+  ?(fdc_pct_ok(pct) == 0) { ^ 0; };
+  ?(fdc_umul_ok(supply, pct) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!fdc_wdraw_after(supply: int, newl: int, pct: int, base: int) -> int {
+  minl = 0;
+  ?(fdc_wdraw_after_ok(supply, newl, pct, base) == 0) { ^ 0; };
+  ?(supply < base) { ^ 0; };
+  minl = supply - ((supply * pct) / 10000);
+  ?(minl > newl) { ^ minl; };
+  ^ newl;
+}
+
+!fdc_borrow_before_ok(borrow: int, last: int, pct: int, dur: int, elapsed: int, base: int, hard: int) -> int {
+  maxe = 0;
+  expn = 0;
+  ?(borrow < 0) { ^ 0; };
+  ?(last < 0) { ^ 0; };
+  ?(elapsed < 0) { ^ 0; };
+  ?(base < 0) { ^ 0; };
+  ?(hard < 0) { ^ 0; };
+  ?(dur <= 0) { ^ 0; };
+  ?(fdc_pct_ok(pct) == 0) { ^ 0; };
+  ?(fdc_umul_ok(borrow, pct) == 0) { ^ 0; };
+  maxe = (borrow * pct) / 10000;
+  ?(borrow > 9223372036854775807 - maxe) { ^ 0; };
+  ?(fdc_umul_ok(maxe, elapsed) == 0) { ^ 0; };
+  expn = (maxe * elapsed) / dur;
+  ?(last > 9223372036854775807 - expn) { ^ 0; };
+  ^ 1;
+}
+
+!fdc_borrow_before(borrow: int, last: int, pct: int, dur: int, elapsed: int, base: int, hard: int) -> int {
+  maxe = 0;
+  maxx = 0;
+  current = 0;
+  ?(fdc_borrow_before_ok(borrow, last, pct, dur, elapsed, base, hard) == 0) { ^ 0; };
+  maxe = (borrow * pct) / 10000;
+  maxx = borrow + maxe;
+  current = ((maxe * elapsed) / dur) + last;
+  ?(current > maxx) { current = maxx; };
+  ?(current < base) { ^ base; };
+  ?(current > hard) { ^ hard; };
+  ^ current;
+}
+
+!fdc_borrow_after_ok(borrow: int, newl: int, pct: int, base: int, hard: int) -> int {
+  extra = 0;
+  ?(borrow < 0) { ^ 0; };
+  ?(newl < 0) { ^ 0; };
+  ?(base < 0) { ^ 0; };
+  ?(hard < 0) { ^ 0; };
+  ?(fdc_pct_ok(pct) == 0) { ^ 0; };
+  ?(fdc_umul_ok(borrow, pct) == 0) { ^ 0; };
+  extra = (borrow * pct) / 10000;
+  ?(borrow > 9223372036854775807 - extra) { ^ 0; };
+  ^ 1;
+}
+
+!fdc_borrow_after(borrow: int, newl: int, pct: int, base: int, hard: int) -> int {
+  extra = 0;
+  fully = 0;
+  ?(fdc_borrow_after_ok(borrow, newl, pct, base, hard) == 0) { ^ 0; };
+  extra = (borrow * pct) / 10000;
+  fully = borrow + extra;
+  ?(fully < base) { ^ base; };
+  ?(fully > hard) { fully = hard; };
+  ?(newl > fully) { ^ fully; };
+  ^ newl;
+}
+
+!fdc_recon_wdraw(supply: int, last: int, pct: int, dur: int) -> int {
+  ?(fdc_wdraw_before_ok(supply, last, pct, dur, dur) == 0) { ^ 0; };
+  ?(last == 0) { ^ 1; };
+  ?(fdc_wdraw_before(supply, last, pct, dur, dur) != (supply - ((supply * pct) / 10000))) { ^ 0; };
+  ^ 1;
+}
+
+!fdc_recon_borrow(borrow: int, last: int, pct: int, dur: int, base: int, hard: int) -> int {
+  want = 0;
+  extra = 0;
+  ?(fdc_borrow_before_ok(borrow, last, pct, dur, dur, base, hard) == 0) { ^ 0; };
+  extra = (borrow * pct) / 10000;
+  want = borrow + extra;
+  ?(want < base) { want = base; };
+  ?(want > hard) { want = hard; };
+  ?(fdc_borrow_before(borrow, last, pct, dur, dur, base, hard) != want) { ^ 0; };
+  ^ 1;
+}
+
+!fdc_test_suite() -> int {
+  ?(fdc_uses_uint256() != 0) { ^ -1; };
+  ?(fdc_uses_unchecked() != 0) { ^ -2; };
+  ?(fdc_uses_bigmath() != 0) { ^ -3; };
+  ?(fdc_uses_asm() != 0) { ^ -4; };
+  ?(fdc_uses_timestamp() != 0) { ^ -5; };
+  ?(fdc_i64_max() != 9223372036854775807) { ^ -6; };
+  ?(fdc_four() != 10000) { ^ -7; };
+  ?(fdc_host_x64() != 64) { ^ -8; };
+  ?(fdc_pct_ok(0) != 1) { ^ -9; };
+  ?(fdc_pct_ok(10000) != 1) { ^ -10; };
+  ?(fdc_pct_ok(10001) != 0) { ^ -11; };
+  ?(fdc_wdraw_before(1000000, 0, 1000, 100, 60) != 0) { ^ -12; };
+  ?(fdc_wdraw_before_ok(1000000, 0, 1000, 100, 60) != 1) { ^ -13; };
+  ?(fdc_wdraw_before(1000000, 1000000, 1000, 100, 60) != 940000) { ^ -14; };
+  ?(fdc_wdraw_before(1000000, 1000000, 1000, 100, 100) != 900000) { ^ -15; };
+  ?(fdc_wdraw_before(1000000, 1000000, 1000, 100, 1000) != 900000) { ^ -16; };
+  ?(fdc_wdraw_before(1000000, 1000000, 5000, 100, 50) != 750000) { ^ -17; };
+  ?(fdc_wdraw_after(500000, 940000, 1000, 1000000) != 0) { ^ -18; };
+  ?(fdc_wdraw_after(2000000, 940000, 1000, 100000) != 1800000) { ^ -19; };
+  ?(fdc_wdraw_after(1000000, 940000, 1000, 100000) != 940000) { ^ -20; };
+  ?(fdc_wdraw_after(8000, 0, 2500, 1) != 6000) { ^ -21; };
+  ?(fdc_borrow_before(500000, 500000, 1000, 100, 60, 100000, 5000000) != 530000) { ^ -22; };
+  ?(fdc_borrow_before(500000, 500000, 1000, 100, 1000, 100000, 5000000) != 550000) { ^ -23; };
+  ?(fdc_borrow_before(0, 0, 1000, 100, 1000, 100000, 5000000) != 100000) { ^ -24; };
+  ?(fdc_borrow_before(4900000, 4900000, 1000, 100, 100, 100000, 5000000) != 5000000) { ^ -25; };
+  ?(fdc_borrow_after(100000, 530000, 1000, 50000, 5000000) != 110000) { ^ -26; };
+  ?(fdc_borrow_after(0, 0, 1000, 100000, 5000000) != 100000) { ^ -27; };
+  ?(fdc_borrow_after(600000, 530000, 1000, 100000, 5000000) != 530000) { ^ -28; };
+  ?(fdc_wdraw_before(10000, 10000, 30, 100, 100) != 9970) { ^ -29; };
+  ?(fdc_wdraw_before(9999, 9999, 1, 100, 100) != 9999) { ^ -30; };
+  ?(fdc_wdraw_before_ok(1000000, 1000000, 1000, 0, 60) != 0) { ^ -31; };
+  ?(fdc_wdraw_before(1000000, 1000000, 1000, 0, 60) != 0) { ^ -32; };
+  ?(fdc_wdraw_before_ok(1000000, 1000000, 10001, 100, 60) != 0) { ^ -33; };
+  ?(fdc_wdraw_before_ok(0 - 1, 1000000, 1000, 100, 60) != 0) { ^ -34; };
+  ?(fdc_borrow_before_ok(500000, 500000, 1000, 0, 60, 100000, 5000000) != 0) { ^ -35; };
+  ?(fdc_umul_ok(1000000000000000000, 10000) != 0) { ^ -36; };
+  ?(fdc_wdraw_before_ok(1000000000000000000, 1000000000000000000, 10000, 100, 100) != 0) { ^ -37; };
+  ?(fdc_recon_wdraw(1000000, 1000000, 1000, 100) != 1) { ^ -38; };
+  ?(fdc_recon_borrow(500000, 500000, 1000, 100, 100000, 5000000) != 1) { ^ -39; };
+  ?(fdc_recon_borrow(0, 0, 1000, 100, 100000, 5000000) != 1) { ^ -40; };
+  ?(fdc_max_withdrawable(1000000, 1000) != 100000) { ^ -41; };
+  ?(fdc_wdraw_after_ok(1000000000000000000, 1, 10000, 0) != 0) { ^ -42; };
+  ^ 1;
+}
+
+=ex{
+  fdc_uses_uint256,
+  fdc_uses_unchecked,
+  fdc_uses_bigmath,
+  fdc_uses_asm,
+  fdc_uses_timestamp,
+  fdc_i64_max,
+  fdc_four,
+  fdc_host_x64,
+  fdc_umul_ok,
+  fdc_pct_ok,
+  fdc_max_withdrawable,
+  fdc_wdraw_before_ok,
+  fdc_wdraw_before,
+  fdc_wdraw_after_ok,
+  fdc_wdraw_after,
+  fdc_borrow_before_ok,
+  fdc_borrow_before,
+  fdc_borrow_after_ok,
+  fdc_borrow_after,
+  fdc_recon_wdraw,
+  fdc_recon_borrow,
+  fdc_test_suite
+}
