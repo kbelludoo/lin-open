@@ -46,6 +46,10 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint248") > 0 || rg_count_lit(body, "uint248") > 0) { ^"REJ_SOLIDITY_UINT248" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(sig, "uint64") > 0 || rg_count_lit(body, "uint64") > 0) { ^"REJ_SOLIDITY_UINT64" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +68,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_wide = "function safe248(uint256 x) internal pure returns (uint248 y)";
+  body_wide = "if ((y = uint248(x)) != x) revert SafeCast__Exceeds248Bits();";
+  r4 = sol_reason(sig_wide, body_wide);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_u64 = "function safe64(uint256 x) internal pure returns (uint64 y)";
+  body_u64 = "if ((y = uint64(x)) != x) revert SafeCast__Exceeds64Bits();";
+  r5 = sol_reason(sig_u64, body_u64);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

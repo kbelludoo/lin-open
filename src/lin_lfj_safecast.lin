@@ -1,0 +1,229 @@
+@LIN:L1c:0.2
+@LFJ_SAFECAST{
+  version=1
+  repo="lfj-gg/joe-v2"
+  source="src/libraries/math/SafeCast.sol"
+  license="MIT"
+  commit="067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73"
+  safecast_sol_sha256="e117c36aced3fa0fb2c71b67e452a963835e3b763bbe414ac9468182a2fc86b9"
+  safecast_sol_blob="aac542c5a6d40355bebb607e9bcdec8e32d088c0"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_lfj_safecast_checked_downcast_8_16_24_32_40_48_56"
+  note="Not mainnet uint256/uint248/uint64/uint128/uintN assignment-in-condition parity. Specified leftover: checked x in [0, 2^n-1] for n in {8,16,24,32,40,48,56} leftover of host safeN(uint256)->uintN if ((y=uintN(x))!=x) revert. Distinct from LiquidityMath.addDelta leftover, PackedUint128Math leftover, Encoded leftover, LiquidityConfigurations leftover, PositionInfo leftover, and Uniswap v4 BitMath leftover. Host n>56 (including 64/128/160/248/256) fail-close because 2^64 does not fit in int64. Upstream Solidity is not vendored."
+}
+
+!lsc_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lsc_uses_uint248() -> int {
+  ^ 0;
+}
+
+!lsc_uses_uint64() -> int {
+  ^ 0;
+}
+
+!lsc_uses_uint128() -> int {
+  ^ 0;
+}
+
+!lsc_uses_asm() -> int {
+  ^ 0;
+}
+
+!lsc_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!lsc_host_uint248() -> int {
+  ^ 248;
+}
+
+!lsc_host_uint256() -> int {
+  ^ 256;
+}
+
+!lsc_host_uint64() -> int {
+  ^ 64;
+}
+
+!lsc_bits_ok(bits: int) -> int {
+  ?(bits == 8) { ^ 1; };
+  ?(bits == 16) { ^ 1; };
+  ?(bits == 24) { ^ 1; };
+  ?(bits == 32) { ^ 1; };
+  ?(bits == 40) { ^ 1; };
+  ?(bits == 48) { ^ 1; };
+  ?(bits == 56) { ^ 1; };
+  ^ 0;
+}
+
+!lsc_pow2(bits: int) -> int {
+  ?(bits == 8) { ^ 256; };
+  ?(bits == 16) { ^ 65536; };
+  ?(bits == 24) { ^ 16777216; };
+  ?(bits == 32) { ^ 4294967296; };
+  ?(bits == 40) { ^ 1099511627776; };
+  ?(bits == 48) { ^ 281474976710656; };
+  ?(bits == 56) { ^ 72057594037927936; };
+  ^ 0;
+}
+
+!lsc_max(bits: int) -> int {
+  p = 0;
+  ?(lsc_bits_ok(bits) == 0) { ^ 0; };
+  p = lsc_pow2(bits);
+  ?(p <= 0) { ^ 0; };
+  ^ p - 1;
+}
+
+!lsc_ok(x: int, bits: int) -> int {
+  m = 0;
+  ?(lsc_bits_ok(bits) == 0) { ^ 0; };
+  ?(x < 0) { ^ 0; };
+  m = lsc_max(bits);
+  ?(x > m) { ^ 0; };
+  ^ 1;
+}
+
+!lsc_safe(x: int, bits: int) -> int {
+  ?(lsc_ok(x, bits) == 0) { ^ 0; };
+  ^ x;
+}
+
+!lsc_safe8(x: int) -> int {
+  ^ lsc_safe(x, 8);
+}
+
+!lsc_safe16(x: int) -> int {
+  ^ lsc_safe(x, 16);
+}
+
+!lsc_safe24(x: int) -> int {
+  ^ lsc_safe(x, 24);
+}
+
+!lsc_safe32(x: int) -> int {
+  ^ lsc_safe(x, 32);
+}
+
+!lsc_safe40(x: int) -> int {
+  ^ lsc_safe(x, 40);
+}
+
+!lsc_safe48(x: int) -> int {
+  ^ lsc_safe(x, 48);
+}
+
+!lsc_safe56(x: int) -> int {
+  ^ lsc_safe(x, 56);
+}
+
+!lsc_recon_ok(x: int, bits: int) -> int {
+  ?(lsc_ok(x, bits) == 0) { ^ 0; };
+  ?(lsc_safe(x, bits) != x) { ^ 0; };
+  ?(x > lsc_max(bits)) { ^ 0; };
+  ^ 1;
+}
+
+!lsc_test_suite() -> int {
+  ?(lsc_uses_uint256() != 0) { ^ -1; };
+  ?(lsc_uses_uint248() != 0) { ^ -2; };
+  ?(lsc_uses_uint64() != 0) { ^ -3; };
+  ?(lsc_uses_uint128() != 0) { ^ -4; };
+  ?(lsc_uses_asm() != 0) { ^ -5; };
+  ?(lsc_i64_max() != 9223372036854775807) { ^ -6; };
+  ?(lsc_host_uint248() != 248) { ^ -7; };
+  ?(lsc_host_uint256() != 256) { ^ -8; };
+  ?(lsc_host_uint64() != 64) { ^ -9; };
+  ?(lsc_bits_ok(8) != 1) { ^ -10; };
+  ?(lsc_bits_ok(16) != 1) { ^ -11; };
+  ?(lsc_bits_ok(24) != 1) { ^ -12; };
+  ?(lsc_bits_ok(32) != 1) { ^ -13; };
+  ?(lsc_bits_ok(40) != 1) { ^ -14; };
+  ?(lsc_bits_ok(48) != 1) { ^ -15; };
+  ?(lsc_bits_ok(56) != 1) { ^ -16; };
+  ?(lsc_bits_ok(64) != 0) { ^ -17; };
+  ?(lsc_bits_ok(248) != 0) { ^ -18; };
+  ?(lsc_bits_ok(256) != 0) { ^ -19; };
+  ?(lsc_pow2(8) != 256) { ^ -20; };
+  ?(lsc_pow2(16) != 65536) { ^ -21; };
+  ?(lsc_pow2(24) != 16777216) { ^ -22; };
+  ?(lsc_pow2(32) != 4294967296) { ^ -23; };
+  ?(lsc_pow2(40) != 1099511627776) { ^ -24; };
+  ?(lsc_pow2(48) != 281474976710656) { ^ -25; };
+  ?(lsc_pow2(56) != 72057594037927936) { ^ -26; };
+  ?(lsc_max(8) != 255) { ^ -27; };
+  ?(lsc_max(16) != 65535) { ^ -28; };
+  ?(lsc_max(24) != 16777215) { ^ -29; };
+  ?(lsc_max(32) != 4294967295) { ^ -30; };
+  ?(lsc_max(40) != 1099511627775) { ^ -31; };
+  ?(lsc_max(48) != 281474976710655) { ^ -32; };
+  ?(lsc_max(56) != 72057594037927935) { ^ -33; };
+  ?(lsc_safe8(0) != 0) { ^ -34; };
+  ?(lsc_safe8(255) != 255) { ^ -35; };
+  ?(lsc_safe8(256) != 0) { ^ -36; };
+  ?(lsc_ok(256, 8) != 0) { ^ -37; };
+  ?(lsc_safe16(0) != 0) { ^ -38; };
+  ?(lsc_safe16(65535) != 65535) { ^ -39; };
+  ?(lsc_safe16(65536) != 0) { ^ -40; };
+  ?(lsc_safe16(10000) != 10000) { ^ -41; };
+  ?(lsc_safe24(8) != 8) { ^ -42; };
+  ?(lsc_safe24(16777215) != 16777215) { ^ -43; };
+  ?(lsc_safe24(16777216) != 0) { ^ -44; };
+  ?(lsc_safe32(4294967295) != 4294967295) { ^ -45; };
+  ?(lsc_safe32(4294967296) != 0) { ^ -46; };
+  ?(lsc_safe40(1099511627775) != 1099511627775) { ^ -47; };
+  ?(lsc_safe40(1099511627776) != 0) { ^ -48; };
+  ?(lsc_safe40(1000000000000) != 1000000000000) { ^ -49; };
+  ?(lsc_safe48(281474976710655) != 281474976710655) { ^ -50; };
+  ?(lsc_safe48(281474976710656) != 0) { ^ -51; };
+  ?(lsc_safe56(72057594037927935) != 72057594037927935) { ^ -52; };
+  ?(lsc_safe56(72057594037927936) != 0) { ^ -53; };
+  ?(lsc_safe56(1000000000000000000) != 0) { ^ -54; };
+  ?(lsc_ok(0 - 1, 8) != 0) { ^ -55; };
+  ?(lsc_safe8(0 - 1) != 0) { ^ -56; };
+  ?(lsc_ok(0, 64) != 0) { ^ -57; };
+  ?(lsc_ok(0, 248) != 0) { ^ -58; };
+  ?(lsc_ok(0, 256) != 0) { ^ -59; };
+  ?(lsc_pow2(64) != 0) { ^ -60; };
+  ?(lsc_pow2(248) != 0) { ^ -61; };
+  ?(lsc_recon_ok(255, 8) != 1) { ^ -62; };
+  ?(lsc_recon_ok(256, 8) != 0) { ^ -63; };
+  ?(lsc_recon_ok(16777215, 24) != 1) { ^ -64; };
+  ?(lsc_recon_ok(10000, 16) != 1) { ^ -65; };
+  ?(lsc_recon_ok(8, 24) != 1) { ^ -66; };
+  ?(lsc_recon_ok(1000000000000, 40) != 1) { ^ -67; };
+  ?(lsc_recon_ok(72057594037927935, 56) != 1) { ^ -68; };
+  ?(lsc_max(64) != 0) { ^ -69; };
+  ?(lsc_safe(255, 8) != 255) { ^ -70; };
+  ^ 1;
+}
+
+=ex{
+  lsc_uses_uint256,
+  lsc_uses_uint248,
+  lsc_uses_uint64,
+  lsc_uses_uint128,
+  lsc_uses_asm,
+  lsc_i64_max,
+  lsc_host_uint248,
+  lsc_host_uint256,
+  lsc_host_uint64,
+  lsc_bits_ok,
+  lsc_pow2,
+  lsc_max,
+  lsc_ok,
+  lsc_safe,
+  lsc_safe8,
+  lsc_safe16,
+  lsc_safe24,
+  lsc_safe32,
+  lsc_safe40,
+  lsc_safe48,
+  lsc_safe56,
+  lsc_recon_ok,
+  lsc_test_suite
+}

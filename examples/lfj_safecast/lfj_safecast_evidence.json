@@ -1,0 +1,224 @@
+{
+  "schema": "LIN_LFJ_SAFECAST_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked downcast leftover agrees with __int128 range check",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned lfj-gg/joe-v2 SafeCast.sol matches hash pin",
+      "note": "commit=067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73 blob=aac542c5a6d40355bebb607e9bcdec8e32d088c0"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned SafeCast.sol: safe248..safe8, uint256/uint248/uint64/uint128 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of SafeCast.sol",
+      "note": "aac542c5a6d40355bebb607e9bcdec8e32d088c0"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_lfj_safecast.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lsc_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint248 / uint64 / uint128",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul / try_from",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin / (uint8_t) silent downcast",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "60/60 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "60/60 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "safecast leftover: safe8(255)=255 / 256 fail; safe16(10000)=10000; safe24(16777215)=16777215 / +1 fail; safe40(1e12)=1e12; WAD / n=64 / n=248 / negatives fail-close",
+      "note": "golden=(255, 0, 65535, 0, 10000, 16777215, 0, 8, 4294967295, 0, 1099511627775, 0, 1000000000000, 281474976710655, 0, 72057594037927935, 0, 0, 0, 0, 0, 0, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured LFJ Liquidity Book packing leftover (not TVL): SafeCast is the overflow fence on bin id (24-bit leftover), bps (16-bit leftover) and sample timestamps (40-bit leftover). Independent C11, __int128, Python bigint and lin_c0 recompute safe24(16777215)=16777215 and fail-close 16777216.",
+      "note": "unit=checked_downcast safe24_max=16777215 safe16_bps=10000 safe40_1e12=1000000000000"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes x, bits as arguments (no host uintN assignment-in-condition)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 products are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT248",
+      "status": "PASS",
+      "description": "host uint248 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT64",
+      "status": "PASS",
+      "description": "host uint64 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "host uint128 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASM",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint248 / uint64 / (uint8_t) / try_from (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (lfj_safecast_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint248/asm/silent-cast or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/lfj-gg/joe-v2",
+    "commit": "067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73",
+    "path": "src/libraries/math/SafeCast.sol",
+    "constants": "SafeCast leftover n in {8,16,24,32,40,48,56}; host uint256/uint248/uint64/uint128/uintN assignment-in-condition not executed",
+    "git_blob_sha": "aac542c5a6d40355bebb607e9bcdec8e32d088c0",
+    "file_sha256": "e117c36aced3fa0fb2c71b67e452a963835e3b763bbe414ac9468182a2fc86b9",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_lfj_safecast.lin",
+  "c11_oracle": "test/oracles/lfj_safecast_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/lfj_safecast_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "safe8_255": 255,
+    "safe8_256_fail": 0,
+    "safe16_65535": 65535,
+    "safe16_65536_fail": 0,
+    "safe16_10000": 10000,
+    "safe24_max": 16777215,
+    "safe24_overflow_fail": 0,
+    "safe24_id8": 8,
+    "safe32_max": 4294967295,
+    "safe32_overflow_fail": 0,
+    "safe40_max": 1099511627775,
+    "safe40_overflow_fail": 0,
+    "safe40_1e12": 1000000000000,
+    "safe48_max": 281474976710655,
+    "safe48_overflow_fail": 0,
+    "safe56_max": 72057594037927935,
+    "safe56_overflow_fail": 0,
+    "wad_fail": 0,
+    "neg_fail": 0,
+    "n64_fail": 0,
+    "n248_fail": 0,
+    "n256_fail": 0,
+    "recon_safe24_max": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-lfj-safecast",
+  "clone_lin_head": "30f9d364f323e2ab5b122a60e2268a5e3c1d930c",
+  "clone_lin_lin_commit": "30f9d364f323e2ab5b122a60e2268a5e3c1d930c",
+  "clone_lin_lin_blob": "17ffb763f2ba586d4e9897992baa694027785a3b",
+  "clone_lin_c_blob": "93395bd05a690cf64384e93f951dd838acef6b85"
+}
