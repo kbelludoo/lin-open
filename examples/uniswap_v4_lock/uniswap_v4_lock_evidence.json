@@ -1,0 +1,229 @@
+{
+  "schema": "LIN_UNISWAP_V4_LOCK_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked unlock/lock leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Lock.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=cea38bf7b25c1b98a410f1a60c91c3bcd8713fdc"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Lock.sol + PoolManager.sol: unlock/lock/isUnlocked, AlreadyUnlocked/ManagerLocked/CurrencyNotSettled, tload/tstore (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Lock.sol",
+      "note": "cea38bf7b25c1b98a410f1a60c91c3bcd8713fdc"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_lock.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lk_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / bytes32 / tload / tstore / keccak256",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_sub",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "22/22 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "22/22 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "lock leftover: is_unlocked(0)=0 leftover of cold tload; is_unlocked(1)=1 leftover of after unlock; set_unlock(0)=1 leftover of tstore true; set_lock(1)=0 leftover of tstore false; unlock_enter(0)=1 leftover of PoolManager.unlock; unlock_enter(1)=0 leftover of AlreadyUnlocked; require_unlocked(0)=0 leftover of ManagerLocked; require_unlocked(1)=1 leftover of onlyWhenUnlocked; unlock_exit(1,0)=0 leftover of lock after settled; exit_ok(1,2)=0 leftover of CurrencyNotSettled; unlock_exit(1,2)=1 still unlocked; recon lock(unlock(0))=0; swap_gate 0-1-0 holds; WAD/2 state fail-close leftover of bytes32",
+      "note": "golden=(0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Lock leftover (not TVL): isUnlocked is the reentrancy gate every v4 swap/modifyLiquidity/settle requires. Independent C11, __int128, Python bigint and lin_c0 recompute leftover unlock_enter(0)=1, require_unlocked(1)=1, unlock_exit(1,0)=0, AlreadyUnlocked unlock_enter(1)=0, ManagerLocked require_unlocked(0)=0, and CurrencyNotSettled exit_ok(1,2)=0.",
+      "note": "unit=lock leftover enter=1 require=1 exit=0 already=0 manager=0 unsettled=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes unlocked/deltas as arguments (no host tstore slot)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 host slots are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TLOAD",
+      "status": "PASS",
+      "description": "tload is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TSTORE",
+      "status": "PASS",
+      "description": "tstore is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 slot derivation is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WRAPPING",
+      "status": "PASS",
+      "description": "host wrapping add/sub is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / tload / tstore / keccak256 / __int128 / overflow builtin / wrapping_sub (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-TSTORE",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes tstore/tload (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_lock_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/tload/tstore/keccak/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Lock.sol",
+    "usage": "src/PoolManager.sol",
+    "constants": "Lock leftover unlocked in {0,1} leftover of tload(IS_UNLOCKED_SLOT); set_unlock leftover of tstore true; set_lock leftover of tstore false; unlock_enter leftover of AlreadyUnlocked; require_unlocked leftover of ManagerLocked; unlock_exit leftover of CurrencyNotSettled then lock; host uint256/bytes32/tload/tstore/keccak256/Yul wrapping not executed",
+    "git_blob_sha": "cea38bf7b25c1b98a410f1a60c91c3bcd8713fdc",
+    "file_sha256": "29cd41a53de22514164e638e7bc965ccf4d9f34b455b43a1a15e06a8cb86e7f1",
+    "license": "BUSL-1.1 (Lock.sol, PoolManager.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_lock.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_lock_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_lock_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "is_unlocked_0": 0,
+    "is_unlocked_1": 1,
+    "set_unlock_0": 1,
+    "set_lock_1": 0,
+    "unlock_enter_0": 1,
+    "already_unlocked": 0,
+    "manager_locked": 0,
+    "require_unlocked_1": 1,
+    "unlock_exit_settled": 0,
+    "currency_not_settled": 0,
+    "unlock_exit_unsettled": 1,
+    "recon": 1,
+    "swap_gate": 1,
+    "state_ok_wad": 0,
+    "state_ok_2": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-lock",
+  "clone_lin_head": "f289bc06f334a96052f49943f92b64dddf6feefd",
+  "clone_lin_lin_commit": "f289bc06f334a96052f49943f92b64dddf6feefd",
+  "clone_lin_lin_blob": "65a9f7f934f0bd9aef590b4dae35b5d615ac9681",
+  "clone_lin_c_blob": "2d646091a431f8f7b55f97579c8f52056ff5b403"
+}
