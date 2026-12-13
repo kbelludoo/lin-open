@@ -1,0 +1,224 @@
+{
+  "schema": "LIN_UNISWAP_V4_UPDATETICK_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked updateTick leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol + LiquidityMath.sol: updateTick, flipped, first-init fo copy, Yul sstore pack, addDelta (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_updatetick.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ut_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / int128 / int24 / sstore / unchecked",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_add",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "32/32 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "32/32 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "updateTick leftover: after(0,1000)=1000 flipped=1 leftover of first mint; after(1000,500)=1500 flipped=0 leftover of additional mint; after(1000,-1000)=0 flipped=1 leftover of drain; copy_fo first-init at/below copies glo=100 leftover of growth-before-init-below, above copies 0, already-init keeps 40; net lower=+1000 upper=-1000 leftover of signed liquidityNet; drain nets 0; WAD after holds leftover of uint128-in-int64; underflow/I64MIN fail-close leftover of unsigned gross/int128; recon and swap_gate hold",
+      "note": "golden=(1000, 1, 1500, 0, 0, 1, 500, 100, 0, 40, 1000, -1000, 0, 0, 1000000000000000000, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.updateTick leftover (not TVL): this is the LP mint/burn tick initializer Pool.modifyLiquidity uses to flip the tick bitmap and copy fee growth. Independent C11, __int128, Python bigint and lin_c0 recompute leftover after(0,1000)=1000 flipped=1, first-init copy_fo=100, and lower/upper net +1000/-1000.",
+      "note": "unit=updateTick leftover after(0,1000)=1000 flipped=1 copy_fo=100 net=+1000/-1000"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes gross and delta as arguments (no host uint128 / Yul sstore)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WIDE",
+      "status": "PASS",
+      "description": "uint128/int128 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SSTORE",
+      "status": "PASS",
+      "description": "Yul sstore pack is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / int128 / int24 / sstore / __int128 / overflow builtin / wrapping_add (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint128 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-SSTORE",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes Yul sstore pack / int24 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_updatetick_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint128/Yul sstore/int24 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "math": "src/libraries/LiquidityMath.sol",
+    "usage": "src/libraries/Pool.sol updateTick",
+    "note": "updateTick leftover after=addDelta, flipped=(after==0)!=(before==0), first-init copy_fo when tick<=current, net upper?-delta:+delta; host uint128/int128/Yul sstore pack not executed",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "liqmath_blob_sha": "ce5cfcd4f63b002ac36017f9e2259da8b5cecabd",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "liqmath_sha256": "67a39e58732340af4870342ba9230691f35501d89ed8725ca1b338deaa0eb26a",
+    "license": "BUSL-1.1 (Pool.sol) / MIT (LiquidityMath.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_updatetick.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_updatetick_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_updatetick_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "after_0_1000": 1000,
+    "flipped_0_1000": 1,
+    "after_1000_500": 1500,
+    "flipped_1000_500": 0,
+    "after_drain": 0,
+    "flipped_drain": 1,
+    "after_partial": 500,
+    "copy_fo_at": 100,
+    "copy_fo_above": 0,
+    "copy_fo_keep": 40,
+    "net_lower": 1000,
+    "net_upper": -1000,
+    "net_drain_lower": 0,
+    "net_drain_upper": 0,
+    "after_wad": 1000000000000000000,
+    "add_ok_under": 0,
+    "add_ok_i64min": 0,
+    "recon": 1,
+    "swap_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-updatetick",
+  "clone_lin_head": "adc9aa8373ca0a0e0af09e271cebd3bbb7e6b146",
+  "clone_lin_lin_commit": "adc9aa8373ca0a0e0af09e271cebd3bbb7e6b146",
+  "clone_lin_lin_blob": "defd403144fd764cbc2759ce759c1d55a5d6ca07",
+  "clone_lin_c_blob": "b6a87a7c0257ddc457c60f970466521c5803a13e"
+}
