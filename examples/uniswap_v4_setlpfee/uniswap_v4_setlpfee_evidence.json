@@ -1,0 +1,235 @@
+{
+  "schema": "LIN_UNISWAP_V4_SETLPFEE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked setLPFee leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol: setLPFee, checkPoolInitialized, Slot0.setLpFee (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned PoolManager.updateDynamicLPFee + LPFeeLibrary isDynamicFee/validate (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_setlpfee.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "slf_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint24 / uint160 / bytes32 / Slot0.wrap / CustomRevert",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_shl",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "35/35 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "35/35 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "setLPFee leftover: is_dynamic(32768)=1 leftover of DYNAMIC_FEE_FLAG; is_dynamic(3000)=0 leftover of static 0.30%; validate(3000)=1 / (32767)=1 leftover of MAX; validate(32768)=0 leftover of LPFeeTooLarge; is_init(0)=0 leftover of PoolNotInitialized; is_init(256)=1 leftover of 1.0; auth(1,1)=1 / (1,2)=0 leftover of hooks caller; pack(256,0,0,0)=256 leftover of getInitialLPFee=0; pack(256,0,0,3000)=844424930131968256 leftover of 0.30% lp; apply dynamic init->3000 leftover of afterInitialize hook; apply 3000->1000 leftover of update 0.10%; static/wrong-sender/uninit fail-close leftover of UnauthorizedDynamicLPFeeUpdate / PoolNotInitialized; WAD/I64MIN fail-close leftover of uint160/address; recon and swap_gate hold",
+      "note": "golden=(1, 0, 1, 1, 0, 0, 1, 1, 0, 256, 844424930131968256, 844429225099264256, 844424930131968256, 281474976710656256, 0, 0, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.setLPFee leftover (not TVL): this is the Slot0 lpFee write PoolManager.updateDynamicLPFee runs after isDynamicFee + hooks auth + validate so a dynamic-fee hook can change the stored swap fee. Independent C11, __int128, Python bigint and lin_c0 recompute leftover apply(32768,1,1,pack(256,0,0,0),3000)=844424930131968256 leftover of 0.30%, while a static 0.30% key cannot update.",
+      "note": "unit=setLPFee leftover apply dynamic 0->3000 / static fail-close"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes key fee, sender, hooks, packed Slot0 and new fee as arguments (no host storage / msg.sender)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT24",
+      "status": "PASS",
+      "description": "uint24 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 Slot0 wrap is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "CustomRevert is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint24 / uint160 / bytes32 / wrap / CustomRevert / __int128 / overflow builtin / wrapping_shl (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes CustomRevert / revertWith (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_setlpfee_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint24/uint160/bytes32/Yul wrap/CustomRevert or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "usage": "src/libraries/Pool.sol setLPFee; src/PoolManager.sol updateDynamicLPFee; src/libraries/LPFeeLibrary.sol isDynamicFee validate",
+    "note": "setLPFee leftover is_dynamic=DYNAMIC equality, validate=fee<=MAX, auth=sender==hooks, check=sqrtPrice!=0, apply=gates then Slot0.setLpFee; host uint24/uint160/bytes32/Yul wrap/CustomRevert not executed",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "license": "BUSL-1.1 (Pool.sol, PoolManager.sol); MIT (LPFeeLibrary.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_setlpfee.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_setlpfee_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_setlpfee_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "is_dynamic_flag": 1,
+    "is_dynamic_static": 0,
+    "validate_3000": 1,
+    "validate_max": 1,
+    "validate_dynamic_flag": 0,
+    "is_init_zero": 0,
+    "is_init_one": 1,
+    "auth_hooks": 1,
+    "auth_other": 0,
+    "pack_init0": 256,
+    "pack_lp3000": 844424930131968256,
+    "pack_protocol": 844429225099264256,
+    "apply_init_3000": 844424930131968256,
+    "apply_update_1000": 281474976710656256,
+    "apply_static": 0,
+    "apply_wrong_sender": 0,
+    "apply_uninit": 0,
+    "pack_wad": 0,
+    "auth_i64min": 0,
+    "recon": 1,
+    "swap_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-setlpfee",
+  "clone_lin_head": "9f6c299cb02f534438d8e720293c7113310f2dc0",
+  "clone_lin_lin_commit": "9f6c299cb02f534438d8e720293c7113310f2dc0",
+  "clone_lin_lin_blob": "3190e080223465ca51107b0ccb4584c63bea8c0e",
+  "clone_lin_c_blob": "627636f20643b98e99d02108a78c1c2a254ba9c5"
+}
