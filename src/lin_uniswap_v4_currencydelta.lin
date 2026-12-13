@@ -1,0 +1,238 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_CURRENCYDELTA{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/CurrencyDelta.sol"
+  license="BUSL-1.1"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  currencydelta_sol_sha256="dfbb3d232c2d52bb09c8dcbb38b4a8fd16c616b8e6bf49e6f4ee948760530f7b"
+  currencydelta_sol_blob="a1049067aee49890a0b93ee605bc2bf8a06d07f7"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_currencydelta_packed_slot_signed_apply_leftover"
+  note="Not mainnet int256/int128/keccak256/tload/tstore/address/Currency parity. Specified leftover: 16+16 pack of account|currency leftover of keccak256(target||currency), checked signed apply leftover of previous+int128 delta that MAY go negative (debt), two-currency get leftover of tload, settled next==0 leftover of unlock. Distinct from LiquidityMath.addDelta leftover (unsigned liquidity cannot go negative) and PositionInfo leftover (23+16+16+8 pack). Host Yul, tload/tstore, keccak256, int256, int128, address, and Currency are fail-closed. Upstream Solidity is not vendored."
+}
+
+!cd_uses_int256() -> int {
+  ^ 0;
+}
+
+!cd_uses_int128() -> int {
+  ^ 0;
+}
+
+!cd_uses_keccak() -> int {
+  ^ 0;
+}
+
+!cd_uses_tload() -> int {
+  ^ 0;
+}
+
+!cd_uses_asm() -> int {
+  ^ 0;
+}
+
+!cd_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!cd_i64_min() -> int {
+  ^ (0 - 9223372036854775807) - 1;
+}
+
+!cd_mask16() -> int {
+  ^ 65535;
+}
+
+!cd_add_ok(prev: int, d: int) -> int {
+  minv = 0;
+  minv = (0 - 9223372036854775807) - 1;
+  ?(d > 0) {
+    ?(prev > 9223372036854775807 - d) { ^ 0; };
+    ^ 1;
+  };
+  ?(d < 0) {
+    ?(d == minv) {
+      ?(prev < 0) { ^ 0; };
+      ^ 1;
+    };
+    ?(prev < minv - d) { ^ 0; };
+    ^ 1;
+  };
+  ^ 1;
+}
+
+!cd_apply_ok(prev: int, d: int) -> int {
+  ^ cd_add_ok(prev, d);
+}
+
+!cd_apply(prev: int, d: int) -> int {
+  ?(cd_add_ok(prev, d) == 0) { ^ 0; };
+  ^ prev + d;
+}
+
+!cd_apply_prev(prev: int, d: int) -> int {
+  ?(cd_add_ok(prev, d) == 0) { ^ 0; };
+  ^ prev;
+}
+
+!cd_settled(next: int) -> int {
+  ?(next == 0) { ^ 1; };
+  ^ 0;
+}
+
+!cd_pack_ok(account: int, currency: int) -> int {
+  ?(account < 0) { ^ 0; };
+  ?(currency < 0) { ^ 0; };
+  ?(account > 65535) { ^ 0; };
+  ?(currency > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!cd_pack(account: int, currency: int) -> int {
+  ?(cd_pack_ok(account, currency) == 0) { ^ 0; };
+  ^ account + (currency * 65536);
+}
+
+!cd_unpack_ok(slot: int) -> int {
+  ?(slot < 0) { ^ 0; };
+  ?(slot > 4294967295) { ^ 0; };
+  ^ 1;
+}
+
+!cd_unpack_account(slot: int) -> int {
+  ?(cd_unpack_ok(slot) == 0) { ^ 0; };
+  ^ slot - ((slot / 65536) * 65536);
+}
+
+!cd_unpack_currency(slot: int) -> int {
+  ?(cd_unpack_ok(slot) == 0) { ^ 0; };
+  ^ slot / 65536;
+}
+
+!cd_get(c0: int, d0: int, c1: int, d1: int, currency: int) -> int {
+  ?(currency < 0) { ^ 0; };
+  ?(currency == c0) { ^ d0; };
+  ?(currency == c1) { ^ d1; };
+  ^ 0;
+}
+
+!cd_apply_pair_ok(c0: int, d0: int, c1: int, d1: int, currency: int, d: int) -> int {
+  prev = 0;
+  ?(currency < 0) { ^ 0; };
+  ?(currency == c0) { prev = d0; } : {
+    ?(currency == c1) { prev = d1; } : { prev = 0; };
+  };
+  ^ cd_add_ok(prev, d);
+}
+
+!cd_apply_pair(c0: int, d0: int, c1: int, d1: int, currency: int, d: int) -> int {
+  prev = 0;
+  ?(cd_apply_pair_ok(c0, d0, c1, d1, currency, d) == 0) { ^ 0; };
+  ?(currency == c0) { prev = d0; } : {
+    ?(currency == c1) { prev = d1; } : { prev = 0; };
+  };
+  ^ prev + d;
+}
+
+!cd_recon(prev: int, d: int) -> int {
+  nxt = 0;
+  back = 0;
+  ?(cd_add_ok(prev, d) == 0) { ^ 0; };
+  nxt = prev + d;
+  ?(cd_add_ok(nxt, 0 - d) == 0) { ^ 0; };
+  back = nxt + (0 - d);
+  ?(back != prev) { ^ 0; };
+  ^ 1;
+}
+
+!cd_recon_pack(account: int, currency: int) -> int {
+  slot = 0;
+  ?(cd_pack_ok(account, currency) == 0) { ^ 0; };
+  slot = account + (currency * 65536);
+  ?(cd_unpack_account(slot) != account) { ^ 0; };
+  ?(cd_unpack_currency(slot) != currency) { ^ 0; };
+  ^ 1;
+}
+
+!cd_test_suite() -> int {
+  minv = 0;
+  minv = (0 - 9223372036854775807) - 1;
+  ?(cd_uses_int256() != 0) { ^ -1; };
+  ?(cd_uses_int128() != 0) { ^ -2; };
+  ?(cd_uses_keccak() != 0) { ^ -3; };
+  ?(cd_uses_tload() != 0) { ^ -4; };
+  ?(cd_uses_asm() != 0) { ^ -5; };
+  ?(cd_i64_max() != 9223372036854775807) { ^ -6; };
+  ?(cd_i64_min() != minv) { ^ -7; };
+  ?(cd_mask16() != 65535) { ^ -8; };
+  ?(cd_pack(1, 2) != 131073) { ^ -9; };
+  ?(cd_unpack_account(131073) != 1) { ^ -10; };
+  ?(cd_unpack_currency(131073) != 2) { ^ -11; };
+  ?(cd_pack(0, 0) != 0) { ^ -12; };
+  ?(cd_pack_ok(0, 0) != 1) { ^ -13; };
+  ?(cd_apply(0, 1000) != 1000) { ^ -14; };
+  ?(cd_apply_prev(0, 1000) != 0) { ^ -15; };
+  ?(cd_apply(1000, 0 - 400) != 600) { ^ -16; };
+  ?(cd_apply(1000, 0 - 1000) != 0) { ^ -17; };
+  ?(cd_settled(0) != 1) { ^ -18; };
+  ?(cd_settled(1000) != 0) { ^ -19; };
+  ?(cd_apply(0, 0 - 500) != 0 - 500) { ^ -20; };
+  ?(cd_apply(0 - 500, 500) != 0) { ^ -21; };
+  ?(cd_get(0, 1000, 1, 0 - 500, 0) != 1000) { ^ -22; };
+  ?(cd_get(0, 1000, 1, 0 - 500, 1) != 0 - 500) { ^ -23; };
+  ?(cd_get(0, 1000, 1, 0 - 500, 2) != 0) { ^ -24; };
+  ?(cd_apply_pair(0, 0, 1, 0, 0, 1000) != 1000) { ^ -25; };
+  ?(cd_apply_pair(0, 1000, 1, 0, 1, 0 - 500) != 0 - 500) { ^ -26; };
+  ?(cd_apply_pair(0, 1000, 1, 0 - 500, 2, 50) != 50) { ^ -27; };
+  ?(cd_recon(1000, 0 - 400) != 1) { ^ -28; };
+  ?(cd_recon(0, 0 - 500) != 1) { ^ -29; };
+  ?(cd_recon(0 - 500, 500) != 1) { ^ -30; };
+  ?(cd_recon_pack(1, 2) != 1) { ^ -31; };
+  ?(cd_recon_pack(0, 0) != 1) { ^ -32; };
+  ?(cd_recon_pack(65535, 65535) != 1) { ^ -33; };
+  ?(cd_pack_ok(65536, 0) != 0) { ^ -34; };
+  ?(cd_pack(65536, 0) != 0) { ^ -35; };
+  ?(cd_pack_ok(0, 65536) != 0) { ^ -36; };
+  ?(cd_pack_ok(0 - 1, 0) != 0) { ^ -37; };
+  ?(cd_pack_ok(1000000000000000000, 0) != 0) { ^ -38; };
+  ?(cd_apply_ok(9223372036854775807, 1) != 0) { ^ -39; };
+  ?(cd_apply(9223372036854775807, 1) != 0) { ^ -40; };
+  ?(cd_apply_ok(minv, 0 - 1) != 0) { ^ -41; };
+  ?(cd_apply(minv, 0 - 1) != 0) { ^ -42; };
+  ?(cd_apply_ok(0, minv) != 1) { ^ -43; };
+  ?(cd_apply(0, minv) != minv) { ^ -44; };
+  ?(cd_apply_ok(0 - 1, minv) != 0) { ^ -45; };
+  ?(cd_unpack_ok(0 - 1) != 0) { ^ -46; };
+  ?(cd_get(0, 1000, 1, 0 - 500, 0 - 1) != 0) { ^ -47; };
+  ?(cd_apply_pair_ok(0, 1000, 1, 0, 0 - 1, 1) != 0) { ^ -48; };
+  ^ 1;
+}
+
+=ex{
+  cd_uses_int256,
+  cd_uses_int128,
+  cd_uses_keccak,
+  cd_uses_tload,
+  cd_uses_asm,
+  cd_i64_max,
+  cd_i64_min,
+  cd_mask16,
+  cd_add_ok,
+  cd_apply_ok,
+  cd_apply,
+  cd_apply_prev,
+  cd_settled,
+  cd_pack_ok,
+  cd_pack,
+  cd_unpack_ok,
+  cd_unpack_account,
+  cd_unpack_currency,
+  cd_get,
+  cd_apply_pair_ok,
+  cd_apply_pair,
+  cd_recon,
+  cd_recon_pack,
+  cd_test_suite
+}
