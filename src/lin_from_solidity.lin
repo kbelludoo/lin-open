@@ -46,6 +46,13 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "bytes32") > 0 || rg_count_lit(body, "bytes32") > 0) { ^"REJ_SOLIDITY_BYTES32" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint64") > 0 || rg_count_lit(body, "uint64") > 0) { ^"REJ_SOLIDITY_UINT64" };
+  ?(rg_count_lit(sig, "uint40") > 0 || rg_count_lit(body, "uint40") > 0) { ^"REJ_SOLIDITY_UINT40" };
+  ?(rg_count_lit(sig, "uint24") > 0 || rg_count_lit(body, "uint24") > 0) { ^"REJ_SOLIDITY_UINT24" };
+  ?(rg_count_lit(sig, "uint16") > 0 || rg_count_lit(body, "uint16") > 0) { ^"REJ_SOLIDITY_UINT16" };
+  ?(rg_count_lit(body, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +71,22 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_oh = "function getSample(Oracle storage oracle, uint16 oracleId) internal view returns (bytes32 sample)";
+  body_oh = "unchecked { sample = oracle.samples[oracleId - 1]; }";
+  r4 = sol_reason(sig_oh, body_oh);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_asm = "function binarySearch(uint16 oracleId, uint40 lookUpTimestamp, uint16 length) internal view returns (bytes32, bytes32)";
+  body_asm = "assembly { oracleId := addmod(startId, mid, length) }";
+  r5 = sol_reason(sig_asm, body_asm);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  sig_u64 = "function addCum(uint64 a, uint40 dt) internal pure returns (uint64)";
+  body_u64 = "unchecked { return a + uint64(dt); }";
+  r6 = sol_reason(sig_u64, body_u64);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
+  sig_uc = "function wrap(uint a, uint b) internal pure returns (uint)";
+  body_uc = "unchecked { return a * b; }";
+  r7 = sol_reason(sig_uc, body_uc);
+  ?(starts_lit(r7, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

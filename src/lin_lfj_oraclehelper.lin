@@ -1,0 +1,408 @@
+@LIN:L1c:0.2
+@LFJ_ORACLEHELPER{
+  version=1
+  repo="lfj-gg/joe-v2"
+  source="src/libraries/OracleHelper.sol"
+  samplemath="src/libraries/math/SampleMath.sol"
+  license="MIT"
+  commit="067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73"
+  oraclehelper_sol_sha256="edb9aaf8ff2095855d3bac76aab2c1a8c576baa7b40e5b9f1feaee775a6a5700"
+  oraclehelper_sol_blob="2eec046a39f55eca8bc5d3f5fbe70eb774564ded"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_lfj_oraclehelper_ring_lifetime_roll"
+  note="Not mainnet bytes32/uint256/uint64/uint40/uint16/uint24/unchecked/addmod/block.timestamp parity. Specified leftover: MAX_SAMPLE_LIFETIME=120, ring length cap=8, 1-based next_id=(id%length)+1, addmod=(start+mid)%length, getActiveSampleAndSize, LookUpTimestampTooOld, surrounding weights, increaseLength. Distinct from SampleMath leftover, PairParameterHelper leftover, FeeHelper leftover, BinHelper leftover, TreeMath leftover, Encoded leftover, PackedUint128Math leftover. Upstream Solidity is not vendored."
+}
+
+!lfor_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!lfor_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lfor_uses_uint64() -> int {
+  ^ 0;
+}
+
+!lfor_uses_uint40() -> int {
+  ^ 0;
+}
+
+!lfor_uses_uint16() -> int {
+  ^ 0;
+}
+
+!lfor_uses_uint24() -> int {
+  ^ 0;
+}
+
+!lfor_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!lfor_uses_addmod() -> int {
+  ^ 0;
+}
+
+!lfor_uses_block_timestamp() -> int {
+  ^ 0;
+}
+
+!lfor_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!lfor_max_life() -> int {
+  ^ 120;
+}
+
+!lfor_max_len() -> int {
+  ^ 8;
+}
+
+!lfor_mask16() -> int {
+  ^ 65535;
+}
+
+!lfor_mask8() -> int {
+  ^ 255;
+}
+
+!lfor_id_ok(id: int) -> int {
+  ?(id < 1) { ^ 0; };
+  ?(id > lfor_max_len()) { ^ 0; };
+  ^ 1;
+}
+
+!lfor_len_ok(length: int) -> int {
+  ?(length < 1) { ^ 0; };
+  ?(length > lfor_max_len()) { ^ 0; };
+  ^ 1;
+}
+
+!lfor_life_ok(lifetime: int) -> int {
+  ?(lifetime < 0) { ^ 0; };
+  ?(lifetime > lfor_mask8()) { ^ 0; };
+  ^ 1;
+}
+
+!lfor_ts_ok(t: int) -> int {
+  ?(t < 0) { ^ 0; };
+  ^ 1;
+}
+
+!lfor_slot(oracle_id: int) -> int {
+  ?(lfor_id_ok(oracle_id) == 0) { ^ 0; };
+  ^ oracle_id - 1;
+}
+
+!lfor_next_id(oracle_id: int, length: int) -> int {
+  r = 0;
+  ?(lfor_id_ok(oracle_id) == 0) { ^ 0; };
+  ?(lfor_len_ok(length) == 0) { ^ 0; };
+  r = oracle_id % length;
+  ^ r + 1;
+}
+
+!lfor_addmod(start: int, mid: int, length: int) -> int {
+  s = 0;
+  ?(lfor_len_ok(length) == 0) { ^ 0; };
+  ?(start < 0) { ^ 0; };
+  ?(mid < 0) { ^ 0; };
+  ?(start > lfor_i64_max() - mid) { ^ 0; };
+  s = start + mid;
+  ^ s % length;
+}
+
+!lfor_mid(low: int, high: int) -> int {
+  ?(low < 0) { ^ 0; };
+  ?(high < 0) { ^ 0; };
+  ?(low > high) { ^ 0; };
+  ?(low > lfor_i64_max() - high) { ^ 0; };
+  ^ (low + high) / 2;
+}
+
+!lfor_active_size(oracle_id: int, sample_len: int, stored_len: int) -> int {
+  ?(lfor_id_ok(oracle_id) == 0) { ^ 0; };
+  ?(sample_len < 0) { ^ 0; };
+  ?(sample_len > lfor_max_len()) { ^ 0; };
+  ?(stored_len < 0) { ^ 0; };
+  ?(stored_len > lfor_max_len()) { ^ 0; };
+  ?(oracle_id == sample_len) { ^ sample_len; };
+  ?(oracle_id > stored_len) { ^ oracle_id; };
+  ^ stored_len;
+}
+
+!lfor_last_update(created: int, lifetime: int) -> int {
+  ?(lfor_ts_ok(created) == 0) { ^ 0; };
+  ?(lfor_life_ok(lifetime) == 0) { ^ 0; };
+  ?(created > lfor_i64_max() - lifetime) { ^ 0; };
+  ^ created + lifetime;
+}
+
+!lfor_age(created: int, now: int) -> int {
+  ?(lfor_ts_ok(created) == 0) { ^ 0; };
+  ?(lfor_ts_ok(now) == 0) { ^ 0; };
+  ?(now < created) { ^ 0; };
+  ^ now - created;
+}
+
+!lfor_should_roll(created: int, now: int) -> int {
+  a = 0;
+  ?(lfor_ts_ok(created) == 0) { ^ 0; };
+  ?(lfor_ts_ok(now) == 0) { ^ 0; };
+  ?(now < created) { ^ 0; };
+  a = now - created;
+  ?(a > lfor_max_life()) { ^ 1; };
+  ^ 0;
+}
+
+!lfor_too_old(oldest: int, lookup: int) -> int {
+  ?(lfor_ts_ok(oldest) == 0) { ^ 0; };
+  ?(lfor_ts_ok(lookup) == 0) { ^ 0; };
+  ?(oldest > lookup) { ^ 1; };
+  ^ 0;
+}
+
+!lfor_fresh(last_update: int, lookup: int) -> int {
+  ?(lfor_ts_ok(last_update) == 0) { ^ 0; };
+  ?(lfor_ts_ok(lookup) == 0) { ^ 0; };
+  ?(last_update <= lookup) { ^ 1; };
+  ^ 0;
+}
+
+!lfor_w_prev(next_ts: int, lookup: int) -> int {
+  ?(lfor_ts_ok(next_ts) == 0) { ^ 0; };
+  ?(lfor_ts_ok(lookup) == 0) { ^ 0; };
+  ?(next_ts < lookup) { ^ 0; };
+  ^ next_ts - lookup;
+}
+
+!lfor_w_next(lookup: int, prev_ts: int) -> int {
+  ?(lfor_ts_ok(lookup) == 0) { ^ 0; };
+  ?(lfor_ts_ok(prev_ts) == 0) { ^ 0; };
+  ?(lookup < prev_ts) { ^ 0; };
+  ^ lookup - prev_ts;
+}
+
+!lfor_grow_ok(length: int, new_length: int) -> int {
+  ?(lfor_len_ok(length) == 0) { ^ 0; };
+  ?(lfor_len_ok(new_length) == 0) { ^ 0; };
+  ?(new_length > length) { ^ 1; };
+  ^ 0;
+}
+
+!lfor_grow_fill(oracle_id: int, length: int, last_len: int) -> int {
+  size = 0;
+  ?(lfor_id_ok(oracle_id) == 0) { ^ 0; };
+  ?(lfor_len_ok(length) == 0) { ^ 0; };
+  ?(last_len < 0) { ^ 0; };
+  ?(last_len > lfor_max_len()) { ^ 0; };
+  ?(length == oracle_id) {
+    size = length;
+  };
+  ?(length != oracle_id) {
+    size = last_len;
+  };
+  ?(oracle_id > size) { ^ oracle_id; };
+  ^ size;
+}
+
+!lfor_update_kind(created: int, lifetime: int, now: int) -> int {
+  last = 0;
+  ?(lfor_ts_ok(created) == 0) { ^ 0; };
+  ?(lfor_life_ok(lifetime) == 0) { ^ 0; };
+  ?(lfor_ts_ok(now) == 0) { ^ 0; };
+  ?(created > lfor_i64_max() - lifetime) { ^ 0; };
+  last = created + lifetime;
+  ?(now <= last) { ^ 0; };
+  ?(now < created) { ^ 0; };
+  ?(now - created > lfor_max_life()) { ^ 2; };
+  ^ 1;
+}
+
+!lfor_update_id(created: int, lifetime: int, now: int, oracle_id: int, length: int) -> int {
+  k = 0;
+  ?(lfor_id_ok(oracle_id) == 0) { ^ 0; };
+  ?(lfor_len_ok(length) == 0) { ^ 0; };
+  k = lfor_update_kind(created, lifetime, now);
+  ?(k == 0) { ^ oracle_id; };
+  ?(k == 1) { ^ oracle_id; };
+  ?(k == 2) { ^ lfor_next_id(oracle_id, length); };
+  ^ 0;
+}
+
+!lfor_recon_wrap_ok(oracle_id: int, length: int) -> int {
+  i = 0;
+  cur = 0;
+  ?(lfor_id_ok(oracle_id) == 0) { ^ 0; };
+  ?(lfor_len_ok(length) == 0) { ^ 0; };
+  cur = oracle_id;
+  while (i < length) {
+    cur = lfor_next_id(cur, length);
+    ?(cur < 1) { ^ 0; };
+    i = i + 1;
+  };
+  ?(cur != oracle_id) { ^ 0; };
+  ^ 1;
+}
+
+!lfor_recon_addmod_ok(start: int, length: int) -> int {
+  z = 0;
+  full = 0;
+  ?(start < 0) { ^ 0; };
+  ?(lfor_len_ok(length) == 0) { ^ 0; };
+  z = lfor_addmod(start, 0, length);
+  full = lfor_addmod(start, length, length);
+  ?(z != start % length) { ^ 0; };
+  ?(full != start % length) { ^ 0; };
+  ^ 1;
+}
+
+!lfor_recon_weights_ok(prev_ts: int, lookup: int, next_ts: int) -> int {
+  wp = 0;
+  wn = 0;
+  ?(lfor_ts_ok(prev_ts) == 0) { ^ 0; };
+  ?(lfor_ts_ok(lookup) == 0) { ^ 0; };
+  ?(lfor_ts_ok(next_ts) == 0) { ^ 0; };
+  ?(lookup < prev_ts) { ^ 0; };
+  ?(next_ts < lookup) { ^ 0; };
+  ?(next_ts < prev_ts) { ^ 0; };
+  wp = lfor_w_prev(next_ts, lookup);
+  wn = lfor_w_next(lookup, prev_ts);
+  ?(wp > lfor_i64_max() - wn) { ^ 0; };
+  ?(wp + wn != next_ts - prev_ts) { ^ 0; };
+  ^ 1;
+}
+
+!lfor_recon_last_ok(created: int, lifetime: int) -> int {
+  last = 0;
+  ?(lfor_ts_ok(created) == 0) { ^ 0; };
+  ?(lfor_life_ok(lifetime) == 0) { ^ 0; };
+  last = lfor_last_update(created, lifetime);
+  ?(created > lfor_i64_max() - lifetime) { ^ 0; };
+  ?(last != created + lifetime) { ^ 0; };
+  ^ 1;
+}
+
+!lfor_test_suite() -> int {
+  ?(lfor_uses_bytes32() != 0) { ^ -1; };
+  ?(lfor_uses_uint256() != 0) { ^ -2; };
+  ?(lfor_uses_uint64() != 0) { ^ -3; };
+  ?(lfor_uses_uint40() != 0) { ^ -4; };
+  ?(lfor_uses_uint16() != 0) { ^ -5; };
+  ?(lfor_uses_uint24() != 0) { ^ -6; };
+  ?(lfor_uses_unchecked() != 0) { ^ -7; };
+  ?(lfor_uses_addmod() != 0) { ^ -8; };
+  ?(lfor_uses_block_timestamp() != 0) { ^ -9; };
+  ?(lfor_max_life() != 120) { ^ -10; };
+  ?(lfor_max_len() != 8) { ^ -11; };
+  ?(lfor_mask16() != 65535) { ^ -12; };
+  ?(lfor_mask8() != 255) { ^ -13; };
+  ?(lfor_id_ok(0) != 0) { ^ -14; };
+  ?(lfor_id_ok(1) != 1) { ^ -15; };
+  ?(lfor_id_ok(8) != 1) { ^ -16; };
+  ?(lfor_id_ok(9) != 0) { ^ -17; };
+  ?(lfor_slot(1) != 0) { ^ -18; };
+  ?(lfor_slot(4) != 3) { ^ -19; };
+  ?(lfor_next_id(1, 4) != 2) { ^ -20; };
+  ?(lfor_next_id(3, 4) != 4) { ^ -21; };
+  ?(lfor_next_id(4, 4) != 1) { ^ -22; };
+  ?(lfor_addmod(1, 0, 4) != 1) { ^ -23; };
+  ?(lfor_addmod(1, 1, 4) != 2) { ^ -24; };
+  ?(lfor_addmod(1, 3, 4) != 0) { ^ -25; };
+  ?(lfor_mid(0, 3) != 1) { ^ -26; };
+  ?(lfor_mid(0, 4) != 2) { ^ -27; };
+  ?(lfor_active_size(3, 3, 8) != 3) { ^ -28; };
+  ?(lfor_active_size(3, 8, 4) != 4) { ^ -29; };
+  ?(lfor_active_size(5, 8, 4) != 5) { ^ -30; };
+  ?(lfor_last_update(1000, 30) != 1030) { ^ -31; };
+  ?(lfor_age(1000, 1120) != 120) { ^ -32; };
+  ?(lfor_age(1000, 1121) != 121) { ^ -33; };
+  ?(lfor_should_roll(1000, 1120) != 0) { ^ -34; };
+  ?(lfor_should_roll(1000, 1121) != 1) { ^ -35; };
+  ?(lfor_too_old(100, 99) != 1) { ^ -36; };
+  ?(lfor_too_old(100, 100) != 0) { ^ -37; };
+  ?(lfor_too_old(100, 101) != 0) { ^ -38; };
+  ?(lfor_fresh(1030, 1030) != 1) { ^ -39; };
+  ?(lfor_fresh(1030, 1029) != 0) { ^ -40; };
+  ?(lfor_w_prev(1100, 1050) != 50) { ^ -41; };
+  ?(lfor_w_next(1050, 1000) != 50) { ^ -42; };
+  ?(lfor_grow_ok(4, 8) != 1) { ^ -43; };
+  ?(lfor_grow_ok(8, 8) != 0) { ^ -44; };
+  ?(lfor_grow_ok(8, 4) != 0) { ^ -45; };
+  ?(lfor_grow_fill(3, 8, 4) != 4) { ^ -46; };
+  ?(lfor_grow_fill(5, 8, 4) != 5) { ^ -47; };
+  ?(lfor_grow_fill(3, 3, 8) != 3) { ^ -48; };
+  ?(lfor_update_kind(1000, 30, 1030) != 0) { ^ -49; };
+  ?(lfor_update_kind(1000, 30, 1031) != 1) { ^ -50; };
+  ?(lfor_update_kind(1000, 30, 1121) != 2) { ^ -51; };
+  ?(lfor_update_id(1000, 30, 1030, 4, 4) != 4) { ^ -52; };
+  ?(lfor_update_id(1000, 30, 1031, 4, 4) != 4) { ^ -53; };
+  ?(lfor_update_id(1000, 30, 1121, 4, 4) != 1) { ^ -54; };
+  ?(lfor_update_id(1000, 30, 1121, 1, 4) != 2) { ^ -55; };
+  ?(lfor_recon_wrap_ok(1, 4) != 1) { ^ -56; };
+  ?(lfor_recon_wrap_ok(4, 4) != 1) { ^ -57; };
+  ?(lfor_recon_addmod_ok(1, 4) != 1) { ^ -58; };
+  ?(lfor_recon_addmod_ok(5, 4) != 1) { ^ -59; };
+  ?(lfor_recon_weights_ok(1000, 1050, 1100) != 1) { ^ -60; };
+  ?(lfor_recon_last_ok(1000, 30) != 1) { ^ -61; };
+  ?(lfor_id_ok(65535) != 0) { ^ -62; };
+  ?(lfor_id_ok(65536) != 0) { ^ -63; };
+  ?(lfor_len_ok(0) != 0) { ^ -64; };
+  ?(lfor_next_id(0, 4) != 0) { ^ -65; };
+  ?(lfor_addmod(1, 0, 0) != 0) { ^ -66; };
+  ?(lfor_life_ok(256) != 0) { ^ -67; };
+  ?(lfor_last_update(1000, 256) != 0) { ^ -68; };
+  ?(lfor_age(1000, 999) != 0) { ^ -69; };
+  ?(lfor_w_prev(1000, 1100) != 0) { ^ -70; };
+  ?(lfor_too_old(0 - 1, 100) != 0) { ^ -71; };
+  ?(lfor_next_id(1, 9) != 0) { ^ -72; };
+  ?(lfor_grow_ok(4, 9) != 0) { ^ -73; };
+  ?(lfor_update_kind(0 - 1, 30, 100) != 0) { ^ -74; };
+  ^ 1;
+}
+
+=ex{
+  lfor_uses_bytes32,
+  lfor_uses_uint256,
+  lfor_uses_uint64,
+  lfor_uses_uint40,
+  lfor_uses_uint16,
+  lfor_uses_uint24,
+  lfor_uses_unchecked,
+  lfor_uses_addmod,
+  lfor_uses_block_timestamp,
+  lfor_i64_max,
+  lfor_max_life,
+  lfor_max_len,
+  lfor_mask16,
+  lfor_mask8,
+  lfor_id_ok,
+  lfor_len_ok,
+  lfor_life_ok,
+  lfor_ts_ok,
+  lfor_slot,
+  lfor_next_id,
+  lfor_addmod,
+  lfor_mid,
+  lfor_active_size,
+  lfor_last_update,
+  lfor_age,
+  lfor_should_roll,
+  lfor_too_old,
+  lfor_fresh,
+  lfor_w_prev,
+  lfor_w_next,
+  lfor_grow_ok,
+  lfor_grow_fill,
+  lfor_update_kind,
+  lfor_update_id,
+  lfor_recon_wrap_ok,
+  lfor_recon_addmod_ok,
+  lfor_recon_weights_ok,
+  lfor_recon_last_ok,
+  lfor_test_suite
+}
