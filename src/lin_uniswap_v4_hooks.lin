@@ -1,0 +1,220 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_HOOKS{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/Hooks.sol"
+  usage="src/PoolManager.sol"
+  license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  hooks_sol_sha256="297d577998cdede64d48b47b12f15e4f442eea032fbb9676bb3c2f89da89b83c"
+  hooks_sol_blob="15e5a38cd9803c1213ab5de060c84473049f0116"
+  ihooks_sol_blob="5a44a9189012f176fb0702619de19336d42042d1"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_hooks_leftover"
+  note="Not mainnet uint160/address/uint24/IHooks/Yul call/abi.encodeCall. Specified leftover: 14 permission bits in the hook address leftover of ALL_HOOK_MASK=(1<<14)-1 and hasPermission=uint160(address)&flag!=0; is_valid leftover of isValidHookAddress (delta-return flags require the matching action flag; address(0) is valid iff fee is not DYNAMIC_FEE_FLAG equality leftover of isDynamicFee; nonzero address needs at least one flag or dynamic fee); validate leftover of validateHookPermissions (packed 14-bit expected == mask); should_call leftover of hasPermission && noSelfCall. Distinct from LPFeeLibrary leftover (dynamic-flag + override strip) and ProtocolFeeLibrary leftover (12+12 split + compose). Host uint160/address/uint24/IHooks/Yul call/abi.encodeCall/ParseBytes/CustomRevert are fail-closed. Upstream Solidity is not vendored."
+}
+
+!hk_uses_uint160() -> int {
+  ^ 0;
+}
+
+!hk_uses_address() -> int {
+  ^ 0;
+}
+
+!hk_uses_uint24() -> int {
+  ^ 0;
+}
+
+!hk_uses_ihooks() -> int {
+  ^ 0;
+}
+
+!hk_uses_call() -> int {
+  ^ 0;
+}
+
+!hk_uses_asm() -> int {
+  ^ 0;
+}
+
+!hk_all_mask() -> int {
+  ^ 16383;
+}
+
+!hk_dyn_flag() -> int {
+  ^ 8388608;
+}
+
+!hk_uint24_max() -> int {
+  ^ 16777215;
+}
+
+!hk_addr_ok(addr: int) -> int {
+  ?(addr < 0) { ^ 0; };
+  ^ 1;
+}
+
+!hk_fee_ok(fee: int) -> int {
+  ?(fee < 0) { ^ 0; };
+  ?(fee > 16777215) { ^ 0; };
+  ^ 1;
+}
+
+!hk_flag_ok(flag: int) -> int {
+  ?(flag <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!hk_mask(addr: int) -> int {
+  ?(hk_addr_ok(addr) == 0) { ^ 0; };
+  ^(addr & 16383);
+}
+
+!hk_has_perm(addr: int, flag: int) -> int {
+  ?(hk_addr_ok(addr) == 0) { ^ 0; };
+  ?(hk_flag_ok(flag) == 0) { ^ 0; };
+  ?( (addr & flag) != 0 ) { ^ 1; };
+  ^ 0;
+}
+
+!hk_is_dynamic(fee: int) -> int {
+  ?(hk_fee_ok(fee) == 0) { ^ 0; };
+  ?(fee == 8388608) { ^ 1; };
+  ^ 0;
+}
+
+!hk_is_valid(addr: int, fee: int) -> int {
+  dyn = 0;
+  ?(hk_addr_ok(addr) == 0) { ^ 0; };
+  ?(hk_fee_ok(fee) == 0) { ^ 0; };
+  ?(hk_has_perm(addr, 8) == 1) {
+    ?(hk_has_perm(addr, 128) == 0) { ^ 0; };
+  };
+  ?(hk_has_perm(addr, 4) == 1) {
+    ?(hk_has_perm(addr, 64) == 0) { ^ 0; };
+  };
+  ?(hk_has_perm(addr, 2) == 1) {
+    ?(hk_has_perm(addr, 1024) == 0) { ^ 0; };
+  };
+  ?(hk_has_perm(addr, 1) == 1) {
+    ?(hk_has_perm(addr, 256) == 0) { ^ 0; };
+  };
+  dyn = hk_is_dynamic(fee);
+  ?(addr == 0) {
+    ?(dyn == 1) { ^ 0; };
+    ^ 1;
+  };
+  ?(hk_mask(addr) > 0) { ^ 1; };
+  ?(dyn == 1) { ^ 1; };
+  ^ 0;
+}
+
+!hk_validate(addr: int, expected: int) -> int {
+  ?(hk_addr_ok(addr) == 0) { ^ 0; };
+  ?(hk_addr_ok(expected) == 0) { ^ 0; };
+  ?(expected > 16383) { ^ 0; };
+  ?(hk_mask(addr) != expected) { ^ 0; };
+  ^ 1;
+}
+
+!hk_should_call(addr: int, flag: int, sender: int) -> int {
+  ?(hk_addr_ok(addr) == 0) { ^ 0; };
+  ?(hk_addr_ok(sender) == 0) { ^ 0; };
+  ?(hk_flag_ok(flag) == 0) { ^ 0; };
+  ?(sender == addr) { ^ 0; };
+  ^ hk_has_perm(addr, flag);
+}
+
+!hk_recon() -> int {
+  ?(hk_has_perm(9216, 8192) != 1) { ^ 0; };
+  ?(hk_has_perm(9216, 1024) != 1) { ^ 0; };
+  ?(hk_has_perm(9216, 128) != 0) { ^ 0; };
+  ?(hk_is_valid(0, 0) != 1) { ^ 0; };
+  ?(hk_is_valid(0, 8388608) != 0) { ^ 0; };
+  ?(hk_is_valid(8, 0) != 0) { ^ 0; };
+  ?(hk_is_valid(136, 0) != 1) { ^ 0; };
+  ?(hk_validate(9216, 9216) != 1) { ^ 0; };
+  ?(hk_is_valid(16383, 0) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!hk_swap_gate() -> int {
+  ?(hk_is_valid(128, 0) != 1) { ^ 0; };
+  ?(hk_is_valid(64, 0) != 1) { ^ 0; };
+  ?(hk_is_valid(8, 0) != 0) { ^ 0; };
+  ?(hk_is_valid(136, 0) != 1) { ^ 0; };
+  ?(hk_is_valid(4, 0) != 0) { ^ 0; };
+  ?(hk_is_valid(68, 0) != 1) { ^ 0; };
+  ?(hk_should_call(128, 128, 0) != 1) { ^ 0; };
+  ?(hk_should_call(128, 128, 128) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!hk_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  ?(hk_uses_uint160() != 0) { ^ -1; };
+  ?(hk_uses_address() != 0) { ^ -2; };
+  ?(hk_uses_uint24() != 0) { ^ -3; };
+  ?(hk_uses_ihooks() != 0) { ^ -4; };
+  ?(hk_uses_call() != 0) { ^ -5; };
+  ?(hk_uses_asm() != 0) { ^ -6; };
+  ?(hk_has_perm(9216, 8192) != 1) { ^ -7; };
+  ?(hk_has_perm(9216, 1024) != 1) { ^ -8; };
+  ?(hk_has_perm(9216, 128) != 0) { ^ -9; };
+  ?(hk_is_valid(0, 0) != 1) { ^ -10; };
+  ?(hk_is_valid(0, 8388608) != 0) { ^ -11; };
+  ?(hk_is_valid(9216, 0) != 1) { ^ -12; };
+  ?(hk_is_valid(16384, 0) != 0) { ^ -13; };
+  ?(hk_is_valid(16384, 8388608) != 1) { ^ -14; };
+  ?(hk_is_valid(8, 0) != 0) { ^ -15; };
+  ?(hk_is_valid(136, 0) != 1) { ^ -16; };
+  ?(hk_is_valid(4, 0) != 0) { ^ -17; };
+  ?(hk_is_valid(68, 0) != 1) { ^ -18; };
+  ?(hk_is_valid(2, 0) != 0) { ^ -19; };
+  ?(hk_is_valid(1026, 0) != 1) { ^ -20; };
+  ?(hk_is_valid(1, 0) != 0) { ^ -21; };
+  ?(hk_is_valid(257, 0) != 1) { ^ -22; };
+  ?(hk_validate(9216, 9216) != 1) { ^ -23; };
+  ?(hk_validate(9216, 8192) != 0) { ^ -24; };
+  ?(hk_is_valid(16383, 0) != 1) { ^ -25; };
+  ?(hk_should_call(9216, 8192, 0) != 1) { ^ -26; };
+  ?(hk_should_call(9216, 8192, 9216) != 0) { ^ -27; };
+  ?(hk_is_valid(wad, 0) != 0) { ^ -28; };
+  ?(hk_is_valid(wad, 8388608) != 1) { ^ -29; };
+  ?(hk_fee_ok(wad) != 0) { ^ -30; };
+  ?(hk_addr_ok(0 - 1) != 0) { ^ -31; };
+  ?(hk_is_dynamic(8388608) != 1) { ^ -32; };
+  ?(hk_is_dynamic(8388609) != 0) { ^ -33; };
+  ?(hk_recon() != 1) { ^ -34; };
+  ?(hk_swap_gate() != 1) { ^ -35; };
+  ?(hk_mask(9216) != 9216) { ^ -36; };
+  ?(hk_has_perm(0, 8192) != 0) { ^ -37; };
+  ^ 1;
+}
+
+=ex{
+  hk_uses_uint160,
+  hk_uses_address,
+  hk_uses_uint24,
+  hk_uses_ihooks,
+  hk_uses_call,
+  hk_uses_asm,
+  hk_all_mask,
+  hk_dyn_flag,
+  hk_uint24_max,
+  hk_addr_ok,
+  hk_fee_ok,
+  hk_flag_ok,
+  hk_mask,
+  hk_has_perm,
+  hk_is_dynamic,
+  hk_is_valid,
+  hk_validate,
+  hk_should_call,
+  hk_recon,
+  hk_swap_gate,
+  hk_test_suite
+}

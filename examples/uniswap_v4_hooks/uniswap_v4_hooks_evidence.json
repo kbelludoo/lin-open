@@ -1,0 +1,236 @@
+{
+  "schema": "LIN_UNISWAP_V4_HOOKS_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked 14-bit hook leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Hooks.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=15e5a38cd9803c1213ab5de060c84473049f0116"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Hooks.sol + IHooks.sol + PoolManager.sol: ALL_HOOK_MASK, hasPermission, isValidHookAddress, validateHookPermissions (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Hooks.sol",
+      "note": "15e5a38cd9803c1213ab5de060c84473049f0116"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_hooks.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "hk_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint160 / address / uint24 / IHooks / encodeCall",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_shl",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "33/33 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "33/33 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "hooks leftover: has_perm(0x2400, beforeInit)=1 leftover of comment bits; afterAdd=1; beforeSwap=0; is_valid(0,static)=1; zero+dynamic=0 leftover of address(0) cannot be dynamic; 0x2400 holds; no-flag static=0; no-flag dynamic=1; BEFORE_SWAP_DELTA without BEFORE_SWAP=0; pairing 136 holds; validate exact=1 mismatch=0 leftover of HookAddressNotValid; ALL_HOOK_MASK valid; should_call noSelfCall skip; WAD address static=0 dynamic=1 leftover of mask=0; recon and swap_gate hold; I64MIN addr fail-closes leftover of uint160 address",
+      "note": "golden=(1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Hooks leftover (not TVL): the 14 permission bits in the hook address are the gate PoolManager uses on every initialize/swap/modifyLiquidity/donate. Independent C11, __int128, Python bigint and lin_c0 recompute leftover 0x2400 beforeInit+afterAdd=1, address(0)+dynamic=0, delta-without-action=0, ALL_HOOK_MASK valid, and I64MIN addr=0.",
+      "note": "unit=hooks leftover beforeInit=1 zero_dyn=0 delta_orphan=0 all14=1"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes hook address leftover and fee as arguments (no host IHooks / uint160)",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "address host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT24",
+      "status": "PASS",
+      "description": "uint24 host widths are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-IHOOKS",
+      "status": "PASS",
+      "description": "IHooks host types are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CALL",
+      "status": "PASS",
+      "description": "Yul call / abi.encodeCall are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASM",
+      "status": "PASS",
+      "description": "host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / address / uint24 / IHooks / encodeCall / __int128 / overflow builtin / wrapping_shl (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-IHOOKS",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes IHooks / abi.encodeCall (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_hooks_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint160/address/uint24/IHooks/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Hooks.sol",
+    "usage": "src/PoolManager.sol",
+    "interfaces": "src/interfaces/IHooks.sol",
+    "constants": "Hooks leftover 14 permission bits leftover of ALL_HOOK_MASK; has_perm leftover of hasPermission; is_valid leftover of isValidHookAddress delta-return pairing + address(0) vs DYNAMIC_FEE_FLAG equality; validate leftover of validateHookPermissions; host uint160/address/uint24/IHooks/Yul call/abi.encodeCall not executed",
+    "git_blob_sha": "15e5a38cd9803c1213ab5de060c84473049f0116",
+    "ihooks_blob_sha": "5a44a9189012f176fb0702619de19336d42042d1",
+    "file_sha256": "297d577998cdede64d48b47b12f15e4f442eea032fbb9676bb3c2f89da89b83c",
+    "license": "MIT (Hooks.sol, IHooks.sol, PoolManager.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_hooks.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_hooks_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_hooks_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "has_perm_before_init": 1,
+    "has_perm_after_add": 1,
+    "has_perm_before_swap": 0,
+    "is_valid_zero_static": 1,
+    "is_valid_zero_dynamic": 0,
+    "is_valid_0x2400": 1,
+    "is_valid_noflag_static": 0,
+    "is_valid_noflag_dynamic": 1,
+    "is_valid_delta_orphan": 0,
+    "is_valid_delta_paired": 1,
+    "validate_exact": 1,
+    "validate_mismatch": 0,
+    "is_valid_all14": 1,
+    "should_call": 1,
+    "should_call_self": 0,
+    "is_valid_wad_static": 0,
+    "is_valid_wad_dynamic": 1,
+    "recon": 1,
+    "swap_gate": 1,
+    "is_valid_i64min": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-hooks",
+  "clone_lin_head": "51e89c69e68e2ecbab97f54930c0ce78d2f6dd9e",
+  "clone_lin_lin_commit": "51e89c69e68e2ecbab97f54930c0ce78d2f6dd9e",
+  "clone_lin_lin_blob": "cca56257cf7efb5a1d06950f2a325e0685111a0e",
+  "clone_lin_c_blob": "f04eb4d3f9786a79c08e97bf6c75676a0eb45e94"
+}
