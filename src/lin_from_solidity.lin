@@ -46,6 +46,10 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "int256") > 0 || rg_count_lit(body, "int256") > 0) { ^"REJ_SOLIDITY_INT256" };
+  ?(rg_count_lit(sig, "int128") > 0 || rg_count_lit(body, "int128") > 0) { ^"REJ_SOLIDITY_INT128" };
+  ?(rg_count_lit(body, "toInt128") > 0) { ^"REJ_SOLIDITY_SAFECAST" };
+  ?(rg_count_lit(body, "signextend") > 0) { ^"REJ_SOLIDITY_SIGNEXTEND" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +68,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_delta = "function add(int256 a, int256 b) internal pure returns (int256)";
+  body_delta = "int256 res0; int256 res1; assembly { let a0 := sar(128, a) let a1 := signextend(15, a) res0 := add(a0, b0) res1 := add(a1, b1) } return toBalanceDelta(res0.toInt128(), res1.toInt128());";
+  r4 = sol_reason(sig_delta, body_delta);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_wide = "function amount0(int256 balanceDelta) internal pure returns (int128)";
+  body_wide = "return int128(balanceDelta);";
+  r5 = sol_reason(sig_wide, body_wide);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 

@@ -1,0 +1,225 @@
+{
+  "schema": "LIN_UNISWAP_V4_BALANCEDELTA_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 signed pair pack + add/sub leftover agrees with __int128 add fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core BalanceDelta.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=4dca00e0bab69e1620830bdd7fcff1d284bfd6a8"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned BalanceDelta.sol: toBalanceDelta/add/sub/amount0/amount1, int256/int128/assembly/sar/signextend/toInt128 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of BalanceDelta.sol",
+      "note": "4dca00e0bab69e1620830bdd7fcff1d284bfd6a8"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_balancedelta.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "bd_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects int256 / int128 / toInt128 / signextend",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_add",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "51/51 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "51/51 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "balancedelta leftover: pack(1,2)=65538 unpacks 1|2; pack(1,-2)=131070 unpacks 1|-2; pack(-1,2)=4294901762; add (1000,-400)+(0,500)=(1000,100) pack=65536100; sub to ZERO; swap (-1000,997)+(1000,-997)=0; reconstruction identities hold; WAD / I16MAX+1 / I16MIN-1 fail-close",
+      "note": "golden=(65538, 1, 2, 131070, 1, -2, 4294901762, 65536100, 1000, 100, 0, 0, 1, 1, 0, 0, 0, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 two-token delta leftover (not TVL): BalanceDelta is the packed signed (amount0,amount1) every v4 swap/modifyLiquidity returns. Independent C11, __int128, Python bigint and lin_c0 recompute pack(1,2)=65538, credit/debt add (1000,100), swap net-zero 0.",
+      "note": "unit=delta_leftover pack=65538 add_pack=65536100 swap_zero=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes amount0/amount1 as arguments (no Yul pack or SafeCast)",
+      "note": ""
+    },
+    {
+      "id": "NO-INT256",
+      "status": "PASS",
+      "description": "int256 host deltas are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 host deltas are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ASM",
+      "status": "PASS",
+      "description": "Yul assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SAR",
+      "status": "PASS",
+      "description": "Yul sar is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Yul signextend is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int256 / int128 / toInt128 / __int128 / wrapping_add (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close int256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-SIGNEXTEND",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes signextend (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_balancedelta_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host int256/Yul/SafeCast/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/types/BalanceDelta.sol",
+    "constants": "BalanceDelta leftover 16+16 two's-complement pack leftover of or(shl(128,a0),and(MASK128,a1)); checked signed component add/sub leftover of add/sub; host Yul/int256/int128/SafeCast/sar/signextend not executed",
+    "git_blob_sha": "4dca00e0bab69e1620830bdd7fcff1d284bfd6a8",
+    "file_sha256": "320d9c13dec135c3903729e66d3a1040fe86d537a7ee53728915012ca183af32",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_balancedelta.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_balancedelta_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_balancedelta_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "pack_1_2": 65538,
+    "unpack_amount0": 1,
+    "unpack_amount1": 2,
+    "pack_1_neg2": 131070,
+    "unpack_neg_amount0": 1,
+    "unpack_neg_amount1": -2,
+    "pack_neg1_2": 4294901762,
+    "add_pack_65536100": 65536100,
+    "add_a0_1000": 1000,
+    "add_a1_100": 100,
+    "sub_zero": 0,
+    "swap_net_zero": 0,
+    "recon_pack": 1,
+    "recon_add_sub": 1,
+    "wad_fail": 0,
+    "i16max_plus1_fail": 0,
+    "i16min_minus1_fail": 0,
+    "zero_delta": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-balancedelta",
+  "clone_lin_head": "60793f7c77fedf1f4314f3607299c68abb33515c",
+  "clone_lin_lin_commit": "60793f7c77fedf1f4314f3607299c68abb33515c",
+  "clone_lin_lin_blob": "28dbcd90cf2c1625bdb13481ea6fbc11afcead7c",
+  "clone_lin_c_blob": "9957f6189c3c3d8797b24c0a54de806a31563c57"
+}
