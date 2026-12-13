@@ -1,0 +1,229 @@
+{
+  "schema": "LIN_UNISWAP_V4_INITIALIZE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked initialize leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol + Slot0.sol + TickMath.sol: initialize, PoolAlreadyInitialized, wrap(0), getTickAtSqrtPrice (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_initialize.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ini_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint160 / uint24 / int24 / bytes32 / Slot0.wrap",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / asm! / wrapping_shl",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "34/34 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "34/34 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "initialize leftover: already(0)=0 already(256)=1 leftover of PoolAlreadyInitialized; not_init(0)=1 check(0)=0 leftover of PoolNotInitialized; tick_at(256)=0 leftover of 1.0=256 leftover of 2^96; tick_at(257)=1 / (255)=-1 / (240)=-16 / (272)=16 leftover of getTickAtSqrtPrice; init_slot(0,256,3000)=844424930131968256 leftover of wrap(0)+setSqrt+setTick+setLpFee protocol=0; set_protocol(256,slot,1000)=844429225099264256 leftover of Slot0 pack(256,0,1000,3000) 0.1% protocol + 0.30% lp; second init fail-closes; WAD/lp>32767/price=0 fail-close leftover of uint160/15-bit lp/MIN_SQRT; recon and swap_gate hold",
+      "note": "golden=(0, 1, 1, 0, 1, 0, 1, -1, -16, 16, 844424930131968256, 844424930132033793, 844424934426870015, 0, 0, 0, 844429225099264256, 0, 140737488355328256, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.initialize leftover (not TVL): this is the pool birth function PoolManager.initialize uses to write Slot0 from wrap(0). Independent C11, __int128, Python bigint and lin_c0 recompute leftover init_slot(0,256,3000)=844424930131968256 unpacking 256|0|0|3000 leftover of 1.0 + 0.30% lp + protocol 0, and set_protocol 1000 matches Slot0 leftover pack(256,0,1000,3000).",
+      "note": "unit=initialize leftover init_slot(0,256,3000)=844424930131968256 already/not_init gates"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes before-sqrt, price and lpFee as arguments (no host uint160 / Slot0.wrap)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 wrap is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-WRAP",
+      "status": "PASS",
+      "description": "Slot0.wrap host constructor is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / uint24 / int24 / bytes32 / wrap / __int128 / overflow builtin / wrapping_shl (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint160 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "TR-WRAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes Slot0.wrap / bytes32 (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_initialize_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint160/Slot0.wrap/bytes32 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "slot0": "src/types/Slot0.sol",
+    "tickmath": "src/libraries/TickMath.sol",
+    "usage": "src/libraries/Pool.sol initialize",
+    "note": "initialize leftover already=PoolAlreadyInitialized, not_init=PoolNotInitialized, tick_at leftover of getTickAtSqrtPrice at ONE=256 leftover of 2^96, wrap0+setSqrt+setTick+setLpFee protocol=0; host uint160/uint24/int24/bytes32/Yul Slot0 wrap not executed",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "slot0_blob_sha": "bd440d586a20ff483c0fcf93a04fb4794e54d10e",
+    "tickmath_blob_sha": "e5dc4adca2983dae7cd159dcd321477973656104",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "slot0_sha256": "378b45486644dc7e49726358e83d0e2fffdaee088d18cac1a3df00d02c3635b4",
+    "tickmath_sha256": "272d4f6d3ff9ae33596ebcdb84a71a3c2d4542ae8fb5c88ddf1aca8043f5d06b",
+    "license": "BUSL-1.1 (Pool.sol) / MIT (Slot0.sol TickMath.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_initialize.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_initialize_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_initialize_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "already_0": 0,
+    "already_256": 1,
+    "not_init_0": 1,
+    "check_0": 0,
+    "check_256": 1,
+    "tick_at_256": 0,
+    "tick_at_257": 1,
+    "tick_at_255": -1,
+    "tick_at_240": -16,
+    "tick_at_272": 16,
+    "init_slot_one": 844424930131968256,
+    "init_slot_tick1": 844424930132033793,
+    "init_slot_tickn1": 844424934426870015,
+    "init_slot_already": 0,
+    "init_slot_wad": 0,
+    "init_slot_lp_overflow": 0,
+    "set_protocol_1000": 844429225099264256,
+    "set_protocol_not_init": 0,
+    "set_lp_500": 140737488355328256,
+    "recon": 1,
+    "swap_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-initialize",
+  "clone_lin_head": "b6b63d7fdd0a7f143f3919b629b4bcaf8b7345b1",
+  "clone_lin_lin_commit": "b6b63d7fdd0a7f143f3919b629b4bcaf8b7345b1",
+  "clone_lin_lin_blob": "2df14e43eb7272ccd20471658882763612a6b803",
+  "clone_lin_c_blob": "39d925f30edf9080d73ca83ed07b7b44d6c26547"
+}

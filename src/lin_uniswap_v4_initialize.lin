@@ -1,0 +1,334 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_INITIALIZE{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/Pool.sol"
+  slot0="src/types/Slot0.sol"
+  tickmath="src/libraries/TickMath.sol"
+  usage="src/libraries/Pool.sol initialize checkPoolInitialized setProtocolFee setLPFee"
+  license="BUSL-1.1 (Pool.sol) / MIT (Slot0.sol TickMath.sol)"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  pool_sol_sha256="59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e"
+  pool_sol_blob="65a77a20344b700c200ea4d81e1dca050cc5a647"
+  slot0_sol_sha256="378b45486644dc7e49726358e83d0e2fffdaee088d18cac1a3df00d02c3635b4"
+  slot0_sol_blob="bd440d586a20ff483c0fcf93a04fb4794e54d10e"
+  tickmath_sol_sha256="272d4f6d3ff9ae33596ebcdb84a71a3c2d4542ae8fb5c88ddf1aca8043f5d06b"
+  tickmath_sol_blob="e5dc4adca2983dae7cd159dcd321477973656104"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_Pool_initialize_leftover"
+  note="Not mainnet uint160/uint24/int24/bytes32/Yul Slot0 wrap/TickMath Q64.96. Specified leftover: already leftover of PoolAlreadyInitialized (sqrtPrice!=0); not_init leftover of PoolNotInitialized (sqrtPrice==0); tick_at leftover of TickMath.getTickAtSqrtPrice at uint16-scale ONE=256 leftover of 2^96; wrap0 leftover of Slot0.wrap(bytes32(0)); init_slot leftover of wrap(0).setSqrtPriceX96.setTick.setLpFee with protocolFee=0; set_protocol leftover of setProtocolFee after checkPoolInitialized. Distinct from Slot0 leftover (pack/unpack/setters), TickMath leftover (Q16 magic table |tick|<=16), updateTick leftover, donate leftover, and tickliq leftover. Host Yul, uint160, uint24, int24, bytes32, Slot0.wrap and CustomRevert are fail-closed. Upstream Solidity is not vendored."
+}
+
+!ini_uses_uint160() -> int {
+  ^ 0;
+}
+
+!ini_uses_uint24() -> int {
+  ^ 0;
+}
+
+!ini_uses_int24() -> int {
+  ^ 0;
+}
+
+!ini_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!ini_uses_yul() -> int {
+  ^ 0;
+}
+
+!ini_uses_wrap() -> int {
+  ^ 0;
+}
+
+!ini_one() -> int {
+  ^ 256;
+}
+
+!ini_lp_max() -> int {
+  ^ 32767;
+}
+
+!ini_pow16() -> int {
+  ^ 65536;
+}
+
+!ini_pow32() -> int {
+  ^ 4294967296;
+}
+
+!ini_pow48() -> int {
+  ^ 281474976710656;
+}
+
+!ini_already(before: int) -> int {
+  ?(before == 0) { ^ 0; };
+  ^ 1;
+}
+
+!ini_not_init(before: int) -> int {
+  ?(before == 0) { ^ 1; };
+  ^ 0;
+}
+
+!ini_check(before: int) -> int {
+  ?(before == 0) { ^ 0; };
+  ^ 1;
+}
+
+!ini_lp_ok(lp: int) -> int {
+  ?(lp < 0) { ^ 0; };
+  ?(lp > 32767) { ^ 0; };
+  ^ 1;
+}
+
+!ini_tick_at_ok(price: int) -> int {
+  ?(price == 256) { ^ 1; };
+  ?(price == 257) { ^ 1; };
+  ?(price == 255) { ^ 1; };
+  ?(price == 240) { ^ 1; };
+  ?(price == 272) { ^ 1; };
+  ^ 0;
+}
+
+!ini_tick_at(price: int) -> int {
+  ?(ini_tick_at_ok(price) == 0) { ^ 0; };
+  ?(price == 256) { ^ 0; };
+  ?(price == 257) { ^ 1; };
+  ?(price == 255) { ^ 0 - 1; };
+  ?(price == 240) { ^ 0 - 16; };
+  ?(price == 272) { ^ 16; };
+  ^ 0;
+}
+
+!ini_pack_ok(sp: int, t: int, lp: int) -> int {
+  ?(sp < 0) { ^ 0; };
+  ?(sp > 65535) { ^ 0; };
+  ?(t < (0 - 32768)) { ^ 0; };
+  ?(t > 32767) { ^ 0; };
+  ?(ini_lp_ok(lp) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!ini_pack(sp: int, t: int, lp: int) -> int {
+  tu = 0;
+  ?(ini_pack_ok(sp, t, lp) == 0) { ^ 0; };
+  ?(t >= 0) { tu = t; } : { tu = t + 65536; };
+  ^ sp + (tu * 65536) + (lp * 281474976710656);
+}
+
+!ini_unpack_ok(slot: int) -> int {
+  ?(slot < 0) { ^ 0; };
+  ^ 1;
+}
+
+!ini_sqrt(slot: int) -> int {
+  ?(ini_unpack_ok(slot) == 0) { ^ 0; };
+  ^ slot - ((slot / 65536) * 65536);
+}
+
+!ini_tick(slot: int) -> int {
+  u = 0;
+  ?(ini_unpack_ok(slot) == 0) { ^ 0; };
+  u = (slot / 65536) - ((slot / 4294967296) * 65536);
+  ?(u < 32768) { ^ u; };
+  ^ u - 65536;
+}
+
+!ini_protocol(slot: int) -> int {
+  ?(ini_unpack_ok(slot) == 0) { ^ 0; };
+  ^ (slot / 4294967296) - ((slot / 281474976710656) * 65536);
+}
+
+!ini_lp(slot: int) -> int {
+  ?(ini_unpack_ok(slot) == 0) { ^ 0; };
+  ^ slot / 281474976710656;
+}
+
+!ini_init_ok(before: int, price: int, lp: int) -> int {
+  t = 0;
+  ?(ini_already(before) == 1) { ^ 0; };
+  ?(ini_tick_at_ok(price) == 0) { ^ 0; };
+  ?(ini_lp_ok(lp) == 0) { ^ 0; };
+  t = ini_tick_at(price);
+  ?(ini_pack_ok(price, t, lp) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!ini_init_slot(before: int, price: int, lp: int) -> int {
+  t = 0;
+  ?(ini_init_ok(before, price, lp) == 0) { ^ 0; };
+  t = ini_tick_at(price);
+  ^ ini_pack(price, t, lp);
+}
+
+!ini_init_tick(before: int, price: int, lp: int) -> int {
+  ?(ini_init_ok(before, price, lp) == 0) { ^ 0; };
+  ^ ini_tick_at(price);
+}
+
+!ini_pf_ok(pf: int) -> int {
+  ?(pf < 0) { ^ 0; };
+  ?(pf > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!ini_set_protocol(before: int, slot: int, pf: int) -> int {
+  old = 0;
+  ?(ini_check(before) == 0) { ^ 0; };
+  ?(ini_unpack_ok(slot) == 0) { ^ 0; };
+  ?(ini_pf_ok(pf) == 0) { ^ 0; };
+  old = ini_protocol(slot);
+  ^ (slot - (old * 4294967296)) + (pf * 4294967296);
+}
+
+!ini_set_lp(before: int, slot: int, lp: int) -> int {
+  old = 0;
+  ?(ini_check(before) == 0) { ^ 0; };
+  ?(ini_unpack_ok(slot) == 0) { ^ 0; };
+  ?(ini_lp_ok(lp) == 0) { ^ 0; };
+  old = ini_lp(slot);
+  ^ (slot - (old * 281474976710656)) + (lp * 281474976710656);
+}
+
+!ini_recon() -> int {
+  s = 0;
+  n = 0;
+  ?(ini_init_ok(0, 256, 3000) != 1) { ^ 0; };
+  s = ini_init_slot(0, 256, 3000);
+  ?(ini_sqrt(s) != 256) { ^ 0; };
+  ?(ini_tick(s) != 0) { ^ 0; };
+  ?(ini_protocol(s) != 0) { ^ 0; };
+  ?(ini_lp(s) != 3000) { ^ 0; };
+  ?(ini_init_tick(0, 256, 3000) != 0) { ^ 0; };
+  n = ini_set_protocol(256, s, 1000);
+  ?(n != 844429225099264256) { ^ 0; };
+  ?(ini_protocol(n) != 1000) { ^ 0; };
+  ?(ini_sqrt(n) != 256) { ^ 0; };
+  ?(ini_lp(n) != 3000) { ^ 0; };
+  ?(ini_already(256) != 1) { ^ 0; };
+  ?(ini_init_slot(256, 256, 3000) != 0) { ^ 0; };
+  ?(ini_check(0) != 0) { ^ 0; };
+  ?(ini_not_init(0) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!ini_swap_gate() -> int {
+  s = 0;
+  ?(ini_check(0) != 0) { ^ 0; };
+  ?(ini_not_init(0) != 1) { ^ 0; };
+  s = ini_init_slot(0, 256, 3000);
+  ?(ini_sqrt(s) != 256) { ^ 0; };
+  ?(ini_check(256) != 1) { ^ 0; };
+  ?(ini_already(256) != 1) { ^ 0; };
+  ?(ini_init_ok(256, 256, 3000) != 0) { ^ 0; };
+  ?(ini_set_protocol(0, s, 1000) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!ini_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  s = 0;
+  n = 0;
+  ?(ini_uses_uint160() != 0) { ^ -1; };
+  ?(ini_uses_uint24() != 0) { ^ -2; };
+  ?(ini_uses_int24() != 0) { ^ -3; };
+  ?(ini_uses_bytes32() != 0) { ^ -4; };
+  ?(ini_uses_yul() != 0) { ^ -5; };
+  ?(ini_uses_wrap() != 0) { ^ -6; };
+  ?(ini_one() != 256) { ^ -7; };
+  ?(ini_lp_max() != 32767) { ^ -8; };
+  ?(ini_pow16() != 65536) { ^ -9; };
+  ?(ini_pow32() != 4294967296) { ^ -10; };
+  ?(ini_pow48() != 281474976710656) { ^ -11; };
+  ?(ini_already(0) != 0) { ^ -12; };
+  ?(ini_already(256) != 1) { ^ -13; };
+  ?(ini_not_init(0) != 1) { ^ -14; };
+  ?(ini_not_init(256) != 0) { ^ -15; };
+  ?(ini_check(0) != 0) { ^ -16; };
+  ?(ini_check(256) != 1) { ^ -17; };
+  ?(ini_tick_at(256) != 0) { ^ -18; };
+  ?(ini_tick_at(257) != 1) { ^ -19; };
+  ?(ini_tick_at(255) != (0 - 1)) { ^ -20; };
+  ?(ini_tick_at(240) != (0 - 16)) { ^ -21; };
+  ?(ini_tick_at(272) != 16) { ^ -22; };
+  ?(ini_tick_at_ok(65536) != 0) { ^ -23; };
+  ?(ini_tick_at_ok(0) != 0) { ^ -24; };
+  ?(ini_tick_at_ok(wad) != 0) { ^ -25; };
+  s = ini_init_slot(0, 256, 3000);
+  ?(s != 844424930131968256) { ^ -26; };
+  ?(ini_sqrt(s) != 256) { ^ -27; };
+  ?(ini_tick(s) != 0) { ^ -28; };
+  ?(ini_protocol(s) != 0) { ^ -29; };
+  ?(ini_lp(s) != 3000) { ^ -30; };
+  ?(ini_init_tick(0, 256, 3000) != 0) { ^ -31; };
+  ?(ini_init_slot(0, 257, 3000) != 844424930132033793) { ^ -32; };
+  ?(ini_init_tick(0, 257, 3000) != 1) { ^ -33; };
+  ?(ini_init_slot(0, 255, 3000) != 844424934426870015) { ^ -34; };
+  ?(ini_init_tick(0, 255, 3000) != (0 - 1)) { ^ -35; };
+  ?(ini_init_slot(0, 240, 3000) != 844424934425886960) { ^ -36; };
+  ?(ini_init_slot(0, 272, 3000) != 844424930133016848) { ^ -37; };
+  ?(ini_init_slot(0, 256, 0) != 256) { ^ -38; };
+  ?(ini_init_slot(256, 256, 3000) != 0) { ^ -39; };
+  ?(ini_init_ok(256, 256, 3000) != 0) { ^ -40; };
+  ?(ini_init_slot(0, wad, 3000) != 0) { ^ -41; };
+  ?(ini_init_slot(0, 256, 32768) != 0) { ^ -42; };
+  ?(ini_init_slot(0, 0, 3000) != 0) { ^ -43; };
+  n = ini_set_protocol(256, s, 1000);
+  ?(n != 844429225099264256) { ^ -44; };
+  ?(ini_protocol(n) != 1000) { ^ -45; };
+  ?(ini_set_protocol(0, s, 1000) != 0) { ^ -46; };
+  n = ini_set_lp(256, s, 500);
+  ?(n != 140737488355328256) { ^ -47; };
+  ?(ini_lp(n) != 500) { ^ -48; };
+  ?(ini_set_lp(0, s, 500) != 0) { ^ -49; };
+  ?(ini_init_ok(0, minv, 3000) != 0) { ^ -50; };
+  ?(ini_lp_ok(0 - 1) != 0) { ^ -51; };
+  ?(ini_recon() != 1) { ^ -52; };
+  ?(ini_swap_gate() != 1) { ^ -53; };
+  ?(ini_pack(256, 0, 3000) != 844424930131968256) { ^ -54; };
+  ^ 1;
+}
+
+=ex{
+  ini_uses_uint160,
+  ini_uses_uint24,
+  ini_uses_int24,
+  ini_uses_bytes32,
+  ini_uses_yul,
+  ini_uses_wrap,
+  ini_one,
+  ini_lp_max,
+  ini_pow16,
+  ini_pow32,
+  ini_pow48,
+  ini_already,
+  ini_not_init,
+  ini_check,
+  ini_lp_ok,
+  ini_tick_at_ok,
+  ini_tick_at,
+  ini_pack_ok,
+  ini_pack,
+  ini_unpack_ok,
+  ini_sqrt,
+  ini_tick,
+  ini_protocol,
+  ini_lp,
+  ini_init_ok,
+  ini_init_slot,
+  ini_init_tick,
+  ini_pf_ok,
+  ini_set_protocol,
+  ini_set_lp,
+  ini_recon,
+  ini_swap_gate,
+  ini_test_suite
+}
