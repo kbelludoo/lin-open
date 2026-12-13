@@ -1,0 +1,339 @@
+@LIN:L1c:0.2
+@LFJ_U128X128{
+  version=1
+  repo="lfj-gg/joe-v2"
+  source="src/libraries/math/Uint128x128Math.sol"
+  constants="src/libraries/Constants.sol"
+  bitmath="src/libraries/math/BitMath.sol"
+  license="MIT"
+  commit="067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73"
+  u128x128_sol_sha256="c092f230ef4b13b95ac115701015ecc8eb9be08ab72091eebaedb23768fc2161"
+  u128x128_sol_blob="bca6954178ca75ab3f9d8dae0674bd25d4a707af"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_lfj_uint128x128math_q16_binary_raise_and_exact_blog"
+  note="Not mainnet uint256/uint128/int256/unchecked/Yul assembly Q128.128 parity. Not host libm pow/log2, BitMath.mostSignificantBit, LOG_SCALE=2^127, 129.127 conversion, invert via type(uint256).max, or absY<0x100000. Specified leftover: Q16 SCALE=65536 SCALE_OFFSET=16 LOG_OFFSET=15 YMAX=8, binary-exponent raise leftover of pow, exact-power-of-two blog leftover of log2. Distinct from PriceHelper leftover (decimal conversion + floor getIdFromPrice), BinHelper leftover (geometric getPriceFromId plus constant-sum L), OracleHelper leftover, PairParameterHelper leftover, FeeHelper leftover, TreeMath leftover, Encoded leftover, SampleMath leftover, PackedUint128Math leftover. Upstream Solidity is not vendored."
+}
+
+!lfx_uses_uint256() -> int {
+  ^ 0;
+}
+
+!lfx_uses_uint128() -> int {
+  ^ 0;
+}
+
+!lfx_uses_int256() -> int {
+  ^ 0;
+}
+
+!lfx_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!lfx_uses_asm() -> int {
+  ^ 0;
+}
+
+!lfx_uses_host_pow() -> int {
+  ^ 0;
+}
+
+!lfx_uses_host_log2() -> int {
+  ^ 0;
+}
+
+!lfx_uses_bitmath() -> int {
+  ^ 0;
+}
+
+!lfx_uses_u256_invert() -> int {
+  ^ 0;
+}
+
+!lfx_i64_max() -> int {
+  ^ 9223372036854775807;
+}
+
+!lfx_scale() -> int {
+  ^ 65536;
+}
+
+!lfx_scale_off() -> int {
+  ^ 16;
+}
+
+!lfx_log_off() -> int {
+  ^ 15;
+}
+
+!lfx_ymax() -> int {
+  ^ 8;
+}
+
+!lfx_xmax() -> int {
+  ^ 16777216;
+}
+
+!lfx_two() -> int {
+  ^ 131072;
+}
+
+!lfx_half() -> int {
+  ^ 32768;
+}
+
+!lfx_absy_host() -> int {
+  ^ 1048576;
+}
+
+!lfx_x_ok(x: int) -> int {
+  ?(x <= 0) { ^ 0; };
+  ?(x > lfx_xmax()) { ^ 0; };
+  ^ 1;
+}
+
+!lfx_y_ok(y: int) -> int {
+  ?(y < 0 - lfx_ymax()) { ^ 0; };
+  ?(y > lfx_ymax()) { ^ 0; };
+  ^ 1;
+}
+
+!lfx_qmul(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b <= 0) { ^ 0; };
+  ?(a > lfx_i64_max() / b) { ^ 0; };
+  ^ (a * b) / lfx_scale();
+}
+
+!lfx_qdiv(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b <= 0) { ^ 0; };
+  ?(a > lfx_i64_max() / lfx_scale()) { ^ 0; };
+  ^ (a * lfx_scale()) / b;
+}
+
+!lfx_qdiv_rem(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b <= 0) { ^ 0; };
+  ?(a > lfx_i64_max() / lfx_scale()) { ^ 0; };
+  ^ (a * lfx_scale()) % b;
+}
+
+!lfx_raise(x: int, y: int) -> int {
+  absy = 0;
+  invert = 0;
+  result = 0;
+  base = 0;
+  expn = 0;
+  ?(y == 0) { ^ lfx_scale(); };
+  ?(lfx_x_ok(x) == 0) { ^ 0; };
+  ?(lfx_y_ok(y) == 0) { ^ 0; };
+  invert = 0;
+  absy = y;
+  ?(y < 0) {
+    invert = 1;
+    absy = 0 - y;
+  };
+  result = lfx_scale();
+  base = x;
+  expn = absy;
+  while (expn > 0) {
+    ?(expn % 2 == 1) {
+      result = lfx_qmul(result, base);
+      ?(result == 0) { ^ 0; };
+    };
+    expn = expn / 2;
+    ?(expn > 0) {
+      base = lfx_qmul(base, base);
+      ?(base == 0) { ^ 0; };
+    };
+  };
+  ?(invert == 1) {
+    ?(result <= 0) { ^ 0; };
+    ^ lfx_qdiv(lfx_scale(), result);
+  };
+  ^ result;
+}
+
+!lfx_blog_ok(x: int) -> int {
+  p = 0;
+  k = 0;
+  ?(x <= 1) { ^ 0; };
+  ?(x > lfx_xmax()) { ^ 0; };
+  p = lfx_scale();
+  k = 0;
+  ?(x == p) { ^ 1; };
+  ?(x > p) {
+    while (p < x) {
+      ?(k >= lfx_ymax()) { ^ 0; };
+      ?(p > lfx_i64_max() / 2) { ^ 0; };
+      p = p * 2;
+      k = k + 1;
+    };
+    ?(p != x) { ^ 0; };
+    ^ 1;
+  };
+  while (p > x) {
+    ?(k <= 0 - lfx_ymax()) { ^ 0; };
+    ?(p % 2 != 0) { ^ 0; };
+    p = p / 2;
+    k = k - 1;
+  };
+  ?(p != x) { ^ 0; };
+  ^ 1;
+}
+
+!lfx_blog(x: int) -> int {
+  p = 0;
+  k = 0;
+  ?(lfx_blog_ok(x) == 0) { ^ 0; };
+  p = lfx_scale();
+  k = 0;
+  ?(x == p) { ^ 0; };
+  ?(x > p) {
+    while (p < x) {
+      p = p * 2;
+      k = k + 1;
+    };
+    ^ k * lfx_scale();
+  };
+  while (p > x) {
+    p = p / 2;
+    k = k - 1;
+  };
+  ^ k * lfx_scale();
+}
+
+!lfx_recon_raise_ok(x: int, y: int) -> int {
+  p = 0;
+  inv = 0;
+  prod = 0;
+  ?(lfx_x_ok(x) == 0) { ^ 0; };
+  ?(lfx_y_ok(y) == 0) { ^ 0; };
+  p = lfx_raise(x, y);
+  ?(p <= 0) { ^ 0; };
+  inv = lfx_raise(x, 0 - y);
+  ?(inv <= 0) { ^ 0; };
+  prod = lfx_qmul(p, inv);
+  ?(prod != lfx_scale()) { ^ 0; };
+  ^ 1;
+}
+
+!lfx_recon_blog_ok(k: int) -> int {
+  x = 0;
+  lg = 0;
+  ?(lfx_y_ok(k) == 0) { ^ 0; };
+  x = lfx_raise(lfx_two(), k);
+  ?(x <= 0) { ^ 0; };
+  ?(lfx_blog_ok(x) == 0) { ^ 0; };
+  lg = lfx_blog(x);
+  ?(lg != k * lfx_scale()) { ^ 0; };
+  ?(lfx_raise(lfx_two(), k) != x) { ^ 0; };
+  ^ 1;
+}
+
+!lfx_test_suite() -> int {
+  ?(lfx_uses_uint256() != 0) { ^ -1; };
+  ?(lfx_uses_uint128() != 0) { ^ -2; };
+  ?(lfx_uses_int256() != 0) { ^ -3; };
+  ?(lfx_uses_unchecked() != 0) { ^ -4; };
+  ?(lfx_uses_asm() != 0) { ^ -5; };
+  ?(lfx_uses_host_pow() != 0) { ^ -6; };
+  ?(lfx_uses_host_log2() != 0) { ^ -7; };
+  ?(lfx_uses_bitmath() != 0) { ^ -8; };
+  ?(lfx_uses_u256_invert() != 0) { ^ -9; };
+  ?(lfx_scale() != 65536) { ^ -10; };
+  ?(lfx_scale_off() != 16) { ^ -11; };
+  ?(lfx_log_off() != 15) { ^ -12; };
+  ?(lfx_ymax() != 8) { ^ -13; };
+  ?(lfx_xmax() != 16777216) { ^ -14; };
+  ?(lfx_two() != 131072) { ^ -15; };
+  ?(lfx_half() != 32768) { ^ -16; };
+  ?(lfx_absy_host() != 1048576) { ^ -17; };
+  ?(lfx_qmul(131072, 32768) != 65536) { ^ -18; };
+  ?(lfx_qdiv(131072, 32768) != 262144) { ^ -19; };
+  ?(lfx_raise(131072, 0) != 65536) { ^ -20; };
+  ?(lfx_raise(131072, 1) != 131072) { ^ -21; };
+  ?(lfx_raise(131072, 2) != 262144) { ^ -22; };
+  ?(lfx_raise(131072, 3) != 524288) { ^ -23; };
+  ?(lfx_raise(131072, 4) != 1048576) { ^ -24; };
+  ?(lfx_raise(131072, 8) != 16777216) { ^ -25; };
+  ?(lfx_raise(131072, 0 - 1) != 32768) { ^ -26; };
+  ?(lfx_raise(131072, 0 - 2) != 16384) { ^ -27; };
+  ?(lfx_raise(131072, 0 - 3) != 8192) { ^ -28; };
+  ?(lfx_raise(32768, 1) != 32768) { ^ -29; };
+  ?(lfx_raise(32768, 2) != 16384) { ^ -30; };
+  ?(lfx_raise(32768, 0 - 1) != 131072) { ^ -31; };
+  ?(lfx_raise(65536, 5) != 65536) { ^ -32; };
+  ?(lfx_raise(196608, 2) != 589824) { ^ -33; };
+  ?(lfx_raise(196608, 0 - 1) != 21845) { ^ -34; };
+  ?(lfx_qdiv_rem(65536, 196608) != 65536) { ^ -35; };
+  ?(lfx_blog(65536) != 0) { ^ -36; };
+  ?(lfx_blog_ok(65536) != 1) { ^ -37; };
+  ?(lfx_blog(131072) != 65536) { ^ -38; };
+  ?(lfx_blog(262144) != 131072) { ^ -39; };
+  ?(lfx_blog(524288) != 196608) { ^ -40; };
+  ?(lfx_blog(16777216) != 524288) { ^ -41; };
+  ?(lfx_blog(32768) != 0 - 65536) { ^ -42; };
+  ?(lfx_blog(16384) != 0 - 131072) { ^ -43; };
+  ?(lfx_blog(8192) != 0 - 196608) { ^ -44; };
+  ?(lfx_blog(256) != 0 - 524288) { ^ -45; };
+  ?(lfx_blog_ok(196608) != 0) { ^ -46; };
+  ?(lfx_blog(196608) != 0) { ^ -47; };
+  ?(lfx_blog_ok(1) != 0) { ^ -48; };
+  ?(lfx_blog_ok(0) != 0) { ^ -49; };
+  ?(lfx_blog_ok(128) != 0) { ^ -50; };
+  ?(lfx_blog_ok(131073) != 0) { ^ -51; };
+  ?(lfx_recon_raise_ok(131072, 3) != 1) { ^ -52; };
+  ?(lfx_recon_raise_ok(131072, 0 - 3) != 1) { ^ -53; };
+  ?(lfx_recon_raise_ok(65536, 5) != 1) { ^ -54; };
+  ?(lfx_recon_raise_ok(32768, 2) != 1) { ^ -55; };
+  ?(lfx_recon_blog_ok(0) != 1) { ^ -56; };
+  ?(lfx_recon_blog_ok(3) != 1) { ^ -57; };
+  ?(lfx_recon_blog_ok(0 - 3) != 1) { ^ -58; };
+  ?(lfx_recon_blog_ok(8) != 1) { ^ -59; };
+  ?(lfx_raise(131072, 9) != 0) { ^ -60; };
+  ?(lfx_raise(131072, 0 - 9) != 0) { ^ -61; };
+  ?(lfx_raise(0, 1) != 0) { ^ -62; };
+  ?(lfx_raise(0 - 1, 1) != 0) { ^ -63; };
+  ?(lfx_raise(1000000000000000000, 1) != 0) { ^ -64; };
+  ?(lfx_raise(131072, 1048576) != 0) { ^ -65; };
+  ?(lfx_blog_ok(1000000000000000000) != 0) { ^ -66; };
+  ?(lfx_x_ok(16777217) != 0) { ^ -67; };
+  ?(lfx_y_ok(1048576) != 0) { ^ -68; };
+  ?(lfx_recon_raise_ok(196608, 0 - 1) != 0) { ^ -69; };
+  ^ 1;
+}
+
+=ex{
+  lfx_uses_uint256,
+  lfx_uses_uint128,
+  lfx_uses_int256,
+  lfx_uses_unchecked,
+  lfx_uses_asm,
+  lfx_uses_host_pow,
+  lfx_uses_host_log2,
+  lfx_uses_bitmath,
+  lfx_uses_u256_invert,
+  lfx_i64_max,
+  lfx_scale,
+  lfx_scale_off,
+  lfx_log_off,
+  lfx_ymax,
+  lfx_xmax,
+  lfx_two,
+  lfx_half,
+  lfx_absy_host,
+  lfx_x_ok,
+  lfx_y_ok,
+  lfx_qmul,
+  lfx_qdiv,
+  lfx_qdiv_rem,
+  lfx_raise,
+  lfx_blog_ok,
+  lfx_blog,
+  lfx_recon_raise_ok,
+  lfx_recon_blog_ok,
+  lfx_test_suite
+}
