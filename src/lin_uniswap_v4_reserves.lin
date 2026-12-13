@@ -1,0 +1,230 @@
+@LIN:L1c:0.2
+@UNISWAP_V4_RESERVES{
+  version=1
+  repo="Uniswap/v4-core"
+  source="src/libraries/CurrencyReserves.sol"
+  getter="src/libraries/TransientStateLibrary.sol"
+  license="BUSL-1.1"
+  getter_license="MIT"
+  commit="bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"
+  reserves_sol_sha256="b38f1d3807d90bbccb865c0d96caf1ef92d6df9b69adbbe43b1d12e1241523c9"
+  reserves_sol_blob="3a3309c3327e34ed8b77db68d3216a7447fce0f9"
+  tsl_sol_sha256="9835fca9df8b3f649def66835c5d7ee68de6a6cbe92bf255eb5d8b92a6a8d60e"
+  tsl_sol_blob="0544716b1787ad26348b2dc8df4721372a781e3d"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_uniswap_v4_currency_reserves_leftover"
+  note="Not mainnet uint256/bytes32/tload/tstore/exttload/keccak256/address/Yul 160-bit mask parity. Specified leftover: currency id 0..65535 leftover of Currency/address (0 = native ETH leftover of isAddressZero); reserves leftover of tstore RESERVES_OF_SLOT; sync leftover of syncCurrencyAndReserves; get_currency leftover of getSyncedCurrency; get_reserves leftover of TransientStateLibrary.getSyncedReserves (native returns 0 even if the slot lingers); get_reserves_raw leftover of CurrencyReserves.getSyncedReserves tload; reset leftover of resetCurrency (currency->0, raw reserves unchanged); paid leftover of settle ERC20 current-synced checked sub; settle_native leftover of native msg.value settle. Distinct from CurrencyDelta leftover (pack+signed apply of the delta) and NonzeroDeltaCount leftover (open-delta count). Host Yul/tload/tstore/exttload/uint256/bytes32/keccak256/address/wrapping sub are fail-closed. Upstream Solidity is not vendored."
+}
+
+!cr_uses_uint256() -> int {
+  ^ 0;
+}
+
+!cr_uses_bytes32() -> int {
+  ^ 0;
+}
+
+!cr_uses_tload() -> int {
+  ^ 0;
+}
+
+!cr_uses_tstore() -> int {
+  ^ 0;
+}
+
+!cr_uses_exttload() -> int {
+  ^ 0;
+}
+
+!cr_uses_keccak() -> int {
+  ^ 0;
+}
+
+!cr_uses_address() -> int {
+  ^ 0;
+}
+
+!cr_uses_wrapping() -> int {
+  ^ 0;
+}
+
+!cr_u16_max() -> int {
+  ^ 65535;
+}
+
+!cr_currency_ok(currency: int) -> int {
+  ?(currency < 0) { ^ 0; };
+  ?(currency > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!cr_reserves_ok(reserves: int) -> int {
+  ?(reserves < 0) { ^ 0; };
+  ^ 1;
+}
+
+!cr_is_native(currency: int) -> int {
+  ?(cr_currency_ok(currency) == 0) { ^ 0; };
+  ?(currency == 0) { ^ 1; };
+  ^ 0;
+}
+
+!cr_sync_ok(currency: int, reserves: int) -> int {
+  ?(cr_currency_ok(currency) == 0) { ^ 0; };
+  ?(cr_reserves_ok(reserves) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!cr_get_currency(currency: int, reserves: int) -> int {
+  ?(cr_sync_ok(currency, reserves) == 0) { ^ 0; };
+  ^ currency;
+}
+
+!cr_get_reserves_raw(currency: int, reserves: int) -> int {
+  ?(cr_sync_ok(currency, reserves) == 0) { ^ 0; };
+  ^ reserves;
+}
+
+!cr_get_reserves(currency: int, reserves: int) -> int {
+  ?(cr_sync_ok(currency, reserves) == 0) { ^ 0; };
+  ?(cr_is_native(currency) == 1) { ^ 0; };
+  ^ reserves;
+}
+
+!cr_reset_currency(currency: int, reserves: int) -> int {
+  ?(cr_sync_ok(currency, reserves) == 0) { ^ 0; };
+  ^ 0;
+}
+
+!cr_reset_reserves(currency: int, reserves: int) -> int {
+  ?(cr_sync_ok(currency, reserves) == 0) { ^ 0; };
+  ^ reserves;
+}
+
+!cr_sync_currency(currency: int, balance: int) -> int {
+  ?(cr_sync_ok(currency, balance) == 0) { ^ 0; };
+  ?(cr_is_native(currency) == 1) { ^ 0; };
+  ^ currency;
+}
+
+!cr_sync_reserves(currency: int, balance: int) -> int {
+  ?(cr_sync_ok(currency, balance) == 0) { ^ 0; };
+  ?(cr_is_native(currency) == 1) { ^ 0; };
+  ^ balance;
+}
+
+!cr_paid_ok(current: int, synced: int) -> int {
+  ?(current < 0) { ^ 0; };
+  ?(synced < 0) { ^ 0; };
+  ?(current < synced) { ^ 0; };
+  ^ 1;
+}
+
+!cr_paid(current: int, synced: int) -> int {
+  ?(cr_paid_ok(current, synced) == 0) { ^ 0; };
+  ^ current - synced;
+}
+
+!cr_settle_native(msg_value: int) -> int {
+  ?(msg_value < 0) { ^ 0; };
+  ^ msg_value;
+}
+
+!cr_recon_paid(synced: int, x: int) -> int {
+  current = 0;
+  ?(cr_reserves_ok(synced) == 0) { ^ 0; };
+  ?(x < 0) { ^ 0; };
+  current = synced + x;
+  ?(current < synced) { ^ 0; };
+  ?(cr_paid(current, synced) != x) { ^ 0; };
+  ^ 1;
+}
+
+!cr_swap_settle() -> int {
+  p0 = 0;
+  p1 = 0;
+  p0 = cr_paid(11000, 10000);
+  ?(p0 != 1000) { ^ 0; };
+  p1 = cr_paid(20997, 20000);
+  ?(p1 != 997) { ^ 0; };
+  ?(cr_get_reserves(1, 10000) != 10000) { ^ 0; };
+  ?(cr_get_reserves(0, 10000) != 0) { ^ 0; };
+  ?(cr_reset_currency(1, 10000) != 0) { ^ 0; };
+  ?(cr_reset_reserves(1, 10000) != 10000) { ^ 0; };
+  ?(cr_settle_native(1000) != 1000) { ^ 0; };
+  ^ 1;
+}
+
+!cr_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  ?(cr_uses_uint256() != 0) { ^ -1; };
+  ?(cr_uses_bytes32() != 0) { ^ -2; };
+  ?(cr_uses_tload() != 0) { ^ -3; };
+  ?(cr_uses_tstore() != 0) { ^ -4; };
+  ?(cr_uses_exttload() != 0) { ^ -5; };
+  ?(cr_uses_keccak() != 0) { ^ -6; };
+  ?(cr_uses_address() != 0) { ^ -7; };
+  ?(cr_uses_wrapping() != 0) { ^ -8; };
+  ?(cr_u16_max() != 65535) { ^ -9; };
+  ?(cr_is_native(0) != 1) { ^ -10; };
+  ?(cr_is_native(1) != 0) { ^ -11; };
+  ?(cr_get_currency(1, 10000) != 1) { ^ -12; };
+  ?(cr_get_reserves(1, 10000) != 10000) { ^ -13; };
+  ?(cr_get_reserves(0, 10000) != 0) { ^ -14; };
+  ?(cr_get_reserves_raw(0, 10000) != 10000) { ^ -15; };
+  ?(cr_paid(11000, 10000) != 1000) { ^ -16; };
+  ?(cr_paid(10997, 10000) != 997) { ^ -17; };
+  ?(cr_paid(10000, 10000) != 0) { ^ -18; };
+  ?(cr_paid_ok(9999, 10000) != 0) { ^ -19; };
+  ?(cr_paid(9999, 10000) != 0) { ^ -20; };
+  ?(cr_reset_currency(1, 10000) != 0) { ^ -21; };
+  ?(cr_reset_reserves(1, 10000) != 10000) { ^ -22; };
+  ?(cr_sync_currency(0, 5000) != 0) { ^ -23; };
+  ?(cr_sync_reserves(0, 5000) != 0) { ^ -24; };
+  ?(cr_sync_currency(1, 10000) != 1) { ^ -25; };
+  ?(cr_sync_reserves(1, 10000) != 10000) { ^ -26; };
+  ?(cr_settle_native(1000) != 1000) { ^ -27; };
+  ?(cr_settle_native(0 - 1) != 0) { ^ -28; };
+  ?(cr_currency_ok(65536) != 0) { ^ -29; };
+  ?(cr_currency_ok(wad) != 0) { ^ -30; };
+  ?(cr_reserves_ok(wad) != 1) { ^ -31; };
+  ?(cr_reserves_ok(0 - 1) != 0) { ^ -32; };
+  ?(cr_get_reserves(1, wad) != wad) { ^ -33; };
+  ?(cr_recon_paid(10000, 1000) != 1) { ^ -34; };
+  ?(cr_recon_paid(10000, 0) != 1) { ^ -35; };
+  ?(cr_swap_settle() != 1) { ^ -36; };
+  ?(cr_paid_ok(0 - 1, 0) != 0) { ^ -37; };
+  ?(cr_currency_ok(0 - 1) != 0) { ^ -38; };
+  ^ 1;
+}
+
+=ex{
+  cr_uses_uint256,
+  cr_uses_bytes32,
+  cr_uses_tload,
+  cr_uses_tstore,
+  cr_uses_exttload,
+  cr_uses_keccak,
+  cr_uses_address,
+  cr_uses_wrapping,
+  cr_u16_max,
+  cr_currency_ok,
+  cr_reserves_ok,
+  cr_is_native,
+  cr_sync_ok,
+  cr_get_currency,
+  cr_get_reserves_raw,
+  cr_get_reserves,
+  cr_reset_currency,
+  cr_reset_reserves,
+  cr_sync_currency,
+  cr_sync_reserves,
+  cr_paid_ok,
+  cr_paid,
+  cr_settle_native,
+  cr_recon_paid,
+  cr_swap_settle,
+  cr_test_suite
+}
