@@ -46,6 +46,9 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(body, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
+  ?(rg_count_lit(body, "mulmod") > 0) { ^"REJ_SOLIDITY_MULMOD" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +67,14 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u256 = "function mulShiftRoundDown(uint256 x, uint256 y, uint8 offset) internal pure returns (uint256 result)";
+  body_u256 = "unchecked { result += prod1 << (256 - offset); }";
+  r4 = sol_reason(sig_u256, body_u256);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_mm = "function prod(uint x, uint y) internal pure returns (uint)";
+  body_mm = "assembly { let mm := mulmod(x, y, not(0)) }";
+  r5 = sol_reason(sig_mm, body_mm);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
