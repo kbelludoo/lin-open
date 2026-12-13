@@ -1,0 +1,234 @@
+{
+  "schema": "LIN_LFJ_PAIRPARAMS_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 bps getDeltaId/volRef/volAcc/baseFee/variableFee agrees with __int128",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned lfj-gg/joe-v2 PairParameterHelper.sol matches hash pin",
+      "note": "commit=067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73 blob=432769f0cb5d5e6405194726e8685ff521cb2461"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned PairParameterHelper.sol: getDeltaId/getBaseFee/getVariableFee/volAcc, bytes32/uint256/uint24/unchecked/1e10 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of PairParameterHelper.sol",
+      "note": "432769f0cb5d5e6405194726e8685ff521cb2461"
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_lfj_pairparams.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "lfpp_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects bytes32 / uint256 / uint24 / uint16 / uint40 / unchecked",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects u128 / i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / __builtin_mul_overflow",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "54/54 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "54/54 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "pairparams leftover: getDeltaId(100,108)=8; volRef(10000,5000)=5000; dust 9999@50%=4999; volAcc(0,100,108)=80000 cap 50000; baseFee(5000,25)=125000; varFee(100,25,5000)=312500000; total=312625000; refs 10/30/600=keep/decay/zero; uint24/uint20/WAD fail-close",
+      "note": "golden=(8, 8, 0, 5000, 4999, 80000, 50000, 125000, 312500000, 1000, 312625000, 125000, 0, 1, 2, 1, 0, 0, 0, 0, 0)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured LFJ Liquidity Book pair-parameter leftover (not TVL): |activeId-cachedId|, floor(volAcc*reduction/10000) vol-ref, capped volAcc=volRef+delta*10000, baseFee=baseFactor*binStep (no 1e10), variableFee=(prod^2*vfc+99)/100. Independent C11, __int128, Python bigint and lin_c0 recompute volAcc(8 bins)=80000 and varFee=312500000. This is how Liquidity Book grows variable swap fees from bin-cross volatility.",
+      "note": "unit=int64_bps delta_8=8 vol_acc_8bins=80000 var_fee_100_25_5000=312500000 total=312625000"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes ids and vol as arguments (no bytes32 host packing)",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 packing is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 products are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT24",
+      "status": "PASS",
+      "description": "uint24 ids are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT16",
+      "status": "PASS",
+      "description": "uint16 binStep host type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT40",
+      "status": "PASS",
+      "description": "uint40 timestamps are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping sub is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-1E10",
+      "status": "PASS",
+      "description": "1e10 base-fee scale is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close unchecked / bytes32 / __builtin_mul_overflow / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256/uint24/uint16/uint40 / __int128 / u128",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (lfj_pairparams_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host bytes32/uint256/uint24/unchecked/asm or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/lfj-gg/joe-v2",
+    "commit": "067c6ccf5b8ff1526d03fa3e4c65ec45d01c1f73",
+    "path": "src/libraries/PairParameterHelper.sol",
+    "constants": "src/libraries/Constants.sol BASIS_POINT_MAX=10000 MAX_PROTOCOL_SHARE=2500 PRECISION=1e18 SCALE=2^128",
+    "git_blob_sha": "432769f0cb5d5e6405194726e8685ff521cb2461",
+    "file_sha256": "9b54c786afc6bd7b50e52752e2ba0a57731d359d13f3d981bdaf4e6f68d65e1d",
+    "license": "MIT",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_lfj_pairparams.lin",
+  "c11_oracle": "test/oracles/lfj_pairparams_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/lfj_pairparams_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "delta_100_108": 8,
+    "delta_108_100": 8,
+    "delta_equal": 0,
+    "vol_ref_50pct": 5000,
+    "vol_ref_dust": 4999,
+    "vol_acc_8bins": 80000,
+    "vol_acc_cap": 50000,
+    "base_fee_5000_25": 125000,
+    "var_fee_100_25_5000": 312500000,
+    "var_fee_10_10_10": 1000,
+    "total_with_var": 312625000,
+    "total_vfc0": 125000,
+    "refs_keep": 0,
+    "refs_decay": 1,
+    "refs_zero": 2,
+    "static_ok": 1,
+    "filter_gt_decay": 0,
+    "uint24_fail": 0,
+    "uint20_fail": 0,
+    "wad_fail": 0,
+    "neg_fail": 0
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-lfj-pairparams",
+  "clone_lin_head": "75beee0831bb7bc1ccf2e91489d8ec7dce7bdf47",
+  "clone_lin_lin_commit": "75beee0831bb7bc1ccf2e91489d8ec7dce7bdf47",
+  "clone_lin_lin_blob": "87ab31a717a4d3ff9ecdc6cba6417d66bcac0e71",
+  "clone_lin_c_blob": "cf02bd963d3503485a95f3bce65ba0fd490526c3"
+}
