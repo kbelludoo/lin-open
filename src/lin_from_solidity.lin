@@ -46,6 +46,13 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "bytes32") > 0 || rg_count_lit(body, "bytes32") > 0) { ^"REJ_SOLIDITY_BYTES32" };
+  ?(rg_count_lit(body, "tload") > 0) { ^"REJ_SOLIDITY_TLOAD" };
+  ?(rg_count_lit(body, "tstore") > 0) { ^"REJ_SOLIDITY_TSTORE" };
+  ?(rg_count_lit(body, "exttload") > 0) { ^"REJ_SOLIDITY_EXTTLOAD" };
+  ?(rg_count_lit(body, "keccak256") > 0) { ^"REJ_SOLIDITY_KECCAK" };
+  ?(rg_count_lit(sig, "address") > 0 || rg_count_lit(body, "address") > 0) { ^"REJ_SOLIDITY_ADDRESS" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +71,22 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_tload = "function read() internal view returns (uint count)";
+  body_tload = "return tload(RESERVES_OF_SLOT);";
+  r4 = sol_reason(sig_tload, body_tload);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  sig_ext = "function getSyncedReserves() internal view returns (uint)";
+  body_ext = "return exttload(RESERVES_OF_SLOT);";
+  r5 = sol_reason(sig_ext, body_ext);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  sig_u256 = "function sync(uint256 value) internal returns (uint256)";
+  body_u256 = "return value;";
+  r6 = sol_reason(sig_u256, body_u256);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
+  sig_addr = "function getSyncedCurrency() internal view returns (address)";
+  body_addr = "return currency;";
+  r7 = sol_reason(sig_addr, body_addr);
+  ?(starts_lit(r7, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
