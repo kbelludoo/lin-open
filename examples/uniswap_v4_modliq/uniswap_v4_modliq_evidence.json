@@ -1,0 +1,247 @@
+{
+  "schema": "LIN_UNISWAP_V4_MODLIQ_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked modifyLiquidity leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol: modifyLiquidity three-region + in-range addDelta (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned modifyLiquidity uses checkTicks + SqrtPriceMath amounts + LiquidityMath.addDelta (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_modliq.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ml_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint128 / int128 / int24 / uint160 / CustomRevert",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_add",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "35/35 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "35/35 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "modifyLiquidity leftover: check(-8,8)=1 leftover of checkTicks; check(8,-8)=0 leftover of TicksMisordered; region(0)=1 leftover of in-range [lo,hi); region(-16)=0 leftover of below; region(16)=2 leftover of above; region(-8)=1 leftover of tick==lo in-range; region(8)=2 leftover of tick==hi above; in-range mint a0=31 a1=32 leftover of Q16 getAmount0/1Delta round-up; burn a0=-30 a1=-31 leftover of round-down; below mint a0=63 a1=0; above mint a0=0 a1=63; liq in-range 1000+500=1500 leftover of addDelta; below keeps 1000; apply mint pack=2031648 leftover of toBalanceDelta(31,32); burn pack=4293066721 leftover of (-30,-31); below pack=4128768 leftover of (63,0); above pack=63 leftover of (0,63); misordered/WAD/I64MIN fail-close leftover of uint128/int128; recon and swap_gate hold",
+      "note": "golden=(1, 0, 0, 1, 0, 2, 1, 2, 31, 32, -30, -31, 63, 0, 0, 63, 1500, 1000, 2031648, 4293066721, 4128768, 63, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.modifyLiquidity leftover (not TVL): this is the three-region token demand plus in-range L write that mint/burn uses. Independent C11, __int128, Python bigint and lin_c0 recompute leftover in-range mint of 1000 L at tick 0 in [-8,8] as toBalanceDelta(31,32) with L 1000->2000, while the same mint below the range demands only token0=63 and does not change pool L. Burn of the same 1000 L returns (30,31) not (31,32) leftover of host roundUp=liquidityDelta>0.",
+      "note": "unit=modifyLiquidity leftover in-range mint (31,32)/L+1000 vs below (63,0)/L keep vs burn (-30,-31)"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes tick, range, pool L and liquidityDelta as arguments (no host storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT24",
+      "status": "PASS",
+      "description": "int24 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "CustomRevert is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint128 / int128 / int24 / uint160 / CustomRevert / __int128 / overflow builtin / wrapping_add (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint128 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes CustomRevert / revertWith (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_modliq_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint128/int128/int24/uint160/Yul/CustomRevert or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "usage": "src/libraries/Pool.sol modifyLiquidity three-region token delta + in-range LiquidityMath.addDelta",
+    "note": "modifyLiquidity leftover region=tick vs [lo,hi), in-range addDelta, Q16 signed amounts, pack 16+16 leftover of toBalanceDelta; host uint128/int128/int24/uint160/Yul/CustomRevert/mapping not executed",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "license": "BUSL-1.1 (Pool.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_modliq.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_modliq_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_modliq_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "check_ok": 1,
+    "check_misordered": 0,
+    "check_equal": 0,
+    "region_in": 1,
+    "region_below": 0,
+    "region_above": 2,
+    "region_lo_edge": 1,
+    "region_hi_edge": 2,
+    "in_mint_a0": 31,
+    "in_mint_a1": 32,
+    "in_burn_a0": -30,
+    "in_burn_a1": -31,
+    "below_mint_a0": 63,
+    "below_mint_a1": 0,
+    "above_mint_a0": 0,
+    "above_mint_a1": 63,
+    "liq_in_add": 1500,
+    "liq_below_keep": 1000,
+    "apply_in_mint": 2031648,
+    "apply_in_burn": 4293066721,
+    "apply_below": 4128768,
+    "apply_above": 63,
+    "apply_misordered": 0,
+    "liq_wad": 0,
+    "a0_i64min": 0,
+    "recon": 1,
+    "swap_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-modliq",
+  "clone_lin_head": "068c2e91a34000cba4e287f8ffa3d8755d22e10f",
+  "clone_lin_lin_commit": "068c2e91a34000cba4e287f8ffa3d8755d22e10f",
+  "clone_lin_lin_blob": "f0b4a39a8500aefdca7f114fad1c26ab5c0728c4",
+  "clone_lin_c_blob": "1afb2acc7b188222f1c78c8cbaab3b5126b2ade5"
+}
