@@ -1,0 +1,261 @@
+{
+  "schema": "LIN_MORPHO_SETFEE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked setFee leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol + ConstantsLib matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: setFee leftover (created, already, MAX_FEE cap, then write) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned setFee uses ConstantsLib MAX_FEE leftover of 0.25e18 (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_setfee.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "sf_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "30/30 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "30/30 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "setFee leftover: created(0)=0 leftover of lastUpdate==0; created(1)=1 leftover of market exists; already(1000,1000)=1 leftover of ALREADY_SET; cap_ok(2500)=1 leftover of MAX_FEE; cap_ok(2501)=0 leftover of MAX_FEE_EXCEEDED; next 0->1000=1000 leftover of 10%; next 0->2500=2500 leftover of exact MAX; disable ok(1,1000,0)=1 with next=0 leftover of fee=0; not-created/already/over/WAD/I64MIN fail-close leftover of uint256; recon and fee_gate hold",
+      "note": "golden=(0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1000, 500, 2500, 0, 0, 0, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue setFee leftover (not TVL): this is the owner-only 25% protocol-fee cap that bounds how much of market interest can be minted as fee shares. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of 10% (1000) and exact 25% (2500) and fail-close 2501 leftover of 0.25e18+1. Host WAD=1e18, uint128 fee storage, lastUpdate, onlyOwner and _accrueInterest are not executed.",
+      "note": "unit=setFee leftover MAX_FEE=2500 leftover of 0.25e18 at SCALE=10000 leftover of WAD"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes lastUpdate leftover, current fee and new fee as arguments (no host owner/timestamp/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TIMESTAMP",
+      "status": "PASS",
+      "description": "lastUpdate / block.timestamp is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ACCRUE",
+      "status": "PASS",
+      "description": "_accrueInterest before write is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_setfee_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/owner/timestamp/accrue or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "const_path": "src/libraries/ConstantsLib.sol",
+    "usage": "src/Morpho.sol setFee leftover: lastUpdate!=0, newFee!=current, newFee<=MAX_FEE then write fee (accrue-before-write not executed)",
+    "note": "setFee leftover MAX_FEE=2500 leftover of 0.25e18 at SCALE=10000 leftover of WAD; 10% write=1000; exact 25%=2500; 2501 fail-close; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/lastUpdate/onlyOwner/_accrueInterest not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "const_git_blob_sha": "4545b657b5c3b1ed1497aa949960d5434c554bfc",
+    "const_file_sha256": "d6010ca18f06c16d82fbf8c798ee0e59c7af0ff603f5a63234b33d8254cf6c89",
+    "license": "GPL-2.0-or-later (Morpho.sol); MIT (ConstantsLib.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_setfee.lin",
+  "c11_oracle": "test/oracles/morpho_setfee_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_setfee_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "created_zero": 0,
+    "created_one": 1,
+    "already_same": 1,
+    "already_diff": 0,
+    "cap_zero": 1,
+    "cap_10pct": 1,
+    "cap_max": 1,
+    "cap_over": 0,
+    "ok_not_created": 0,
+    "ok_already": 0,
+    "ok_over": 0,
+    "ok_10pct": 1,
+    "ok_max": 1,
+    "ok_disable": 1,
+    "ok_zero_already": 0,
+    "next_10pct": 1000,
+    "next_5pct": 500,
+    "next_max": 2500,
+    "next_disable": 0,
+    "next_not_created": 0,
+    "next_already": 0,
+    "next_over": 0,
+    "next_host_wad": 0,
+    "created_i64min": 0,
+    "recon": 1,
+    "fee_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-setfee",
+  "clone_lin_head": "9088c6a5773bd2e0bfc81d1e9c659a4378523508",
+  "clone_lin_lin_commit": "9088c6a5773bd2e0bfc81d1e9c659a4378523508",
+  "clone_lin_lin_blob": "4e40cc27b8344faf97172020232a7fa826e68d59",
+  "clone_lin_c_blob": "87f8eac0b07f83c8e6f6846b94016bd9614491dd"
+}
