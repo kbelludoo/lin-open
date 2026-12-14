@@ -172,6 +172,14 @@ python3 examples/run_demos.py --interactive
 
 ---
 
+### Experimental: Morpho Blue `borrow` leftover ([`morpho_borrow/`](./morpho_borrow/))
+* **O que faz:** clone uint64-scale do leftover de `Morpho.borrow` (created + exactlyOneZero + receiver + `toSharesUp`/`toAssetsDown` sem VIRTUAL, depois **soma** nos totais de borrow e o gate `next_tba <= tsa`).
+* **Clone-LIN:** https://github.com/kbelludoo/clone-lin-morpho-borrow
+* **Como executar:** `make morpho-borrow-proof`
+* **Classe:** EXPERIMENTAL. Não é uint256 mainnet, TVL, nem zk. `_isHealthy`/IOracle ficam fail-closed.
+
+---
+
 
 ## Como Escrever Código LIN (Sintaxe em 3 Minutos)
 
