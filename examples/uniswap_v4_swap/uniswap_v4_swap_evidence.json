@@ -1,0 +1,257 @@
+{
+  "schema": "LIN_UNISWAP_V4_SWAP_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked swap leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned Uniswap/v4-core Pool.sol matches hash pin",
+      "note": "commit=bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6 blob=65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Pool.sol: swap loop leftover (fee compose, limits, remaining, protocol, growth, cross, pack) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Pool.sol",
+      "note": "65a77a20344b700c200ea4d81e1dca050cc5a647"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned swap uses computeSwapStep + protocol take + crossTick addDelta + toBalanceDelta (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_uniswap_v4_swap.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "sw_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / int256 / uint128 / int128 / int24 / uint160 / uint24 / CustomRevert / unchecked",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_add",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "43/43 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "43/43 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "swap leftover: swapfee(0,30)=30 leftover of protocol==0 uses lp; swapfee(10,30)=40 leftover of calculateSwapFee; override(32768)=1 leftover of OVERRIDE_FEE_FLAG; lp(32798)=30 leftover of strip; exact_out 100% fee=0 leftover of InvalidFeeForExactOut; dir equal=0 leftover of PriceLimitAlreadyExceeded; bound MIN_SQRT=0 leftover of PriceLimitOutOfBounds; fee_amt(1000,30)=3 leftover of ceil; amount_in=997 leftover of 1000-in 0.30%; proto=1 leftover of (ain+fee)*protocol/PIPS; growth(3,1000)=196 leftover of Q16 simpleMulDiv; cross zfo 1000-500=500 leftover of -net; ofo=1500 leftover of +net; tick zfo hit=-9 leftover of tickNext-1; apply zfo exact-in pack=4229432293 leftover of toBalanceDelta(-1000,997); ofo pack=65403928 leftover of (997,-1000); protocol pack=4229432292 leftover of 996-out; zero/exact-out/WAD/I64MIN fail-close leftover of uint256/int256; recon and swap_gate hold",
+      "note": "golden=(30, 40, 1, 0, 30, 0, 1, 0, 0, 3, 997, 1, 196, 500, 1500, -9, 4229432293, 65403928, 4229432292, 0, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Uniswap v4 Pool.swap leftover (not TVL): this is the remaining Pool library loop that turns a 1000 exact-in at uint64-scale 0.30% into 997 out at price 1.0, takes protocol 1 of 4 when compose=40, grows Q16 196 per unit L, and packs toBalanceDelta(-1000,997). Independent C11, __int128, Python bigint and lin_c0 recompute leftover of that accounting. Host computeSwapStep Q96, TickBitmap walk, and uint160 prices are not executed.",
+      "note": "unit=swap leftover exact-in 1000->997 at 0.30% plus protocol compose 10+30->40 take 1"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes zfo, amountSpecified, pool L, lpFee and protocolFee as arguments (no host storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT256",
+      "status": "PASS",
+      "description": "int256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-INT128",
+      "status": "PASS",
+      "description": "int128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT160",
+      "status": "PASS",
+      "description": "uint160 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "CustomRevert is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / int256 / uint128 / int128 / uint160 / CustomRevert / unchecked / __int128 / overflow builtin / wrapping_add (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-CUSTOMREVERT",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes CustomRevert / revertWith (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (uniswap_v4_swap_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/int256/uint128/int128/uint160/Yul/CustomRevert or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/Uniswap/v4-core",
+    "commit": "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6",
+    "path": "src/libraries/Pool.sol",
+    "usage": "src/libraries/Pool.sol swap loop leftover: fee compose + limit gates + remaining/calculated + protocol take + Q16 growth + crossTick addDelta + toBalanceDelta pack",
+    "note": "swap leftover override/lp/swapfee/exact_out/dir/bound/fee_amt/amount_in/proto/growth/cross/tick/apply pack 16+16 leftover of toBalanceDelta; host uint256/int256/uint128/int128/int24/uint160/uint24/Yul/CustomRevert/unchecked/mapping not executed",
+    "git_blob_sha": "65a77a20344b700c200ea4d81e1dca050cc5a647",
+    "file_sha256": "59c493035ad25d56f24a457e8b40d9d1e3784504b8ff13d171db1eb25c6f128e",
+    "license": "BUSL-1.1 (Pool.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_uniswap_v4_swap.lin",
+  "c11_oracle": "test/oracles/uniswap_v4_swap_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/uniswap_v4_swap_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "swapfee_lp_only": 30,
+    "swapfee_compose": 40,
+    "override_flag": 1,
+    "override_static": 0,
+    "lp_strip": 30,
+    "exact_out_max_fee": 0,
+    "exact_in_max_fee": 1,
+    "dir_equal": 0,
+    "bound_min": 0,
+    "fee_amt_30bps": 3,
+    "amount_in_997": 997,
+    "protocol_take": 1,
+    "growth_q16": 196,
+    "cross_zfo": 500,
+    "cross_ofo": 1500,
+    "tick_zfo_hit": -9,
+    "apply_zfo": 4229432293,
+    "apply_ofo": 65403928,
+    "apply_protocol": 4229432292,
+    "apply_zero": 0,
+    "apply_exact_out": 0,
+    "apply_wad": 0,
+    "apply_i64min": 0,
+    "recon": 1,
+    "swap_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-uniswap-v4-swap",
+  "clone_lin_head": "019c74c735cbbb8cc3746876cb7d62991b3302de",
+  "clone_lin_lin_commit": "019c74c735cbbb8cc3746876cb7d62991b3302de",
+  "clone_lin_lin_blob": "ffee2882fda7a9708e62efd6405d55f59957c61e",
+  "clone_lin_c_blob": "ae7828fc3e3067c92f9ce973e1b7008cf2779761"
+}
