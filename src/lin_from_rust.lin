@@ -50,6 +50,10 @@
   ?(rg_count_lit(sig, "f64") > 0 || rg_count_lit(body, "f64") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(sig, "f32") > 0 || rg_count_lit(body, "f32") > 0) { ^"REJ_RUST_FLOAT" };
   ?(rg_count_lit(body, "std::") > 0) { ^"REJ_RUST_STD_DEPENDENCY" };
+  ?(rg_count_lit(sig, "u128") > 0 || rg_count_lit(body, "u128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(sig, "i128") > 0 || rg_count_lit(body, "i128") > 0) { ^"REJ_RUST_WIDE_INT" };
+  ?(rg_count_lit(body, "asm!") > 0) { ^"REJ_RUST_ASM" };
+  ?(rg_count_lit(body, "wrapping_mul") > 0) { ^"REJ_RUST_WRAPPING_MUL" };
   ^"OK";
 }
 
@@ -66,6 +70,17 @@
 
   r2 = rs_reason(sig_bad, body_bad);
   ?(starts_lit(r2, 0, "REJ_") == 0) { ^0 }; // "REJ_"
+
+  sig_wide = "pub fn wide(x: i128) -> i128";
+  body_wide = "x";
+  r3 = rs_reason(sig_wide, body_wide);
+  ?(starts_lit(r3, 0, "REJ_") == 0) { ^0 };
+  body_asm = "asm!(nop); fee";
+  r4 = rs_reason(sig_ok, body_asm);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  body_mul = "x.wrapping_mul(y)";
+  r5 = rs_reason(sig_ok, body_mul);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
 
   ^1;
 }

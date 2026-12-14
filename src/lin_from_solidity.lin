@@ -46,6 +46,11 @@
   ?(rg_count_lit(body, "mapping") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(sig, "storage") > 0) { ^"REJ_SOLIDITY_STORAGE" };
   ?(rg_count_lit(body, "emit ") > 0) { ^"REJ_SOLIDITY_EVENT" };
+  ?(rg_count_lit(sig, "uint256") > 0 || rg_count_lit(body, "uint256") > 0) { ^"REJ_SOLIDITY_UINT256" };
+  ?(rg_count_lit(sig, "uint128") > 0 || rg_count_lit(body, "uint128") > 0) { ^"REJ_SOLIDITY_UINT128" };
+  ?(rg_count_lit(body, "unchecked") > 0) { ^"REJ_SOLIDITY_UNCHECKED" };
+  ?(rg_count_lit(body, "keccak256") > 0) { ^"REJ_SOLIDITY_KECCAK" };
+  ?(rg_count_lit(body, "ecrecover") > 0) { ^"REJ_SOLIDITY_ECRECOVER" };
   ?(rg_count_lit(sig, "pure") > 0) { ^"OK" };
   ?(rg_count_lit(sig, "view") > 0) { ^"OK_VIEW" };
   ^"REJ_SOLIDITY_NON_PURE";
@@ -64,6 +69,22 @@
   body_view = "return ((cash * multiplierPerBlock) / BASE) + baseRatePerBlock;";
   r3 = sol_reason(sig_view, body_view);
   ?(starts_lit(r3, 0, "OK_VIEW") == 0) { ^0 };
+  sig_u256 = "function accrueInterest(uint256 seizedAssets, uint128 repaidShares) internal pure returns (uint256)";
+  body_u256 = "return seizedAssets;";
+  r4 = sol_reason(sig_u256, body_u256);
+  ?(starts_lit(r4, 0, "REJ_") == 0) { ^0 };
+  body_kecc = "bytes32 digest = keccak256(bytes.concat(domain, hashStruct)); return digest;";
+  r5 = sol_reason(sig_ok, body_kecc);
+  ?(starts_lit(r5, 0, "REJ_") == 0) { ^0 };
+  body_ecr = "address signatory = ecrecover(digest, v, r, s); return 1;";
+  r6 = sol_reason(sig_ok, body_ecr);
+  ?(starts_lit(r6, 0, "REJ_") == 0) { ^0 };
+  body_un = "unchecked { return amountIn; }";
+  r7 = sol_reason(sig_ok, body_un);
+  ?(starts_lit(r7, 0, "REJ_") == 0) { ^0 };
+  body_ts = "elapsed = block.timestamp - lastUpdate; return elapsed;";
+  r8 = sol_reason(sig_ok, body_ts);
+  ?(starts_lit(r8, 0, "REJ_") == 0) { ^0 };
   ^1;
 }
 
