@@ -1,0 +1,189 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_ENABLEIRM{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol enableIrm leftover: require !isIrmEnabled[irm] ALREADY_SET then one-way latch write true (onlyOwner/emit/mapping not executed)"
+  license="GPL-2.0-or-later (Morpho.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_enableirm_already_set_one_way_latch_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner/msg.sender/emit. Specified leftover: already leftover of isIrmEnabled[irm]==true (ALREADY_SET one-way latch); zero leftover of irm may be 0 (adaptive/zero IRM allowed, unlike constructor ZERO_ADDRESS); disable leftover of no disableIrm (unlike setOwner which can write 0); next leftover of those gates then latch 0->1. Distinct from setOwner leftover of constructor ZERO vs ALREADY_SET identity rotate/disable, setFeeRecipient leftover of ALREADY_SET on feeRecipient (can rotate, zero allowed), setFee leftover of MAX_FEE, enableLltv leftover of MAX_LLTV, repay leftover, borrow leftover, supply leftover, withdraw leftover, _accrueInterest leftover, liquidate leftover LIF/isHealthy/seize, liquidate leftover bad-debt, MathLib leftover, AdaptiveCurveIRM leftover, and SharesMathLib leftover. Host wide ints/Yul/keccak/ecrecover/mapping/owner/address are fail-closed. Upstream Solidity is not vendored."
+}
+
+!ei_uses_uint256() -> int {
+  ^ 0;
+}
+
+!ei_uses_uint128() -> int {
+  ^ 0;
+}
+
+!ei_uses_keccak() -> int {
+  ^ 0;
+}
+
+!ei_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!ei_uses_mapping() -> int {
+  ^ 0;
+}
+
+!ei_uses_yul() -> int {
+  ^ 0;
+}
+
+!ei_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!ei_uses_address() -> int {
+  ^ 0;
+}
+
+!ei_uses_owner() -> int {
+  ^ 0;
+}
+
+!ei_uses_emit() -> int {
+  ^ 0;
+}
+
+!ei_addr_ok(a: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(a > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!ei_zero_ok(irm: int) -> int {
+  ?(ei_addr_ok(irm) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!ei_already(cur: int) -> int {
+  ?(cur < 0) { ^ 0; };
+  ?(cur > 1) { ^ 0; };
+  ?(cur == 1) { ^ 1; };
+  ^ 0;
+}
+
+!ei_disable_ok() -> int {
+  ^ 0;
+}
+
+!ei_ok(cur: int, irm: int) -> int {
+  ?(ei_addr_ok(irm) == 0) { ^ 0; };
+  ?(cur < 0) { ^ 0; };
+  ?(cur > 1) { ^ 0; };
+  ?(ei_already(cur) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!ei_next(cur: int, irm: int) -> int {
+  ?(ei_ok(cur, irm) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!ei_is_enabled(cur: int) -> int {
+  ?(cur < 0) { ^ 0; };
+  ?(cur > 1) { ^ 0; };
+  ?(cur == 1) { ^ 1; };
+  ^ 0;
+}
+
+!ei_recon() -> int {
+  ?(ei_already(0) != 0) { ^ 0; };
+  ?(ei_already(1) != 1) { ^ 0; };
+  ?(ei_zero_ok(0) != 1) { ^ 0; };
+  ?(ei_disable_ok() != 0) { ^ 0; };
+  ?(ei_ok(0, 1) != 1) { ^ 0; };
+  ?(ei_ok(1, 1) != 0) { ^ 0; };
+  ?(ei_ok(0, 0) != 1) { ^ 0; };
+  ?(ei_next(0, 1) != 1) { ^ 0; };
+  ?(ei_next(1, 1) != 0) { ^ 0; };
+  ?(ei_next(0, 0) != 1) { ^ 0; };
+  ?(ei_is_enabled(0) != 0) { ^ 0; };
+  ?(ei_is_enabled(1) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!ei_gate() -> int {
+  nxt = ei_next(0, 1);
+  ?(ei_already(0) != 0) { ^ 0; };
+  ?(ei_zero_ok(0) != 1) { ^ 0; };
+  ?(ei_disable_ok() != 0) { ^ 0; };
+  ?(nxt != 1) { ^ 0; };
+  ?(ei_next(1, 1) != 0) { ^ 0; };
+  ?(ei_is_enabled(nxt) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!ei_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  ?(ei_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(ei_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(ei_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(ei_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(ei_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(ei_uses_yul() != 0) { ^ 0 - 6; };
+  ?(ei_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(ei_uses_address() != 0) { ^ 0 - 8; };
+  ?(ei_uses_owner() != 0) { ^ 0 - 9; };
+  ?(ei_uses_emit() != 0) { ^ 0 - 10; };
+  ?(ei_already(0) != 0) { ^ 0 - 11; };
+  ?(ei_already(1) != 1) { ^ 0 - 12; };
+  ?(ei_zero_ok(0) != 1) { ^ 0 - 13; };
+  ?(ei_disable_ok() != 0) { ^ 0 - 14; };
+  ?(ei_ok(0, 1) != 1) { ^ 0 - 15; };
+  ?(ei_ok(1, 1) != 0) { ^ 0 - 16; };
+  ?(ei_ok(0, 0) != 1) { ^ 0 - 17; };
+  ?(ei_ok(1, 0) != 0) { ^ 0 - 18; };
+  ?(ei_next(0, 1) != 1) { ^ 0 - 19; };
+  ?(ei_next(1, 1) != 0) { ^ 0 - 20; };
+  ?(ei_next(0, 0) != 1) { ^ 0 - 21; };
+  ?(ei_is_enabled(0) != 0) { ^ 0 - 22; };
+  ?(ei_is_enabled(1) != 1) { ^ 0 - 23; };
+  ?(ei_next(0, wad) != 0) { ^ 0 - 24; };
+  ?(ei_already(minv) != 0) { ^ 0 - 25; };
+  ?(ei_next(minv, 1) != 0) { ^ 0 - 26; };
+  ?(ei_zero_ok(wad) != 0) { ^ 0 - 27; };
+  ?(ei_addr_ok(65535) != 1) { ^ 0 - 28; };
+  ?(ei_addr_ok(65536) != 0) { ^ 0 - 29; };
+  ?(ei_already(2) != 0) { ^ 0 - 30; };
+  ?(ei_ok(2, 1) != 0) { ^ 0 - 31; };
+  ?(ei_recon() != 1) { ^ 0 - 32; };
+  ?(ei_gate() != 1) { ^ 0 - 33; };
+  ^ 1;
+}
+
+=ex{
+  ei_uses_uint256,
+  ei_uses_uint128,
+  ei_uses_keccak,
+  ei_uses_ecrecover,
+  ei_uses_mapping,
+  ei_uses_yul,
+  ei_uses_unchecked,
+  ei_uses_address,
+  ei_uses_owner,
+  ei_uses_emit,
+  ei_addr_ok,
+  ei_zero_ok,
+  ei_already,
+  ei_disable_ok,
+  ei_ok,
+  ei_next,
+  ei_is_enabled,
+  ei_recon,
+  ei_gate,
+  ei_test_suite
+}
