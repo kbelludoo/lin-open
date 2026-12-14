@@ -1,0 +1,263 @@
+{
+  "schema": "LIN_MORPHO_SETOWNER_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked setOwner leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: setOwner leftover (ctor ZERO, already, then write; set allows zero) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned constructor rejects zero owner; setOwner uses ALREADY_SET and allows zero (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_setowner.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "so_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover / address / onlyOwner",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "28/28 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "28/28 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "setOwner leftover: ctor_ok(0)=0 leftover of constructor ZERO_ADDRESS; ctor_ok(1)=1 leftover of first owner; already(1,1)=1 leftover of ALREADY_SET; already(1,2)=0 leftover of rotate; set_zero_ok(0)=1 leftover of setOwner allows 0 unlike constructor; ok(1,0)=1 leftover of disable to zero; next(1,2)=2 leftover of rotate; is_owner(2,1)=0 leftover of previous owner after rotate; ctor/WAD/I64MIN fail-close leftover of uint160/address; recon and so_gate hold",
+      "note": "golden=(1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 2, 0, 0, 0, 0, 1, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue setOwner leftover (not TVL): this is the protocol-level owner that gates onlyOwner market config (setFee, enableIrm, enableLltv, setFeeRecipient). Independent C11, __int128, Python bigint and lin_c0 recompute leftover of constructor ZERO_ADDRESS (initial owner cannot be 0), ALREADY_SET identity, rotate 1->2 (previous owner is no longer owner), and setOwner 1->0 (zero allowed on set, unlike constructor). Host address, onlyOwner, uint256, mapping, Yul, keccak and ecrecover are not executed.",
+      "note": "unit=setOwner leftover ALREADY_SET on uint64-scale owner ids; constructor rejects zero; setOwner allows zero"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes current and new owner ids as arguments (no host owner/address/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit SetOwner is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / address / onlyOwner / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-ADDR",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host address and onlyOwner leftover of setOwner",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_setowner_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/owner/address or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol setOwner leftover: constructor ZERO then require new!=cur then write (onlyOwner/emit not executed)",
+    "note": "setOwner leftover constructor ZERO_ADDRESS (initial owner cannot be 0); ALREADY_SET on owner identity; setOwner allows zero unlike constructor; rotate 1->2 previous owner is no longer owner; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_setowner.lin",
+  "c11_oracle": "test/oracles/morpho_setowner_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_setowner_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "addr_zero": 1,
+    "addr_one": 1,
+    "addr_max": 1,
+    "addr_over": 0,
+    "ctor_ok_zero": 0,
+    "ctor_ok_one": 1,
+    "ctor_next_zero": 0,
+    "ctor_next_one": 1,
+    "already_same": 1,
+    "already_rotate": 0,
+    "already_to_zero": 0,
+    "set_zero_ok_zero": 1,
+    "ok_rotate": 1,
+    "ok_already": 0,
+    "ok_disable": 1,
+    "ok_from_zero": 1,
+    "next_rotate": 2,
+    "next_disable": 0,
+    "next_already": 0,
+    "next_host_wad": 0,
+    "is_owner_prev": 0,
+    "is_owner_new": 1,
+    "already_i64min": 0,
+    "recon": 1,
+    "so_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-setowner",
+  "clone_lin_head": "508af60b31ff82f9132d7d034bfd8f8675eb1723",
+  "clone_lin_lin_commit": "508af60b31ff82f9132d7d034bfd8f8675eb1723",
+  "clone_lin_lin_blob": "a33da2b25ed3c1a072f6856bcf4f1a8e0bba76e9",
+  "clone_lin_c_blob": "f44d8e58895d7e3f1c506adf64d343bbb445bca7"
+}

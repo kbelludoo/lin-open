@@ -1,0 +1,202 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_SETOWNER{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol setOwner leftover: constructor ZERO_ADDRESS then setOwner require new!=cur then write (onlyOwner/emit not executed)"
+  license="GPL-2.0-or-later (Morpho.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_setowner_already_set_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner/msg.sender/emit. Specified leftover: ctor leftover of newOwner!=0 (ZERO_ADDRESS); already leftover of new==cur (ALREADY_SET); set_zero leftover of setOwner allowing 0 unlike constructor; next leftover of those gates then write. Distinct from setFeeRecipient leftover of ALREADY_SET on feeRecipient (zero allowed, no constructor ZERO), setFee leftover of MAX_FEE, enableIrm leftover, enableLltv leftover of MAX_LLTV, _accrueInterest leftover, liquidate leftover LIF/isHealthy/seize, liquidate leftover bad-debt, MathLib leftover, AdaptiveCurveIRM leftover, and SharesMathLib leftover. Host wide ints/Yul/keccak/ecrecover/mapping/owner/address are fail-closed. Upstream Solidity is not vendored."
+}
+
+!so_uses_uint256() -> int {
+  ^ 0;
+}
+
+!so_uses_uint128() -> int {
+  ^ 0;
+}
+
+!so_uses_keccak() -> int {
+  ^ 0;
+}
+
+!so_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!so_uses_mapping() -> int {
+  ^ 0;
+}
+
+!so_uses_yul() -> int {
+  ^ 0;
+}
+
+!so_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!so_uses_address() -> int {
+  ^ 0;
+}
+
+!so_uses_owner() -> int {
+  ^ 0;
+}
+
+!so_uses_emit() -> int {
+  ^ 0;
+}
+
+!so_addr_ok(a: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(a > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!so_ctor_ok(neu: int) -> int {
+  ?(so_addr_ok(neu) == 0) { ^ 0; };
+  ?(neu == 0) { ^ 0; };
+  ^ 1;
+}
+
+!so_already(cur: int, neu: int) -> int {
+  ?(so_addr_ok(cur) == 0) { ^ 0; };
+  ?(so_addr_ok(neu) == 0) { ^ 0; };
+  ?(cur == neu) { ^ 1; };
+  ^ 0;
+}
+
+!so_set_zero_ok(neu: int) -> int {
+  ?(so_addr_ok(neu) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!so_ok(cur: int, neu: int) -> int {
+  ?(so_addr_ok(cur) == 0) { ^ 0; };
+  ?(so_addr_ok(neu) == 0) { ^ 0; };
+  ?(so_already(cur, neu) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!so_next(cur: int, neu: int) -> int {
+  ?(so_ok(cur, neu) == 0) { ^ 0; };
+  ^ neu;
+}
+
+!so_ctor_next(neu: int) -> int {
+  ?(so_ctor_ok(neu) == 0) { ^ 0; };
+  ^ neu;
+}
+
+!so_is_owner(cur: int, who: int) -> int {
+  ?(so_addr_ok(cur) == 0) { ^ 0; };
+  ?(so_addr_ok(who) == 0) { ^ 0; };
+  ?(cur == who) { ^ 1; };
+  ^ 0;
+}
+
+!so_recon() -> int {
+  ?(so_ctor_ok(0) != 0) { ^ 0; };
+  ?(so_ctor_ok(1) != 1) { ^ 0; };
+  ?(so_ctor_next(0) != 0) { ^ 0; };
+  ?(so_ctor_next(1) != 1) { ^ 0; };
+  ?(so_already(1, 1) != 1) { ^ 0; };
+  ?(so_already(1, 2) != 0) { ^ 0; };
+  ?(so_already(1, 0) != 0) { ^ 0; };
+  ?(so_set_zero_ok(0) != 1) { ^ 0; };
+  ?(so_ok(1, 2) != 1) { ^ 0; };
+  ?(so_ok(1, 1) != 0) { ^ 0; };
+  ?(so_ok(1, 0) != 1) { ^ 0; };
+  ?(so_next(1, 2) != 2) { ^ 0; };
+  ?(so_next(1, 0) != 0) { ^ 0; };
+  ?(so_next(1, 1) != 0) { ^ 0; };
+  ?(so_is_owner(2, 1) != 0) { ^ 0; };
+  ?(so_is_owner(2, 2) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!so_gate() -> int {
+  nxt = so_next(1, 2);
+  ?(so_ctor_ok(0) != 0) { ^ 0; };
+  ?(so_set_zero_ok(0) != 1) { ^ 0; };
+  ?(so_ok(1, 0) != 1) { ^ 0; };
+  ?(nxt != 2) { ^ 0; };
+  ?(so_next(1, 1) != 0) { ^ 0; };
+  ?(so_is_owner(nxt, 1) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!so_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  ?(so_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(so_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(so_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(so_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(so_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(so_uses_yul() != 0) { ^ 0 - 6; };
+  ?(so_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(so_uses_address() != 0) { ^ 0 - 8; };
+  ?(so_uses_owner() != 0) { ^ 0 - 9; };
+  ?(so_uses_emit() != 0) { ^ 0 - 10; };
+  ?(so_ctor_ok(0) != 0) { ^ 0 - 11; };
+  ?(so_ctor_ok(1) != 1) { ^ 0 - 12; };
+  ?(so_ctor_next(0) != 0) { ^ 0 - 13; };
+  ?(so_ctor_next(1) != 1) { ^ 0 - 14; };
+  ?(so_already(1, 1) != 1) { ^ 0 - 15; };
+  ?(so_already(1, 2) != 0) { ^ 0 - 16; };
+  ?(so_already(1, 0) != 0) { ^ 0 - 17; };
+  ?(so_set_zero_ok(0) != 1) { ^ 0 - 18; };
+  ?(so_ok(1, 2) != 1) { ^ 0 - 19; };
+  ?(so_ok(1, 1) != 0) { ^ 0 - 20; };
+  ?(so_ok(1, 0) != 1) { ^ 0 - 21; };
+  ?(so_ok(0, 1) != 1) { ^ 0 - 22; };
+  ?(so_next(1, 2) != 2) { ^ 0 - 23; };
+  ?(so_next(1, 0) != 0) { ^ 0 - 24; };
+  ?(so_next(1, 1) != 0) { ^ 0 - 25; };
+  ?(so_is_owner(2, 1) != 0) { ^ 0 - 26; };
+  ?(so_is_owner(2, 2) != 1) { ^ 0 - 27; };
+  ?(so_next(1, wad) != 0) { ^ 0 - 28; };
+  ?(so_already(minv, 1) != 0) { ^ 0 - 29; };
+  ?(so_next(minv, 1) != 0) { ^ 0 - 30; };
+  ?(so_ctor_ok(wad) != 0) { ^ 0 - 31; };
+  ?(so_addr_ok(65535) != 1) { ^ 0 - 32; };
+  ?(so_addr_ok(65536) != 0) { ^ 0 - 33; };
+  ?(so_recon() != 1) { ^ 0 - 34; };
+  ?(so_gate() != 1) { ^ 0 - 35; };
+  ^ 1;
+}
+
+=ex{
+  so_uses_uint256,
+  so_uses_uint128,
+  so_uses_keccak,
+  so_uses_ecrecover,
+  so_uses_mapping,
+  so_uses_yul,
+  so_uses_unchecked,
+  so_uses_address,
+  so_uses_owner,
+  so_uses_emit,
+  so_addr_ok,
+  so_ctor_ok,
+  so_already,
+  so_set_zero_ok,
+  so_ok,
+  so_next,
+  so_ctor_next,
+  so_is_owner,
+  so_recon,
+  so_gate,
+  so_test_suite
+}
