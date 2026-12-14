@@ -1,0 +1,251 @@
+{
+  "schema": "LIN_MORPHO_BADDEBT_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked bad-debt leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol + UtilsLib.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: liquidate leftover bad-debt (coll==0 then min(tba, toAssetsUp) socialized) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned liquidate uses UtilsLib.min + toAssetsUp then subtracts badDebt from borrow and supply (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_baddebt.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "mb_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "30/30 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "30/30 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "bad-debt leftover: should(0)=1 leftover of remaining coll==0; assets_up(1000,10000,10000)=1000 leftover of exact ceil; assets_up(1,10000,3000)=4 leftover of ceil(10000/3000); apply socialize 1000 leftover of 10% remaining shares on 10000 borrow onto 20000 supply; leftover coll=0 leftover of no-op; tsa=500 underflow fail-close leftover of uint256; last position wipe=1000; recon 10000-1000=9000 / 20000-1000=19000; WAD/I64MIN fail-close leftover of uint256; recon and bd_gate hold",
+      "note": "golden=(1, 0, 1000, 4, 50, 10, 0, 0, 1000, 0, 4, 0, 0, 1000, 50, 0, 0, 9000, 19000, 9000, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue liquidate bad-debt leftover (not TVL): this is the remaining liquidate path that socializes leftover borrow onto lenders when remaining collateral is zero. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of min(tba, ceil(shares*tba/tbs)) without VIRTUAL_SHARES. Host SharesMathLib 1e6 virtual shares and Yul UtilsLib.min are not executed.",
+      "note": "unit=bad-debt leftover 1000 remaining shares on 10000/10000 market socializes 1000 onto 20000 supply"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes remaining collateral, remaining shares, and market totals as arguments (no host storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-VIRTUAL",
+      "status": "PASS",
+      "description": "SharesMathLib VIRTUAL_SHARES are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-KECCAK",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes keccak256 / ecrecover (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_baddebt_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/virtual shares or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "utils_path": "src/libraries/UtilsLib.sol",
+    "usage": "src/Morpho.sol liquidate leftover bad-debt: if remaining collateral==0 then UtilsLib.min(tba, remainingShares.toAssetsUp(tba, tbs)) socialized onto totalSupplyAssets",
+    "note": "bad-debt leftover should/assets_up/min/apply leftover of 1000 remaining shares on 10000/10000 market socializes 1000 onto 20000 supply; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/VIRTUAL_SHARES not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "utils_git_blob_sha": "ab1a67ca957d05bcd21b535b579fa8783d0b6025",
+    "utils_file_sha256": "481ea38f0e9f887299c4d35e1f0d8cdfcf795f805b6219d745eb052fdee234c7",
+    "license": "GPL-2.0-or-later (Morpho.sol); MIT (UtilsLib.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_baddebt.lin",
+  "c11_oracle": "test/oracles/morpho_baddebt_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_baddebt_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "should_zero_coll": 1,
+    "should_leftover_coll": 0,
+    "assets_up_exact": 1000,
+    "assets_up_ceil": 4,
+    "assets_up_half": 50,
+    "assets_up_last": 10,
+    "assets_up_zero_shares": 0,
+    "assets_up_over_shares": 0,
+    "apply_socialize": 1000,
+    "apply_leftover_coll": 0,
+    "apply_ceil": 4,
+    "apply_tsa_underflow": 0,
+    "apply_zero_shares": 0,
+    "apply_last_wipe": 1000,
+    "apply_half": 50,
+    "apply_host_wad": 0,
+    "should_i64min": 0,
+    "next_tba": 9000,
+    "next_tsa": 19000,
+    "next_tbs": 9000,
+    "recon": 1,
+    "bd_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-baddebt",
+  "clone_lin_head": "0378c5ee10f18e24b820cf9aa46f06005f4d5a58",
+  "clone_lin_lin_commit": "0378c5ee10f18e24b820cf9aa46f06005f4d5a58",
+  "clone_lin_lin_blob": "aa65afbb8d72fc86ba1290902a03c0118d09550a",
+  "clone_lin_c_blob": "bae9e20c39c4caf031b44669fff8e1a7251d26bf"
+}
