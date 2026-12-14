@@ -1,0 +1,252 @@
+{
+  "schema": "LIN_MORPHO_LIQ_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked liquidate leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol + ConstantsLib.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: liquidate leftover (min MAX_LIF, WAD/denom, _isHealthy, seize from repaid) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned liquidate uses wMulDown/wDivDown LIF compose + HEALTHY_POSITION invert (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_liq.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ml_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "36/36 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "36/36 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "liq leftover: lif(0)=11500 leftover of MAX_LIF cap of raw 14285; lif(8600)=10438 leftover of 1/(1-0.3*(1-0.86)) at WAD'=10000; inner=420 leftover of CURSOR.wMulDown(WAD-lltv); denom=9580; raw(0)=14285 leftover of 10000/7000; quoted=1000 leftover of price 1.0; maxb=860 leftover of 86% LTV of 1000 coll; healthy 860=1 / 861=0 leftover of HEALTHY_POSITION invert; borrowShares==0 healthy; seize 1000 repaid=1043 leftover of 4.38% incentive; apply unhealthy pack=1043; healthy/underflow/zero-borrow/WAD/I64MIN fail-close leftover of uint256; recon and liq_gate hold",
+      "note": "golden=(11500, 10741, 10438, 10261, 10000, 0, 420, 9580, 14285, 1000, 860, 1, 0, 1, 1043, 1043, 0, 0, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue liquidate leftover (not TVL): this is the remaining LIF compose that turns 1000 repaid at uint64-scale 86% LLTV and price 1.0 into 1043 seized collateral (4.38% incentive leftover of min(1.15, 1/(1-0.3*(1-lltv)))), while 861 borrowed vs 860 maxBorrow is the HEALTHY_POSITION invert. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of that accounting. Host SharesMathLib virtual shares and oracle 1e36 are not executed.",
+      "note": "unit=liquidate leftover 1000 repaid -> 1043 seized at 86% LLTV plus LIF cap 1.15 at lltv=0"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes collateral, price, lltv, borrowed and repaid as arguments (no host storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-SHARES",
+      "status": "PASS",
+      "description": "SharesMathLib virtual shares are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-KECCAK",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes keccak256 / ecrecover (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_liq_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/shares or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "constants_path": "src/libraries/ConstantsLib.sol",
+    "usage": "src/Morpho.sol liquidate leftover: UtilsLib.min(MAX_LIF, WAD.wDivDown(WAD - CURSOR.wMulDown(WAD - lltv))) + _isHealthy + seize from repaid",
+    "note": "liquidate leftover lif/healthy/seize/apply leftover of 86% LLTV 1000 repaid -> 1043 seized; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/SharesMathLib/1e36 not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "constants_git_blob_sha": "4545b657b5c3b1ed1497aa949960d5434c554bfc",
+    "constants_file_sha256": "d6010ca18f06c16d82fbf8c798ee0e59c7af0ff603f5a63234b33d8254cf6c89",
+    "license": "GPL-2.0-or-later (Morpho.sol); MIT (ConstantsLib.sol, MathLib.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_liq.lin",
+  "c11_oracle": "test/oracles/morpho_liq_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_liq_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "lif_cap": 11500,
+    "lif_77": 10741,
+    "lif_86": 10438,
+    "lif_915": 10261,
+    "lif_near_wad": 10000,
+    "lif_wad": 0,
+    "inner_86": 420,
+    "denom_86": 9580,
+    "raw_zero_lltv": 14285,
+    "quoted_1e0": 1000,
+    "max_borrow_86": 860,
+    "healthy_exact": 1,
+    "unhealthy": 0,
+    "zero_borrow": 1,
+    "seize_1000": 1043,
+    "apply_unhealthy": 1043,
+    "apply_healthy": 0,
+    "apply_underflow": 0,
+    "apply_zero_borrow": 0,
+    "apply_host_wad": 0,
+    "lif_i64min": 0,
+    "recon": 1,
+    "liq_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-liq",
+  "clone_lin_head": "89ba68874e880b39ad619a78591e9bb71b51b5e8",
+  "clone_lin_lin_commit": "89ba68874e880b39ad619a78591e9bb71b51b5e8",
+  "clone_lin_lin_blob": "49890334a34bf229317ba7df5e3eaeaacaa52e18",
+  "clone_lin_c_blob": "2e4495b718b83fe5801731f15c8e9796c74a898c"
+}

@@ -1,0 +1,323 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_LIQ{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol liquidate leftover: UtilsLib.min(MAX_LIF, WAD.wDivDown(WAD - CURSOR.wMulDown(WAD - lltv))) + _isHealthy maxBorrow + seizedAssets from repaidAssets.wMulDown(lif).mulDivDown(SCALE, price)"
+  constants="src/libraries/ConstantsLib.sol LIQUIDATION_CURSOR=0.3e18 MAX_LIQUIDATION_INCENTIVE_FACTOR=1.15e18 ORACLE_PRICE_SCALE=1e36"
+  math="src/libraries/MathLib.sol wMulDown/wDivDown/mulDivDown floor leftover of (x*y)/d"
+  license="GPL-2.0-or-later (Morpho.sol); MIT (ConstantsLib.sol, MathLib.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  constants_sol_sha256="d6010ca18f06c16d82fbf8c798ee0e59c7af0ff603f5a63234b33d8254cf6c89"
+  constants_sol_blob="4545b657b5c3b1ed1497aa949960d5434c554bfc"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_liquidate_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/SharesMathLib/virtual shares/ORACLE_PRICE_SCALE=1e36. Specified leftover: WAD leftover of 10000 leftover of 1e18; CURSOR leftover of 3000 leftover of 0.3e18; MAX_LIF leftover of 11500 leftover of 1.15e18; SCALE leftover of 10000 leftover of 1e36; wmul leftover of (x*y)/WAD floor; wdiv leftover of (x*WAD)/y floor; min leftover of UtilsLib.min; lltv_ok leftover of lltv<WAD MAX_LLTV_EXCEEDED; inner leftover of CURSOR.wMulDown(WAD-lltv); denom leftover of WAD-inner; raw leftover of WAD.wDivDown(denom); lif leftover of min(MAX_LIF, raw); quoted leftover of coll.mulDivDown(price, SCALE); maxb leftover of quoted.wMulDown(lltv); healthy leftover of maxb>=borrowed (borrowShares==0 is healthy); seize leftover of repaid.wMulDown(lif).mulDivDown(SCALE, price) (not toSharesUp/toAssetsDown path); apply leftover of HEALTHY_POSITION invert then seize<=coll. Distinct from SharesMathLib leftover, MathLib wTaylorCompounded leftover, and AdaptiveCurveIRM leftover. Host wide ints/Yul/keccak/ecrecover/mapping/shares are fail-closed. Upstream Solidity is not vendored."
+}
+
+!ml_uses_uint256() -> int {
+  ^ 0;
+}
+
+!ml_uses_uint128() -> int {
+  ^ 0;
+}
+
+!ml_uses_keccak() -> int {
+  ^ 0;
+}
+
+!ml_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!ml_uses_mapping() -> int {
+  ^ 0;
+}
+
+!ml_uses_yul() -> int {
+  ^ 0;
+}
+
+!ml_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!ml_uses_shares() -> int {
+  ^ 0;
+}
+
+!ml_wad() -> int {
+  ^ 10000;
+}
+
+!ml_cursor() -> int {
+  ^ 3000;
+}
+
+!ml_maxlif() -> int {
+  ^ 11500;
+}
+
+!ml_scale() -> int {
+  ^ 10000;
+}
+
+!ml_wad_ok(x: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(x > 10000) { ^ 0; };
+  ^ 1;
+}
+
+!ml_lltv_ok(lltv: int) -> int {
+  ?(lltv < 0) { ^ 0; };
+  ?(lltv >= 10000) { ^ 0; };
+  ^ 1;
+}
+
+!ml_price_ok(p: int) -> int {
+  ?(p <= 0) { ^ 0; };
+  ?(p > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!ml_amt_ok(a: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(a > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!ml_mul_ok(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(b == 0) { ^ 1; };
+  ?(a > (9223372036854775807 / b)) { ^ 0; };
+  ^ 1;
+}
+
+!ml_min(a: int, b: int) -> int {
+  ?(a < b) { ^ a; };
+  ^ b;
+}
+
+!ml_wmul(x: int, y: int) -> int {
+  ?(ml_amt_ok(x) == 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(y > 65535) { ^ 0; };
+  ?(ml_mul_ok(x, y) == 0) { ^ 0; };
+  ^ (x * y) / 10000;
+}
+
+!ml_wdiv(x: int, y: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y <= 0) { ^ 0; };
+  ?(ml_mul_ok(x, 10000) == 0) { ^ 0; };
+  ^ (x * 10000) / y;
+}
+
+!ml_muldiv(x: int, y: int, d: int) -> int {
+  ?(x < 0) { ^ 0; };
+  ?(y < 0) { ^ 0; };
+  ?(d <= 0) { ^ 0; };
+  ?(ml_mul_ok(x, y) == 0) { ^ 0; };
+  ^ (x * y) / d;
+}
+
+!ml_inner(lltv: int) -> int {
+  ?(ml_lltv_ok(lltv) == 0) { ^ 0; };
+  ^ ml_wmul(3000, 10000 - lltv);
+}
+
+!ml_denom(lltv: int) -> int {
+  inn = 0;
+  ?(ml_lltv_ok(lltv) == 0) { ^ 0; };
+  inn = ml_inner(lltv);
+  ?(inn > 10000) { ^ 0; };
+  ^ 10000 - inn;
+}
+
+!ml_raw(lltv: int) -> int {
+  den = 0;
+  den = ml_denom(lltv);
+  ?(den <= 0) { ^ 0; };
+  ^ ml_wdiv(10000, den);
+}
+
+!ml_lif(lltv: int) -> int {
+  raw = 0;
+  ?(ml_lltv_ok(lltv) == 0) { ^ 0; };
+  raw = ml_raw(lltv);
+  ?(raw <= 0) { ^ 0; };
+  ^ ml_min(11500, raw);
+}
+
+!ml_quoted(coll: int, price: int) -> int {
+  ?(ml_amt_ok(coll) == 0) { ^ 0; };
+  ?(ml_price_ok(price) == 0) { ^ 0; };
+  ^ ml_muldiv(coll, price, 10000);
+}
+
+!ml_maxb(coll: int, price: int, lltv: int) -> int {
+  q = 0;
+  ?(ml_lltv_ok(lltv) == 0) { ^ 0; };
+  q = ml_quoted(coll, price);
+  ^ ml_wmul(q, lltv);
+}
+
+!ml_healthy(coll: int, price: int, lltv: int, borrowed: int) -> int {
+  maxb = 0;
+  ?(borrowed < 0) { ^ 0; };
+  ?(borrowed == 0) { ^ 1; };
+  ?(ml_amt_ok(borrowed) == 0) { ^ 0; };
+  maxb = ml_maxb(coll, price, lltv);
+  ?(maxb >= borrowed) { ^ 1; };
+  ^ 0;
+}
+
+!ml_bonus(repaid: int, lif: int) -> int {
+  ?(ml_amt_ok(repaid) == 0) { ^ 0; };
+  ?(repaid == 0) { ^ 0; };
+  ?(lif <= 0) { ^ 0; };
+  ^ ml_wmul(repaid, lif);
+}
+
+!ml_seize(repaid: int, lltv: int, price: int) -> int {
+  lif = 0;
+  bonus = 0;
+  ?(ml_price_ok(price) == 0) { ^ 0; };
+  lif = ml_lif(lltv);
+  ?(lif <= 0) { ^ 0; };
+  bonus = ml_bonus(repaid, lif);
+  ?(bonus <= 0) { ^ 0; };
+  ^ ml_muldiv(bonus, 10000, price);
+}
+
+!ml_apply(coll: int, price: int, lltv: int, borrowed: int, repaid: int) -> int {
+  seized = 0;
+  ?(ml_amt_ok(coll) == 0) { ^ 0; };
+  ?(ml_price_ok(price) == 0) { ^ 0; };
+  ?(ml_lltv_ok(lltv) == 0) { ^ 0; };
+  ?(ml_amt_ok(repaid) == 0) { ^ 0; };
+  ?(repaid == 0) { ^ 0; };
+  ?(ml_healthy(coll, price, lltv, borrowed) == 1) { ^ 0; };
+  seized = ml_seize(repaid, lltv, price);
+  ?(seized <= 0) { ^ 0; };
+  ?(seized > coll) { ^ 0; };
+  ^ seized;
+}
+
+!ml_recon() -> int {
+  ?(ml_lif(0) != 11500) { ^ 0; };
+  ?(ml_lif(8600) != 10438) { ^ 0; };
+  ?(ml_lif(9150) != 10261) { ^ 0; };
+  ?(ml_inner(8600) != 420) { ^ 0; };
+  ?(ml_denom(8600) != 9580) { ^ 0; };
+  ?(ml_quoted(1000, 10000) != 1000) { ^ 0; };
+  ?(ml_maxb(1000, 10000, 8600) != 860) { ^ 0; };
+  ?(ml_healthy(1000, 10000, 8600, 860) != 1) { ^ 0; };
+  ?(ml_healthy(1000, 10000, 8600, 861) != 0) { ^ 0; };
+  ?(ml_seize(1000, 8600, 10000) != 1043) { ^ 0; };
+  ?(ml_apply(2000, 10000, 8600, 1721, 1000) != 1043) { ^ 0; };
+  ^ 1;
+}
+
+!ml_liq_gate() -> int {
+  ?(ml_apply(2000, 10000, 8600, 1721, 1000) != 1043) { ^ 0; };
+  ?(ml_apply(1000, 10000, 8600, 860, 1000) != 0) { ^ 0; };
+  ?(ml_apply(100, 10000, 8600, 861, 1000) != 0) { ^ 0; };
+  ?(ml_apply(2000, 10000, 8600, 0, 1000) != 0) { ^ 0; };
+  ?(ml_lif(10000) != 0) { ^ 0; };
+  ?(ml_lif(9999) != 10000) { ^ 0; };
+  ^ 1;
+}
+
+!ml_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  ?(ml_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(ml_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(ml_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(ml_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(ml_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(ml_uses_yul() != 0) { ^ 0 - 6; };
+  ?(ml_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(ml_uses_shares() != 0) { ^ 0 - 8; };
+  ?(ml_wad() != 10000) { ^ 0 - 9; };
+  ?(ml_cursor() != 3000) { ^ 0 - 10; };
+  ?(ml_maxlif() != 11500) { ^ 0 - 11; };
+  ?(ml_scale() != 10000) { ^ 0 - 12; };
+  ?(ml_lif(0) != 11500) { ^ 0 - 13; };
+  ?(ml_lif(7700) != 10741) { ^ 0 - 14; };
+  ?(ml_lif(8600) != 10438) { ^ 0 - 15; };
+  ?(ml_lif(9150) != 10261) { ^ 0 - 16; };
+  ?(ml_lif(9450) != 10167) { ^ 0 - 17; };
+  ?(ml_lif(9650) != 10106) { ^ 0 - 18; };
+  ?(ml_lif(9999) != 10000) { ^ 0 - 19; };
+  ?(ml_lif(10000) != 0) { ^ 0 - 20; };
+  ?(ml_inner(8600) != 420) { ^ 0 - 21; };
+  ?(ml_inner(9999) != 0) { ^ 0 - 22; };
+  ?(ml_denom(8600) != 9580) { ^ 0 - 23; };
+  ?(ml_raw(0) != 14285) { ^ 0 - 24; };
+  ?(ml_quoted(1000, 10000) != 1000) { ^ 0 - 25; };
+  ?(ml_maxb(1000, 10000, 8600) != 860) { ^ 0 - 26; };
+  ?(ml_healthy(1000, 10000, 8600, 860) != 1) { ^ 0 - 27; };
+  ?(ml_healthy(1000, 10000, 8600, 861) != 0) { ^ 0 - 28; };
+  ?(ml_healthy(1000, 10000, 8600, 0) != 1) { ^ 0 - 29; };
+  ?(ml_bonus(1000, 10438) != 1043) { ^ 0 - 30; };
+  ?(ml_seize(1000, 8600, 10000) != 1043) { ^ 0 - 31; };
+  ?(ml_apply(2000, 10000, 8600, 1721, 1000) != 1043) { ^ 0 - 32; };
+  ?(ml_apply(1000, 10000, 8600, 860, 1000) != 0) { ^ 0 - 33; };
+  ?(ml_apply(100, 10000, 8600, 861, 1000) != 0) { ^ 0 - 34; };
+  ?(ml_apply(2000, 10000, 8600, 0, 1000) != 0) { ^ 0 - 35; };
+  ?(ml_apply(2000, 0, 8600, 861, 1000) != 0) { ^ 0 - 36; };
+  ?(ml_apply(2000, 10000, 8600, 1721, wad) != 0) { ^ 0 - 37; };
+  ?(ml_apply(wad, 10000, 8600, 861, 1000) != 0) { ^ 0 - 38; };
+  ?(ml_lif(minv) != 0) { ^ 0 - 39; };
+  ?(ml_wmul(10000, 10000) != 10000) { ^ 0 - 40; };
+  ?(ml_recon() != 1) { ^ 0 - 41; };
+  ?(ml_liq_gate() != 1) { ^ 0 - 42; };
+  ^ 1;
+}
+
+=ex{
+  ml_uses_uint256,
+  ml_uses_uint128,
+  ml_uses_keccak,
+  ml_uses_ecrecover,
+  ml_uses_mapping,
+  ml_uses_yul,
+  ml_uses_unchecked,
+  ml_uses_shares,
+  ml_wad,
+  ml_cursor,
+  ml_maxlif,
+  ml_scale,
+  ml_wad_ok,
+  ml_lltv_ok,
+  ml_price_ok,
+  ml_amt_ok,
+  ml_mul_ok,
+  ml_min,
+  ml_wmul,
+  ml_wdiv,
+  ml_muldiv,
+  ml_inner,
+  ml_denom,
+  ml_raw,
+  ml_lif,
+  ml_quoted,
+  ml_maxb,
+  ml_healthy,
+  ml_bonus,
+  ml_seize,
+  ml_apply,
+  ml_recon,
+  ml_liq_gate,
+  ml_test_suite
+}
