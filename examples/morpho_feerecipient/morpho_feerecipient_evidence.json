@@ -1,0 +1,262 @@
+{
+  "schema": "LIN_MORPHO_FEERECIPIENT_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked setFeeRecipient leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: setFeeRecipient leftover (already, then write; zero allowed) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned setFeeRecipient uses ALREADY_SET leftover of new==cur and allows zero (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_feerecipient.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "fr_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover / address / onlyOwner",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "27/27 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "27/27 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "setFeeRecipient leftover: already(1,1)=1 leftover of ALREADY_SET; already(0,1)=0 leftover of first set; zero_ok(0)=1 leftover of recipient may be 0; next(0,1)=1 leftover of first write; next(1,2)=2 leftover of rotate; ok(1,0)=1 with next=0 leftover of disable to zero; already 0->0 / WAD / I64MIN fail-close leftover of uint160/address; recon and fr_gate hold",
+      "note": "golden=(1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 2, 0, 0, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue setFeeRecipient leftover (not TVL): this is the protocol-level address that receives fee shares minted during interest accrual. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of ALREADY_SET identity, first-set 0->1, rotate 1->2, and disable 1->0 (zero allowed, unlike supply onBehalf). Host address, onlyOwner, uint256, mapping, Yul, keccak and ecrecover are not executed.",
+      "note": "unit=setFeeRecipient leftover ALREADY_SET on uint64-scale recipient ids; zero allowed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes current and new recipient ids as arguments (no host owner/address/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit SetFeeRecipient is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / address / onlyOwner / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-ADDR",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host address and onlyOwner leftover of setFeeRecipient",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_feerecipient_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/owner/address or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol setFeeRecipient leftover: require new!=cur then write (onlyOwner/emit not executed)",
+    "note": "setFeeRecipient leftover ALREADY_SET on recipient identity; zero allowed unlike supply onBehalf; first-set 0->1; rotate 1->2; disable 1->0; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_feerecipient.lin",
+  "c11_oracle": "test/oracles/morpho_feerecipient_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_feerecipient_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "addr_zero": 1,
+    "addr_one": 1,
+    "addr_max": 1,
+    "addr_over": 0,
+    "already_same": 1,
+    "already_first": 0,
+    "already_rotate": 0,
+    "already_zero": 1,
+    "zero_ok_zero": 1,
+    "zero_ok_one": 1,
+    "ok_first": 1,
+    "ok_already": 0,
+    "ok_rotate": 1,
+    "ok_disable": 1,
+    "ok_zero_already": 0,
+    "next_first": 1,
+    "next_rotate": 2,
+    "next_disable": 0,
+    "next_already": 0,
+    "next_zero_already": 0,
+    "next_host_wad": 0,
+    "already_i64min": 0,
+    "recon": 1,
+    "fr_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-feerecipient",
+  "clone_lin_head": "a43f56fd8580c52f3926fa98c1c7277e014874c9",
+  "clone_lin_lin_commit": "a43f56fd8580c52f3926fa98c1c7277e014874c9",
+  "clone_lin_lin_blob": "5443eedde263c5a0b652cc853261e4cdf797d7cc",
+  "clone_lin_c_blob": "7ade302d53da592ae5dcb0b4580b1e707a2355d0"
+}
