@@ -1,0 +1,278 @@
+{
+  "schema": "LIN_MORPHO_SUPPLY_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked supply leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol + SharesMathLib matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: supply leftover (created, exactlyOneZero, onBehalf, then write) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned supply uses SharesMathLib toSharesDown/toAssetsUp leftover without VIRTUAL (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_supply.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "su_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "38/38 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "38/38 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "supply leftover: created(0)=0 leftover of lastUpdate==0; created(1)=1 leftover of market exists; exactly(1000,0)=1 leftover of assets path; exactly(0,1000)=1 leftover of shares path; exactly both/none=0 leftover of INCONSISTENT_INPUT; onb(0)=0 leftover of ZERO_ADDRESS; shares_down(1000,20000,20000)=1000 leftover of 1:1 floor; shares_down(1000,20000,10000)=500 leftover of 2:1 floor; shares_down(1,20000,3000)=0 leftover of dust floor; assets_up(1,20000,3000)=7 leftover of ceil(20000/3000); next assets 1000->21000/21000 leftover of write; dust next_tsa=20001 next_tss=3000 leftover of 0-share donation; empty/inconsistent/not-created/WAD/I64MIN fail-close leftover of uint256/VIRTUAL; recon and sup_gate hold",
+      "note": "golden=(0, 1, 1, 1, 0, 0, 0, 1, 1000, 500, 0, 1000, 2000, 7, 21000, 21000, 1000, 21000, 21000, 21000, 10500, 20001, 3000, 0, 0, 0, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue supply leftover (not TVL): this is how loan-token capital enters a Morpho market. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of 1000 assets into a 1:1 20000/20000 book minting 1000 shares, leftover of 1000 assets into a 2:1 book minting 500 shares, and leftover of 1 dust asset into 20000/3000 minting 0 shares (donation leftover of floor without VIRTUAL). Host WAD=1e18, uint128 storage, lastUpdate, IERC20 transfer, callback, _accrueInterest and VIRTUAL_SHARES=1e6 are not executed.",
+      "note": "unit=supply leftover SCALE=10000 leftover of WAD; VIRTUAL_SHARES fail-closed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes lastUpdate leftover, assets, shares, onBehalf, tsa and tss as arguments (no host owner/timestamp/storage/transfer)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TIMESTAMP",
+      "status": "PASS",
+      "description": "lastUpdate / block.timestamp is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TRANSFER",
+      "status": "PASS",
+      "description": "IERC20 safeTransferFrom is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CALLBACK",
+      "status": "PASS",
+      "description": "IMorphoSupplyCallback is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ACCRUE",
+      "status": "PASS",
+      "description": "_accrueInterest before write is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-VIRTUAL",
+      "status": "PASS",
+      "description": "VIRTUAL_SHARES=1e6 is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_supply_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/transfer/callback/accrue/VIRTUAL or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "shares_path": "src/libraries/SharesMathLib.sol",
+    "usage": "src/Morpho.sol supply leftover: lastUpdate!=0, exactlyOneZero(assets,shares), onBehalf!=0, then toSharesDown/toAssetsUp without VIRTUAL then write (accrue/callback/transfer not executed)",
+    "note": "supply leftover SCALE=10000 leftover of WAD; 1000 assets into 1:1 20000/20000 mints 1000 shares; 2:1 mints 500; dust 1 into 20000/3000 mints 0 shares leftover of floor without VIRTUAL; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/lastUpdate/IERC20/callback/_accrueInterest/VIRTUAL_SHARES not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "shares_git_blob_sha": "c8e100827f4f499ea1d22e5eaf19c4bb142cf536",
+    "shares_file_sha256": "8d7dc6065843ca48db9b2fa4f9482a24f2decdc851fd3fc46ba44349588c5cdb",
+    "license": "GPL-2.0-or-later (Morpho.sol); MIT (SharesMathLib.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_supply.lin",
+  "c11_oracle": "test/oracles/morpho_supply_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_supply_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "created_zero": 0,
+    "created_one": 1,
+    "exactly_assets": 1,
+    "exactly_shares": 1,
+    "exactly_both": 0,
+    "exactly_none": 0,
+    "onb_zero": 0,
+    "onb_one": 1,
+    "shares_1_1": 1000,
+    "shares_2_1": 500,
+    "shares_dust": 0,
+    "assets_1_1": 1000,
+    "assets_2_1": 2000,
+    "assets_ceil_dust": 7,
+    "next_tsa_assets": 21000,
+    "next_tss_assets": 21000,
+    "next_pos_assets": 1000,
+    "next_tsa_shares": 21000,
+    "next_tss_shares": 21000,
+    "next_tsa_2_1": 21000,
+    "next_tss_2_1": 10500,
+    "next_tsa_dust": 20001,
+    "next_tss_dust": 3000,
+    "next_pos_dust": 0,
+    "ok_not_created": 0,
+    "ok_inconsistent": 0,
+    "ok_empty": 0,
+    "next_host_wad": 0,
+    "created_i64min": 0,
+    "recon": 1,
+    "sup_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-supply",
+  "clone_lin_head": "59e78eab970f2b41b91d568ed98293ec8ea518e7",
+  "clone_lin_lin_commit": "59e78eab970f2b41b91d568ed98293ec8ea518e7",
+  "clone_lin_lin_blob": "527f303975a865034d77b3e1dd7fc98a8fbc4523",
+  "clone_lin_c_blob": "9bd04c18d6b9d46d1ca4a7bd2b59d5cac2c3149f"
+}
