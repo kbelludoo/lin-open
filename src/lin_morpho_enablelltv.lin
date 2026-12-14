@@ -1,0 +1,203 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_ENABLELLTV{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol enableLltv leftover: require !isLltvEnabled[lltv] ALREADY_SET then require lltv < WAD MAX_LLTV_EXCEEDED then one-way latch write true (onlyOwner/emit/mapping not executed)"
+  license="GPL-2.0-or-later (Morpho.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_enablelltv_already_set_max_lltv_exclusive_wad_one_way_latch_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner/msg.sender/emit. Specified leftover: already leftover of isLltvEnabled[lltv]==true (ALREADY_SET one-way latch); cap leftover of lltv < WAD leftover of 10000 (MAX_LLTV exclusive 100%, unlike setFee leftover of newFee <= MAX_FEE leftover of 2500 inclusive 25%); zero leftover of 0% LLTV allowed (0 < WAD); disable leftover of no disableLltv; next leftover of those gates then latch 0->1. Distinct from enableIrm leftover of ALREADY_SET on address IRM with no MAX cap (clone-lin-morpho-enableirm), setFee leftover of MAX_FEE inclusive 0.25e18 (clone-lin-morpho-setfee), setOwner leftover of constructor ZERO vs ALREADY_SET, setFeeRecipient leftover of ALREADY_SET, createMarket leftover of IRM_NOT_ENABLED+LLTV_NOT_ENABLED+MARKET_ALREADY_CREATED, repay leftover, borrow leftover, supply leftover, withdraw leftover, _accrueInterest leftover, liquidate leftover LIF/isHealthy/seize, liquidate leftover bad-debt, MathLib leftover, AdaptiveCurveIRM leftover, and SharesMathLib leftover. Host wide ints/Yul/keccak/ecrecover/mapping/owner/address are fail-closed. Upstream Solidity is not vendored."
+}
+
+!el_uses_uint256() -> int {
+  ^ 0;
+}
+
+!el_uses_uint128() -> int {
+  ^ 0;
+}
+
+!el_uses_keccak() -> int {
+  ^ 0;
+}
+
+!el_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!el_uses_mapping() -> int {
+  ^ 0;
+}
+
+!el_uses_yul() -> int {
+  ^ 0;
+}
+
+!el_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!el_uses_address() -> int {
+  ^ 0;
+}
+
+!el_uses_owner() -> int {
+  ^ 0;
+}
+
+!el_uses_emit() -> int {
+  ^ 0;
+}
+
+!el_cap_ok(lltv: int) -> int {
+  ?(lltv < 0) { ^ 0; };
+  ?(lltv >= 10000) { ^ 0; };
+  ^ 1;
+}
+
+!el_zero_ok(lltv: int) -> int {
+  ?(el_cap_ok(lltv) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!el_already(cur: int) -> int {
+  ?(cur < 0) { ^ 0; };
+  ?(cur > 1) { ^ 0; };
+  ?(cur == 1) { ^ 1; };
+  ^ 0;
+}
+
+!el_disable_ok() -> int {
+  ^ 0;
+}
+
+!el_ok(cur: int, lltv: int) -> int {
+  ?(el_cap_ok(lltv) == 0) { ^ 0; };
+  ?(cur < 0) { ^ 0; };
+  ?(cur > 1) { ^ 0; };
+  ?(el_already(cur) == 1) { ^ 0; };
+  ^ 1;
+}
+
+!el_next(cur: int, lltv: int) -> int {
+  ?(el_ok(cur, lltv) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!el_is_enabled(cur: int) -> int {
+  ?(cur < 0) { ^ 0; };
+  ?(cur > 1) { ^ 0; };
+  ?(cur == 1) { ^ 1; };
+  ^ 0;
+}
+
+!el_recon() -> int {
+  ?(el_already(0) != 0) { ^ 0; };
+  ?(el_already(1) != 1) { ^ 0; };
+  ?(el_zero_ok(0) != 1) { ^ 0; };
+  ?(el_disable_ok() != 0) { ^ 0; };
+  ?(el_cap_ok(8600) != 1) { ^ 0; };
+  ?(el_cap_ok(9999) != 1) { ^ 0; };
+  ?(el_cap_ok(10000) != 0) { ^ 0; };
+  ?(el_cap_ok(2501) != 1) { ^ 0; };
+  ?(el_ok(0, 8600) != 1) { ^ 0; };
+  ?(el_ok(1, 8600) != 0) { ^ 0; };
+  ?(el_ok(0, 10000) != 0) { ^ 0; };
+  ?(el_ok(0, 0) != 1) { ^ 0; };
+  ?(el_next(0, 8600) != 1) { ^ 0; };
+  ?(el_next(1, 8600) != 0) { ^ 0; };
+  ?(el_next(0, 10000) != 0) { ^ 0; };
+  ?(el_next(0, 0) != 1) { ^ 0; };
+  ?(el_is_enabled(0) != 0) { ^ 0; };
+  ?(el_is_enabled(1) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!el_gate() -> int {
+  nxt = el_next(0, 8600);
+  ?(el_already(0) != 0) { ^ 0; };
+  ?(el_zero_ok(0) != 1) { ^ 0; };
+  ?(el_disable_ok() != 0) { ^ 0; };
+  ?(el_cap_ok(10000) != 0) { ^ 0; };
+  ?(el_cap_ok(2501) != 1) { ^ 0; };
+  ?(nxt != 1) { ^ 0; };
+  ?(el_next(1, 8600) != 0) { ^ 0; };
+  ?(el_is_enabled(nxt) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!el_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  ?(el_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(el_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(el_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(el_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(el_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(el_uses_yul() != 0) { ^ 0 - 6; };
+  ?(el_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(el_uses_address() != 0) { ^ 0 - 8; };
+  ?(el_uses_owner() != 0) { ^ 0 - 9; };
+  ?(el_uses_emit() != 0) { ^ 0 - 10; };
+  ?(el_already(0) != 0) { ^ 0 - 11; };
+  ?(el_already(1) != 1) { ^ 0 - 12; };
+  ?(el_zero_ok(0) != 1) { ^ 0 - 13; };
+  ?(el_disable_ok() != 0) { ^ 0 - 14; };
+  ?(el_cap_ok(8600) != 1) { ^ 0 - 15; };
+  ?(el_cap_ok(9999) != 1) { ^ 0 - 16; };
+  ?(el_cap_ok(10000) != 0) { ^ 0 - 17; };
+  ?(el_cap_ok(2501) != 1) { ^ 0 - 18; };
+  ?(el_ok(0, 8600) != 1) { ^ 0 - 19; };
+  ?(el_ok(1, 8600) != 0) { ^ 0 - 20; };
+  ?(el_ok(0, 10000) != 0) { ^ 0 - 21; };
+  ?(el_ok(0, 0) != 1) { ^ 0 - 22; };
+  ?(el_ok(1, 0) != 0) { ^ 0 - 23; };
+  ?(el_next(0, 8600) != 1) { ^ 0 - 24; };
+  ?(el_next(1, 8600) != 0) { ^ 0 - 25; };
+  ?(el_next(0, 10000) != 0) { ^ 0 - 26; };
+  ?(el_next(0, 0) != 1) { ^ 0 - 27; };
+  ?(el_next(0, 9999) != 1) { ^ 0 - 28; };
+  ?(el_is_enabled(0) != 0) { ^ 0 - 29; };
+  ?(el_is_enabled(1) != 1) { ^ 0 - 30; };
+  ?(el_next(0, wad) != 0) { ^ 0 - 31; };
+  ?(el_already(minv) != 0) { ^ 0 - 32; };
+  ?(el_next(minv, 8600) != 0) { ^ 0 - 33; };
+  ?(el_zero_ok(wad) != 0) { ^ 0 - 34; };
+  ?(el_cap_ok(wad) != 0) { ^ 0 - 35; };
+  ?(el_already(2) != 0) { ^ 0 - 36; };
+  ?(el_ok(2, 8600) != 0) { ^ 0 - 37; };
+  ?(el_recon() != 1) { ^ 0 - 38; };
+  ?(el_gate() != 1) { ^ 0 - 39; };
+  ^ 1;
+}
+
+=ex{
+  el_uses_uint256,
+  el_uses_uint128,
+  el_uses_keccak,
+  el_uses_ecrecover,
+  el_uses_mapping,
+  el_uses_yul,
+  el_uses_unchecked,
+  el_uses_address,
+  el_uses_owner,
+  el_uses_emit,
+  el_cap_ok,
+  el_zero_ok,
+  el_already,
+  el_disable_ok,
+  el_ok,
+  el_next,
+  el_is_enabled,
+  el_recon,
+  el_gate,
+  el_test_suite
+}

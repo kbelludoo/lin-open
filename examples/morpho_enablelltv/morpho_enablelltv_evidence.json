@@ -1,0 +1,274 @@
+{
+  "schema": "LIN_MORPHO_ENABLELLTV_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked enableLltv leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: enableLltv leftover (already mapping latch, exclusive lltv < WAD, zero allowed, no disable, then write true) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned enableLltv uses ALREADY_SET one-way latch, exclusive MAX_LLTV leftover of WAD, allows 0% LLTV, and has no disable (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_enablelltv.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "el_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover / address / onlyOwner",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "32/32 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "32/32 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "enableLltv leftover: already(0)=0 leftover of unset mapping; already(1)=1 leftover of ALREADY_SET one-way latch; zero_ok(0)=1 leftover of 0% LLTV allowed; disable_ok()=0 leftover of no disableLltv; cap_ok(8600)=1 leftover of 86%; cap_ok(9999)=1 leftover of exclusive WAD-1; cap_ok(10000)=0 leftover of MAX_LLTV exclusive WAD; cap_ok(2501)=1 leftover of not setFee MAX_FEE; ok(0,8600)=1 leftover of first enable 86%; ok(1,8600)=0 leftover of ALREADY_SET; ok(0,10000)=0 leftover of MAX_LLTV; next(0,8600)=1 leftover of latch 0->1; next(1,8600)=0 leftover of already fail-close; next(0,0)=1 leftover of 0% latch; is_enabled(1)=1 leftover of mapping; host WAD/I64MIN fail-close leftover of uint256; recon and el_gate hold",
+      "note": "golden=(0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue enableLltv leftover (not TVL): this is the one-way LLTV allowlist that gates createMarket (LLTV_NOT_ENABLED). Independent C11, __int128, Python bigint and lin_c0 recompute leftover of ALREADY_SET invert on mapping, exclusive MAX_LLTV leftover of lltv < WAD leftover of 10000 (unlike setFee leftover of newFee <= MAX_FEE leftover of 2500), latch write 0->1 that cannot be undone, and 0% LLTV allowed. Host address, onlyOwner, mapping, uint256, Yul, keccak and ecrecover are not executed.",
+      "note": "unit=enableLltv leftover ALREADY_SET one-way mapping latch on uint64-scale LLTV; exclusive MAX_LLTV leftover of WAD=10000; 0% allowed; no disable"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes current latch and LLTV as arguments (no host mapping/address/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit EnableLltv is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / address / onlyOwner / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-OWNER",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host onlyOwner leftover of enableLltv",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of isLltvEnabled",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_enablelltv_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/owner/address/mapping or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol enableLltv leftover: require !isLltvEnabled[lltv] ALREADY_SET then require lltv < WAD MAX_LLTV_EXCEEDED then one-way latch write true (onlyOwner/emit/mapping not executed)",
+    "note": "enableLltv leftover ALREADY_SET invert on mapping latch; exclusive MAX_LLTV leftover of lltv < WAD leftover of 10000 unlike setFee leftover of newFee <= MAX_FEE leftover of 2500; 0% LLTV allowed; no disableLltv unlike setOwner write-to-zero; latch 0->1; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_enablelltv.lin",
+  "c11_oracle": "test/oracles/morpho_enablelltv_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_enablelltv_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "already_unset": 0,
+    "already_set": 1,
+    "already_bad": 0,
+    "zero_ok_zero": 1,
+    "disable_ok": 0,
+    "cap_86": 1,
+    "cap_9999": 1,
+    "cap_wad": 0,
+    "cap_2501_not_max_fee": 1,
+    "ok_first": 1,
+    "ok_already": 0,
+    "ok_max": 0,
+    "ok_zero": 1,
+    "next_latch": 1,
+    "next_already": 0,
+    "next_max": 0,
+    "next_zero": 1,
+    "next_9999": 1,
+    "next_host_wad": 0,
+    "is_enabled_unset": 0,
+    "is_enabled_set": 1,
+    "already_i64min": 0,
+    "recon": 1,
+    "el_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-enablelltv",
+  "clone_lin_head": "07cb1942d04b24b4f01dfb45a9e61fc215caf087",
+  "clone_lin_lin_commit": "07cb1942d04b24b4f01dfb45a9e61fc215caf087",
+  "clone_lin_lin_blob": "97c06b68efd94a64701a3ae8782f0b98201f926e",
+  "clone_lin_c_blob": "191cd9823452cfd9ce9ef00effc90adc052007a7"
+}
