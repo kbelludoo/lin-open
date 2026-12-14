@@ -1,0 +1,213 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_SETFEE{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol setFee leftover: require lastUpdate!=0; require newFee!=fee; require newFee<=MAX_FEE; then write fee (accrue-before-write not executed)"
+  fee="src/libraries/ConstantsLib.sol MAX_FEE leftover of 2500 leftover of 0.25e18 at SCALE=10000 leftover of WAD"
+  license="GPL-2.0-or-later (Morpho.sol); MIT (ConstantsLib.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  const_sol_sha256="d6010ca18f06c16d82fbf8c798ee0e59c7af0ff603f5a63234b33d8254cf6c89"
+  const_sol_blob="4545b657b5c3b1ed1497aa949960d5434c554bfc"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_setfee_max_fee_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/lastUpdate/onlyOwner/msg.sender/_accrueInterest. Specified leftover: created leftover of lastUpdate!=0; already leftover of newFee==current; cap leftover of newFee<=MAX_FEE=2500 leftover of 0.25e18; next leftover of those gates then write. Distinct from _accrueInterest leftover, liquidate leftover LIF/isHealthy/seize, liquidate leftover bad-debt, MathLib leftover, AdaptiveCurveIRM leftover, and SharesMathLib leftover. Host wide ints/Yul/keccak/ecrecover/mapping/owner/timestamp/accrue are fail-closed. Upstream Solidity is not vendored."
+}
+
+!sf_uses_uint256() -> int {
+  ^ 0;
+}
+
+!sf_uses_uint128() -> int {
+  ^ 0;
+}
+
+!sf_uses_keccak() -> int {
+  ^ 0;
+}
+
+!sf_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!sf_uses_mapping() -> int {
+  ^ 0;
+}
+
+!sf_uses_yul() -> int {
+  ^ 0;
+}
+
+!sf_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!sf_uses_timestamp() -> int {
+  ^ 0;
+}
+
+!sf_uses_owner() -> int {
+  ^ 0;
+}
+
+!sf_uses_accrue() -> int {
+  ^ 0;
+}
+
+!sf_wad() -> int {
+  ^ 10000;
+}
+
+!sf_max_fee() -> int {
+  ^ 2500;
+}
+
+!sf_amt_ok(a: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(a > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!sf_created(last: int) -> int {
+  ?(sf_amt_ok(last) == 0) { ^ 0; };
+  ?(last == 0) { ^ 0; };
+  ^ 1;
+}
+
+!sf_already(cur: int, neu: int) -> int {
+  ?(sf_amt_ok(cur) == 0) { ^ 0; };
+  ?(sf_amt_ok(neu) == 0) { ^ 0; };
+  ?(cur == neu) { ^ 1; };
+  ^ 0;
+}
+
+!sf_cap_ok(neu: int) -> int {
+  ?(sf_amt_ok(neu) == 0) { ^ 0; };
+  ?(neu > 2500) { ^ 0; };
+  ^ 1;
+}
+
+!sf_ok(last: int, cur: int, neu: int) -> int {
+  ?(sf_amt_ok(last) == 0) { ^ 0; };
+  ?(sf_amt_ok(cur) == 0) { ^ 0; };
+  ?(sf_amt_ok(neu) == 0) { ^ 0; };
+  ?(sf_created(last) == 0) { ^ 0; };
+  ?(sf_already(cur, neu) == 1) { ^ 0; };
+  ?(sf_cap_ok(neu) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!sf_next(last: int, cur: int, neu: int) -> int {
+  ?(sf_ok(last, cur, neu) == 0) { ^ 0; };
+  ^ neu;
+}
+
+!sf_recon() -> int {
+  ?(sf_created(0) != 0) { ^ 0; };
+  ?(sf_created(1) != 1) { ^ 0; };
+  ?(sf_already(1000, 1000) != 1) { ^ 0; };
+  ?(sf_already(0, 1000) != 0) { ^ 0; };
+  ?(sf_cap_ok(2500) != 1) { ^ 0; };
+  ?(sf_cap_ok(2501) != 0) { ^ 0; };
+  ?(sf_ok(0, 0, 1000) != 0) { ^ 0; };
+  ?(sf_ok(1, 1000, 1000) != 0) { ^ 0; };
+  ?(sf_ok(1, 0, 2501) != 0) { ^ 0; };
+  ?(sf_ok(1, 0, 1000) != 1) { ^ 0; };
+  ?(sf_ok(1, 0, 2500) != 1) { ^ 0; };
+  ?(sf_ok(1, 1000, 0) != 1) { ^ 0; };
+  ?(sf_next(1, 0, 1000) != 1000) { ^ 0; };
+  ?(sf_next(1, 1000, 500) != 500) { ^ 0; };
+  ?(sf_next(1, 0, 2500) != 2500) { ^ 0; };
+  ?(sf_next(1, 1000, 0) != 0) { ^ 0; };
+  ?(sf_next(0, 0, 1000) != 0) { ^ 0; };
+  ?(sf_next(1, 1000, 1000) != 0) { ^ 0; };
+  ?(sf_next(1, 0, 2501) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!sf_fee_gate() -> int {
+  ?(sf_next(1, 0, 1000) != 1000) { ^ 0; };
+  ?(sf_next(1, 0, 2500) != 2500) { ^ 0; };
+  ?(sf_next(0, 0, 1000) != 0) { ^ 0; };
+  ?(sf_next(1, 1000, 1000) != 0) { ^ 0; };
+  ?(sf_next(1, 0, 2501) != 0) { ^ 0; };
+  ?(sf_ok(1, 1000, 0) != 1) { ^ 0; };
+  ?(sf_ok(1, 0, 0) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!sf_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  ?(sf_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(sf_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(sf_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(sf_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(sf_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(sf_uses_yul() != 0) { ^ 0 - 6; };
+  ?(sf_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(sf_uses_timestamp() != 0) { ^ 0 - 8; };
+  ?(sf_uses_owner() != 0) { ^ 0 - 9; };
+  ?(sf_uses_accrue() != 0) { ^ 0 - 10; };
+  ?(sf_wad() != 10000) { ^ 0 - 11; };
+  ?(sf_max_fee() != 2500) { ^ 0 - 12; };
+  ?(sf_created(0) != 0) { ^ 0 - 13; };
+  ?(sf_created(1) != 1) { ^ 0 - 14; };
+  ?(sf_already(1000, 1000) != 1) { ^ 0 - 15; };
+  ?(sf_already(0, 1000) != 0) { ^ 0 - 16; };
+  ?(sf_cap_ok(0) != 1) { ^ 0 - 17; };
+  ?(sf_cap_ok(1000) != 1) { ^ 0 - 18; };
+  ?(sf_cap_ok(2500) != 1) { ^ 0 - 19; };
+  ?(sf_cap_ok(2501) != 0) { ^ 0 - 20; };
+  ?(sf_ok(0, 0, 1000) != 0) { ^ 0 - 21; };
+  ?(sf_ok(1, 1000, 1000) != 0) { ^ 0 - 22; };
+  ?(sf_ok(1, 0, 2501) != 0) { ^ 0 - 23; };
+  ?(sf_ok(1, 0, 1000) != 1) { ^ 0 - 24; };
+  ?(sf_ok(1, 0, 2500) != 1) { ^ 0 - 25; };
+  ?(sf_ok(1, 1000, 0) != 1) { ^ 0 - 26; };
+  ?(sf_ok(1, 0, 0) != 0) { ^ 0 - 27; };
+  ?(sf_next(1, 0, 1000) != 1000) { ^ 0 - 28; };
+  ?(sf_next(1, 1000, 500) != 500) { ^ 0 - 29; };
+  ?(sf_next(1, 0, 2500) != 2500) { ^ 0 - 30; };
+  ?(sf_next(1, 1000, 0) != 0) { ^ 0 - 31; };
+  ?(sf_next(0, 0, 1000) != 0) { ^ 0 - 32; };
+  ?(sf_next(1, 1000, 1000) != 0) { ^ 0 - 33; };
+  ?(sf_next(1, 0, 2501) != 0) { ^ 0 - 34; };
+  ?(sf_next(1, 0, wad) != 0) { ^ 0 - 35; };
+  ?(sf_created(minv) != 0) { ^ 0 - 36; };
+  ?(sf_next(minv, 0, 1000) != 0) { ^ 0 - 37; };
+  ?(sf_cap_ok(wad) != 0) { ^ 0 - 38; };
+  ?(sf_recon() != 1) { ^ 0 - 39; };
+  ?(sf_fee_gate() != 1) { ^ 0 - 40; };
+  ^ 1;
+}
+
+=ex{
+  sf_uses_uint256,
+  sf_uses_uint128,
+  sf_uses_keccak,
+  sf_uses_ecrecover,
+  sf_uses_mapping,
+  sf_uses_yul,
+  sf_uses_unchecked,
+  sf_uses_timestamp,
+  sf_uses_owner,
+  sf_uses_accrue,
+  sf_wad,
+  sf_max_fee,
+  sf_amt_ok,
+  sf_created,
+  sf_already,
+  sf_cap_ok,
+  sf_ok,
+  sf_next,
+  sf_recon,
+  sf_fee_gate,
+  sf_test_suite
+}
