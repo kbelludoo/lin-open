@@ -1,0 +1,342 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_REPAY{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol repay leftover: require lastUpdate!=0; require exactlyOneZero(assets,shares); require onBehalf!=0; leftover of no _isSenderAuthorized (anyone may repay); then assets? toSharesDown(tba,tbs) : toAssetsUp(tba,tbs); then subtract borrowShares/totalBorrowShares; totalBorrowAssets leftover of UtilsLib.zeroFloorSub (assets may exceed tba by 1); (_accrueInterest/transfer/callback/VIRTUAL not executed)"
+  shares="src/libraries/SharesMathLib.sol toSharesDown/toAssetsUp leftover without VIRTUAL_SHARES=1e6"
+  utils="src/libraries/UtilsLib.sol zeroFloorSub leftover of mul(gt(x,y), sub(x,y))"
+  license="GPL-2.0-or-later (Morpho.sol); MIT (SharesMathLib.sol, UtilsLib.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  shares_sol_sha256="8d7dc6065843ca48db9b2fa4f9482a24f2decdc851fd3fc46ba44349588c5cdb"
+  shares_sol_blob="c8e100827f4f499ea1d22e5eaf19c4bb142cf536"
+  utils_sol_sha256="481ea38f0e9f887299c4d35e1f0d8cdfcf795f805b6219d745eb052fdee234c7"
+  utils_sol_blob="ab1a67ca957d05bcd21b535b579fa8783d0b6025"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_repay_zerofloorsub_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/lastUpdate/IERC20/safeTransferFrom/_accrueInterest/onMorphoRepay/VIRTUAL_SHARES. Specified leftover: created leftover of lastUpdate!=0; exactly leftover of xor(iszero(assets),iszero(shares)); onb leftover of onBehalf!=0; then assets path floor(assets*tbs/tba) leftover of toSharesDown without VIRTUAL; shares path ceil(shares*tba/tbs) leftover of toAssetsUp without VIRTUAL; then subtract shares and zeroFloorSub of totalBorrowAssets. Distinct from SharesMathLib leftover as standalone, supply leftover (same floor/ceil but ADD on supply), borrow leftover (ceil/floor opposite then ADD on borrow), withdraw leftover (ceil/floor then subtract on supply), setFee leftover, _accrueInterest leftover, liquidate leftover LIF/isHealthy/seize, and liquidate leftover bad-debt. Host wide ints/Yul/keccak/ecrecover/mapping/transfer/callback/accrue/VIRTUAL are fail-closed. Upstream Solidity is not vendored."
+}
+
+!rp_uses_uint256() -> int {
+  ^ 0;
+}
+
+!rp_uses_uint128() -> int {
+  ^ 0;
+}
+
+!rp_uses_keccak() -> int {
+  ^ 0;
+}
+
+!rp_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!rp_uses_mapping() -> int {
+  ^ 0;
+}
+
+!rp_uses_yul() -> int {
+  ^ 0;
+}
+
+!rp_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!rp_uses_timestamp() -> int {
+  ^ 0;
+}
+
+!rp_uses_transfer() -> int {
+  ^ 0;
+}
+
+!rp_uses_callback() -> int {
+  ^ 0;
+}
+
+!rp_uses_accrue() -> int {
+  ^ 0;
+}
+
+!rp_uses_virtual() -> int {
+  ^ 0;
+}
+
+!rp_wad() -> int {
+  ^ 10000;
+}
+
+!rp_amt_ok(a: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(a > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!rp_created(last: int) -> int {
+  ?(rp_amt_ok(last) == 0) { ^ 0; };
+  ?(last == 0) { ^ 0; };
+  ^ 1;
+}
+
+!rp_exactly(assets: int, shares: int) -> int {
+  ?(rp_amt_ok(assets) == 0) { ^ 0; };
+  ?(rp_amt_ok(shares) == 0) { ^ 0; };
+  ?(assets == 0) {
+    ?(shares == 0) { ^ 0; };
+    ^ 1;
+  };
+  ?(shares == 0) { ^ 1; };
+  ^ 0;
+}
+
+!rp_onb(onb: int) -> int {
+  ?(rp_amt_ok(onb) == 0) { ^ 0; };
+  ?(onb == 0) { ^ 0; };
+  ^ 1;
+}
+
+!rp_shares_down(assets: int, tba: int, tbs: int) -> int {
+  ?(rp_amt_ok(assets) == 0) { ^ 0; };
+  ?(rp_amt_ok(tba) == 0) { ^ 0; };
+  ?(rp_amt_ok(tbs) == 0) { ^ 0; };
+  ?(tba == 0) { ^ 0; };
+  sh = (assets * tbs) / tba;
+  ?(rp_amt_ok(sh) == 0) { ^ 0; };
+  ^ sh;
+}
+
+!rp_assets_up(shares: int, tba: int, tbs: int) -> int {
+  ?(rp_amt_ok(shares) == 0) { ^ 0; };
+  ?(rp_amt_ok(tba) == 0) { ^ 0; };
+  ?(rp_amt_ok(tbs) == 0) { ^ 0; };
+  ?(tbs == 0) { ^ 0; };
+  ast = (shares * tba + tbs - 1) / tbs;
+  ?(rp_amt_ok(ast) == 0) { ^ 0; };
+  ^ ast;
+}
+
+!rp_zfs(x: int, y: int) -> int {
+  ?(rp_amt_ok(x) == 0) { ^ 0; };
+  ?(rp_amt_ok(y) == 0) { ^ 0; };
+  ?(x > y) { ^ x - y; };
+  ^ 0;
+}
+
+!rp_ok(last: int, assets: int, shares: int, onb: int, tba: int, tbs: int, pos: int) -> int {
+  ?(rp_amt_ok(last) == 0) { ^ 0; };
+  ?(rp_amt_ok(assets) == 0) { ^ 0; };
+  ?(rp_amt_ok(shares) == 0) { ^ 0; };
+  ?(rp_amt_ok(onb) == 0) { ^ 0; };
+  ?(rp_amt_ok(tba) == 0) { ^ 0; };
+  ?(rp_amt_ok(tbs) == 0) { ^ 0; };
+  ?(rp_amt_ok(pos) == 0) { ^ 0; };
+  ?(rp_created(last) == 0) { ^ 0; };
+  ?(rp_exactly(assets, shares) == 0) { ^ 0; };
+  ?(rp_onb(onb) == 0) { ^ 0; };
+  ?(assets > 0) {
+    ?(tba == 0) { ^ 0; };
+    sh = (assets * tbs) / tba;
+    ?(rp_amt_ok(sh) == 0) { ^ 0; };
+    ?(sh > pos) { ^ 0; };
+    ?(sh > tbs) { ^ 0; };
+    ^ 1;
+  };
+  ?(tbs == 0) { ^ 0; };
+  ast = (shares * tba + tbs - 1) / tbs;
+  ?(rp_amt_ok(ast) == 0) { ^ 0; };
+  ?(shares > pos) { ^ 0; };
+  ?(shares > tbs) { ^ 0; };
+  ^ 1;
+}
+
+!rp_out_shares(last: int, assets: int, shares: int, onb: int, tba: int, tbs: int, pos: int) -> int {
+  ?(rp_ok(last, assets, shares, onb, tba, tbs, pos) == 0) { ^ 0; };
+  ?(assets > 0) { ^ (assets * tbs) / tba; };
+  ^ shares;
+}
+
+!rp_out_assets(last: int, assets: int, shares: int, onb: int, tba: int, tbs: int, pos: int) -> int {
+  ?(rp_ok(last, assets, shares, onb, tba, tbs, pos) == 0) { ^ 0; };
+  ?(assets > 0) { ^ assets; };
+  ^ (shares * tba + tbs - 1) / tbs;
+}
+
+!rp_next_tba(last: int, assets: int, shares: int, onb: int, tba: int, tbs: int, pos: int) -> int {
+  ?(rp_ok(last, assets, shares, onb, tba, tbs, pos) == 0) { ^ 0; };
+  ast = rp_out_assets(last, assets, shares, onb, tba, tbs, pos);
+  ?(tba > ast) { ^ tba - ast; };
+  ^ 0;
+}
+
+!rp_next_tbs(last: int, assets: int, shares: int, onb: int, tba: int, tbs: int, pos: int) -> int {
+  ?(rp_ok(last, assets, shares, onb, tba, tbs, pos) == 0) { ^ 0; };
+  sh = rp_out_shares(last, assets, shares, onb, tba, tbs, pos);
+  ^ tbs - sh;
+}
+
+!rp_next_pos(last: int, assets: int, shares: int, onb: int, tba: int, tbs: int, pos: int) -> int {
+  ?(rp_ok(last, assets, shares, onb, tba, tbs, pos) == 0) { ^ 0; };
+  sh = rp_out_shares(last, assets, shares, onb, tba, tbs, pos);
+  ^ pos - sh;
+}
+
+!rp_recon() -> int {
+  ?(rp_created(0) != 0) { ^ 0; };
+  ?(rp_created(1) != 1) { ^ 0; };
+  ?(rp_exactly(1000, 0) != 1) { ^ 0; };
+  ?(rp_exactly(0, 1000) != 1) { ^ 0; };
+  ?(rp_exactly(1000, 1000) != 0) { ^ 0; };
+  ?(rp_exactly(0, 0) != 0) { ^ 0; };
+  ?(rp_onb(0) != 0) { ^ 0; };
+  ?(rp_onb(1) != 1) { ^ 0; };
+  ?(rp_shares_down(1000, 20000, 20000) != 1000) { ^ 0; };
+  ?(rp_shares_down(1000, 20000, 10000) != 500) { ^ 0; };
+  ?(rp_shares_down(1, 20000, 3000) != 0) { ^ 0; };
+  ?(rp_assets_up(1000, 20000, 20000) != 1000) { ^ 0; };
+  ?(rp_assets_up(1000, 20000, 10000) != 2000) { ^ 0; };
+  ?(rp_assets_up(1, 20000, 3000) != 7) { ^ 0; };
+  ?(rp_zfs(20000, 1000) != 19000) { ^ 0; };
+  ?(rp_zfs(20000, 20000) != 0) { ^ 0; };
+  ?(rp_zfs(20000, 20001) != 0) { ^ 0; };
+  ?(rp_zfs(0, 1) != 0) { ^ 0; };
+  ?(rp_ok(0, 1000, 0, 1, 20000, 20000, 20000) != 0) { ^ 0; };
+  ?(rp_ok(1, 1000, 1000, 1, 20000, 20000, 20000) != 0) { ^ 0; };
+  ?(rp_ok(1, 1000, 0, 0, 20000, 20000, 20000) != 0) { ^ 0; };
+  ?(rp_ok(1, 1000, 0, 1, 0, 0, 0) != 0) { ^ 0; };
+  ?(rp_ok(1, 1000, 0, 1, 20000, 20000, 0) != 0) { ^ 0; };
+  ?(rp_ok(1, 20001, 0, 1, 20000, 20000, 20000) != 0) { ^ 0; };
+  ?(rp_ok(1, 1000, 0, 1, 20000, 20000, 20000) != 1) { ^ 0; };
+  ?(rp_ok(1, 0, 1000, 1, 20000, 20000, 20000) != 1) { ^ 0; };
+  ?(rp_next_tba(1, 1000, 0, 1, 20000, 20000, 20000) != 19000) { ^ 0; };
+  ?(rp_next_tbs(1, 1000, 0, 1, 20000, 20000, 20000) != 19000) { ^ 0; };
+  ?(rp_next_pos(1, 1000, 0, 1, 20000, 20000, 20000) != 19000) { ^ 0; };
+  ?(rp_next_tba(1, 0, 1000, 1, 20000, 20000, 20000) != 19000) { ^ 0; };
+  ?(rp_next_tbs(1, 0, 1000, 1, 20000, 20000, 20000) != 19000) { ^ 0; };
+  ?(rp_next_tba(1, 1, 0, 1, 20000, 3000, 3000) != 19999) { ^ 0; };
+  ?(rp_next_tbs(1, 1, 0, 1, 20000, 3000, 3000) != 3000) { ^ 0; };
+  ?(rp_next_pos(1, 1, 0, 1, 20000, 3000, 3000) != 3000) { ^ 0; };
+  ?(rp_next_tba(1, 101, 0, 1, 100, 1, 1) != 0) { ^ 0; };
+  ?(rp_next_tbs(1, 101, 0, 1, 100, 1, 1) != 0) { ^ 0; };
+  ?(rp_next_pos(1, 101, 0, 1, 100, 1, 1) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!rp_gate() -> int {
+  ?(rp_next_tba(1, 1000, 0, 1, 20000, 20000, 20000) != 19000) { ^ 0; };
+  ?(rp_next_tbs(1, 1000, 0, 1, 20000, 20000, 20000) != 19000) { ^ 0; };
+  ?(rp_next_tba(1, 0, 1000, 1, 20000, 20000, 20000) != 19000) { ^ 0; };
+  ?(rp_next_tba(1, 1000, 0, 1, 20000, 10000, 10000) != 19000) { ^ 0; };
+  ?(rp_next_tbs(1, 1000, 0, 1, 20000, 10000, 10000) != 9500) { ^ 0; };
+  ?(rp_next_tba(1, 1, 0, 1, 20000, 3000, 3000) != 19999) { ^ 0; };
+  ?(rp_next_tbs(1, 1, 0, 1, 20000, 3000, 3000) != 3000) { ^ 0; };
+  ?(rp_next_tba(1, 101, 0, 1, 100, 1, 1) != 0) { ^ 0; };
+  ?(rp_ok(0, 1000, 0, 1, 20000, 20000, 20000) != 0) { ^ 0; };
+  ?(rp_ok(1, 1000, 1000, 1, 20000, 20000, 20000) != 0) { ^ 0; };
+  ?(rp_ok(1, 20001, 0, 1, 20000, 20000, 20000) != 0) { ^ 0; };
+  ^ 1;
+}
+
+!rp_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  ?(rp_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(rp_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(rp_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(rp_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(rp_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(rp_uses_yul() != 0) { ^ 0 - 6; };
+  ?(rp_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(rp_uses_timestamp() != 0) { ^ 0 - 8; };
+  ?(rp_uses_transfer() != 0) { ^ 0 - 9; };
+  ?(rp_uses_callback() != 0) { ^ 0 - 10; };
+  ?(rp_uses_accrue() != 0) { ^ 0 - 11; };
+  ?(rp_uses_virtual() != 0) { ^ 0 - 12; };
+  ?(rp_wad() != 10000) { ^ 0 - 13; };
+  ?(rp_created(0) != 0) { ^ 0 - 14; };
+  ?(rp_created(1) != 1) { ^ 0 - 15; };
+  ?(rp_exactly(1000, 0) != 1) { ^ 0 - 16; };
+  ?(rp_exactly(0, 1000) != 1) { ^ 0 - 17; };
+  ?(rp_exactly(1000, 1000) != 0) { ^ 0 - 18; };
+  ?(rp_exactly(0, 0) != 0) { ^ 0 - 19; };
+  ?(rp_onb(0) != 0) { ^ 0 - 20; };
+  ?(rp_onb(1) != 1) { ^ 0 - 21; };
+  ?(rp_shares_down(1000, 20000, 20000) != 1000) { ^ 0 - 22; };
+  ?(rp_shares_down(1000, 20000, 10000) != 500) { ^ 0 - 23; };
+  ?(rp_shares_down(1, 20000, 3000) != 0) { ^ 0 - 24; };
+  ?(rp_assets_up(1000, 20000, 20000) != 1000) { ^ 0 - 25; };
+  ?(rp_assets_up(1000, 20000, 10000) != 2000) { ^ 0 - 26; };
+  ?(rp_assets_up(1, 20000, 3000) != 7) { ^ 0 - 27; };
+  ?(rp_zfs(20000, 1000) != 19000) { ^ 0 - 28; };
+  ?(rp_zfs(20000, 20000) != 0) { ^ 0 - 29; };
+  ?(rp_zfs(20000, 20001) != 0) { ^ 0 - 30; };
+  ?(rp_zfs(0, 1) != 0) { ^ 0 - 31; };
+  ?(rp_ok(1, 1000, 0, 1, 20000, 20000, 20000) != 1) { ^ 0 - 32; };
+  ?(rp_ok(1, 0, 1000, 1, 20000, 20000, 20000) != 1) { ^ 0 - 33; };
+  ?(rp_ok(0, 1000, 0, 1, 20000, 20000, 20000) != 0) { ^ 0 - 34; };
+  ?(rp_ok(1, 1000, 1000, 1, 20000, 20000, 20000) != 0) { ^ 0 - 35; };
+  ?(rp_ok(1, 1000, 0, 0, 20000, 20000, 20000) != 0) { ^ 0 - 36; };
+  ?(rp_ok(1, 1000, 0, 1, 0, 0, 0) != 0) { ^ 0 - 37; };
+  ?(rp_ok(1, 1000, 0, 1, 20000, 20000, 0) != 0) { ^ 0 - 38; };
+  ?(rp_ok(1, 20001, 0, 1, 20000, 20000, 20000) != 0) { ^ 0 - 39; };
+  ?(rp_next_tba(1, 1000, 0, 1, 20000, 20000, 20000) != 19000) { ^ 0 - 40; };
+  ?(rp_next_tbs(1, 1000, 0, 1, 20000, 20000, 20000) != 19000) { ^ 0 - 41; };
+  ?(rp_next_pos(1, 1000, 0, 1, 20000, 20000, 20000) != 19000) { ^ 0 - 42; };
+  ?(rp_next_tba(1, 0, 1000, 1, 20000, 20000, 20000) != 19000) { ^ 0 - 43; };
+  ?(rp_next_tbs(1, 0, 1000, 1, 20000, 20000, 20000) != 19000) { ^ 0 - 44; };
+  ?(rp_next_tba(1, 1000, 0, 1, 20000, 10000, 10000) != 19000) { ^ 0 - 45; };
+  ?(rp_next_tbs(1, 1000, 0, 1, 20000, 10000, 10000) != 9500) { ^ 0 - 46; };
+  ?(rp_next_tba(1, 1, 0, 1, 20000, 3000, 3000) != 19999) { ^ 0 - 47; };
+  ?(rp_next_tbs(1, 1, 0, 1, 20000, 3000, 3000) != 3000) { ^ 0 - 48; };
+  ?(rp_next_pos(1, 1, 0, 1, 20000, 3000, 3000) != 3000) { ^ 0 - 49; };
+  ?(rp_next_tba(1, 101, 0, 1, 100, 1, 1) != 0) { ^ 0 - 50; };
+  ?(rp_next_tbs(1, 101, 0, 1, 100, 1, 1) != 0) { ^ 0 - 51; };
+  ?(rp_next_pos(1, 101, 0, 1, 100, 1, 1) != 0) { ^ 0 - 52; };
+  ?(rp_ok(1, wad, 0, 1, 20000, 20000, 20000) != 0) { ^ 0 - 53; };
+  ?(rp_created(minv) != 0) { ^ 0 - 54; };
+  ?(rp_ok(minv, 1000, 0, 1, 20000, 20000, 20000) != 0) { ^ 0 - 55; };
+  ?(rp_next_tba(1, wad, 0, 1, 20000, 20000, 20000) != 0) { ^ 0 - 56; };
+  ?(rp_recon() != 1) { ^ 0 - 57; };
+  ?(rp_gate() != 1) { ^ 0 - 58; };
+  ^ 1;
+}
+
+=ex{
+  rp_uses_uint256,
+  rp_uses_uint128,
+  rp_uses_keccak,
+  rp_uses_ecrecover,
+  rp_uses_mapping,
+  rp_uses_yul,
+  rp_uses_unchecked,
+  rp_uses_timestamp,
+  rp_uses_transfer,
+  rp_uses_callback,
+  rp_uses_accrue,
+  rp_uses_virtual,
+  rp_wad,
+  rp_amt_ok,
+  rp_created,
+  rp_exactly,
+  rp_onb,
+  rp_shares_down,
+  rp_assets_up,
+  rp_zfs,
+  rp_ok,
+  rp_out_shares,
+  rp_out_assets,
+  rp_next_tba,
+  rp_next_tbs,
+  rp_next_pos,
+  rp_recon,
+  rp_gate,
+  rp_test_suite
+}
