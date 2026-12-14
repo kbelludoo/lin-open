@@ -1,0 +1,274 @@
+{
+  "schema": "LIN_MORPHO_ACCRUE_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked accrue leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol + MathLib + SharesMathLib + ConstantsLib matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: _accrueInterest leftover (elapsed skip, IRM-off skip, tba.wMulDown(taylor), fee shares) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned _accrueInterest uses MathLib wTaylorCompounded + wMulDown then SharesMathLib toSharesDown (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_accrue.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ma_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover / block.timestamp",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "33/33 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "33/33 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "accrue leftover: should(0)=0 leftover of elapsed==0 no-op; should(1)=1 leftover of elapsed>0; irm_on(0)=0 leftover of address(0); taylor(100,1)=100 leftover of first term 1%; taylor(100,2)=202 leftover of second term; taylor(100,10)=1051 leftover of third term; apply 1s 1% of 10000 borrow=100; apply 2s=202; apply 10s=1051; fee_amt 10% of 100=10 leftover of 0.1e18; fee_shares=9 leftover of toSharesDown without VIRTUAL; next_tba/tsa/tss=10100/20100/20009; irm-off/elapsed-0/WAD/I64MIN/MAX_FEE+1 fail-close leftover of uint256/timestamp/IRM; recon and acc_gate hold",
+      "note": "golden=(0, 1, 0, 1, 100, 202, 1051, 100, 0, 0, 100, 202, 1051, 0, 10, 25, 0, 9, 24, 0, 0, 10100, 20100, 20009, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue _accrueInterest leftover (not TVL): this is the market interest path that grows totalBorrowAssets and totalSupplyAssets by tba.wMulDown(rate.wTaylorCompounded(elapsed)) and mints fee shares. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of 1% of 10000 borrow = 100 plus 10% fee minting 9 shares on 20000 supply. Host WAD=1e18, VIRTUAL_SHARES=1e6, block.timestamp and IIrm.borrowRate are not executed.",
+      "note": "unit=accrue leftover 1s at leftover-rate 100 on 10000 borrow yields 100 interest; 10% fee mints 9 shares"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes elapsed, irm flag, rate and total borrow as arguments (no host timestamp/IRM/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-VIRTUAL",
+      "status": "PASS",
+      "description": "SharesMathLib VIRTUAL_SHARES are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TIMESTAMP",
+      "status": "PASS",
+      "description": "block.timestamp is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-IRM-CALL",
+      "status": "PASS",
+      "description": "IIrm.borrowRate is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / block.timestamp / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-ENV",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes block.timestamp (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_accrue_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/virtual shares/timestamp/IRM or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "math_path": "src/libraries/MathLib.sol",
+    "shares_path": "src/libraries/SharesMathLib.sol",
+    "const_path": "src/libraries/ConstantsLib.sol",
+    "usage": "src/Morpho.sol _accrueInterest leftover: elapsed skip, IRM-off skip, tba.wMulDown(rate.wTaylorCompounded(elapsed)), fee shares from toSharesDown without VIRTUAL",
+    "note": "accrue leftover 1s at leftover-rate 100 on 10000 borrow yields 100 interest; 10% fee mints 9 shares on 20000 supply; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/VIRTUAL_SHARES/block.timestamp/IIrm not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "math_git_blob_sha": "0d7b3c16b25f72f7791587bccff52b5d1a48fbf4",
+    "math_file_sha256": "ecba320d370012e59918051db28ded3b2c24de39adfb47146d38f112071050e2",
+    "shares_git_blob_sha": "c8e100827f4f499ea1d22e5eaf19c4bb142cf536",
+    "shares_file_sha256": "8d7dc6065843ca48db9b2fa4f9482a24f2decdc851fd3fc46ba44349588c5cdb",
+    "const_git_blob_sha": "4545b657b5c3b1ed1497aa949960d5434c554bfc",
+    "const_file_sha256": "d6010ca18f06c16d82fbf8c798ee0e59c7af0ff603f5a63234b33d8254cf6c89",
+    "license": "GPL-2.0-or-later (Morpho.sol); MIT (MathLib.sol SharesMathLib.sol ConstantsLib.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_accrue.lin",
+  "c11_oracle": "test/oracles/morpho_accrue_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_accrue_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "should_elapsed_zero": 0,
+    "should_elapsed_one": 1,
+    "irm_off": 0,
+    "irm_on": 1,
+    "taylor_first": 100,
+    "taylor_second": 202,
+    "taylor_third": 1051,
+    "interest_1pct": 100,
+    "apply_elapsed_zero": 0,
+    "apply_irm_off": 0,
+    "apply_1s": 100,
+    "apply_2s": 202,
+    "apply_10s": 1051,
+    "apply_host_wad": 0,
+    "fee_amt_10pct": 10,
+    "fee_amt_max": 25,
+    "fee_amt_zero": 0,
+    "fee_shares_10pct": 9,
+    "fee_shares_max": 24,
+    "fee_shares_zero": 0,
+    "fee_shares_over_max": 0,
+    "next_tba": 10100,
+    "next_tsa": 20100,
+    "next_tss": 20009,
+    "should_i64min": 0,
+    "recon": 1,
+    "acc_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-accrue",
+  "clone_lin_head": "93ff9f63b55f217ba93b591770f6c8c48fdcdecb",
+  "clone_lin_lin_commit": "93ff9f63b55f217ba93b591770f6c8c48fdcdecb",
+  "clone_lin_lin_blob": "4507c6c9f2fa8f53442f55b47a5dcc0e16050b0d",
+  "clone_lin_c_blob": "182b7a37930416b11367101ca6293130313496dc"
+}
