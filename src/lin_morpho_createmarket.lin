@@ -1,0 +1,244 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_CREATEMARKET{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol createMarket leftover: require isIrmEnabled[irm] IRM_NOT_ENABLED then require isLltvEnabled[lltv] LLTV_NOT_ENABLED then require lastUpdate==0 MARKET_ALREADY_CREATED then lastUpdate=uint128(now) (keccak id/mapping/IIrm.borrowRate/emit/uint256/uint128 not executed)"
+  license="GPL-2.0-or-later (Morpho.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_createmarket_irm_not_enabled_lltv_not_enabled_market_already_created_lastupdate_write_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner/msg.sender/emit/IIrm.borrowRate. Specified leftover: irm leftover of isIrmEnabled[irm]==true (IRM_NOT_ENABLED); lltv leftover of isLltvEnabled[lltv]==true (LLTV_NOT_ENABLED); already leftover of lastUpdate!=0 (MARKET_ALREADY_CREATED); now leftover of timestamp>0 (timestamp 0 would leave lastUpdate==0 indistinguishable from not created); zero leftover of irm may be 0 then skip borrowRate; anyone leftover of no onlyOwner unlike enableIrm/enableLltv; next leftover of those gates then lastUpdate 0->now. Distinct from enableIrm leftover of ALREADY_SET one-way latch on address IRM (clone-lin-morpho-enableirm), enableLltv leftover of exclusive MAX_LLTV leftover of WAD (clone-lin-morpho-enablelltv), setFee leftover of MARKET_NOT_CREATED invert plus MAX_FEE (clone-lin-morpho-setfee), setOwner leftover of constructor ZERO vs ALREADY_SET, setFeeRecipient leftover of ALREADY_SET, repay leftover, borrow leftover, supply leftover, withdraw leftover, _accrueInterest leftover, liquidate leftover LIF/isHealthy/seize, liquidate leftover bad-debt, MathLib leftover, AdaptiveCurveIRM leftover, and SharesMathLib leftover. Host wide ints/Yul/keccak/ecrecover/mapping/owner/address/callback are fail-closed. Upstream Solidity is not vendored."
+}
+
+!cm_uses_uint256() -> int {
+  ^ 0;
+}
+
+!cm_uses_uint128() -> int {
+  ^ 0;
+}
+
+!cm_uses_keccak() -> int {
+  ^ 0;
+}
+
+!cm_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!cm_uses_mapping() -> int {
+  ^ 0;
+}
+
+!cm_uses_yul() -> int {
+  ^ 0;
+}
+
+!cm_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!cm_uses_address() -> int {
+  ^ 0;
+}
+
+!cm_uses_owner() -> int {
+  ^ 0;
+}
+
+!cm_uses_emit() -> int {
+  ^ 0;
+}
+
+!cm_uses_callback() -> int {
+  ^ 0;
+}
+
+!cm_flag_ok(en: int) -> int {
+  ?(en < 0) { ^ 0; };
+  ?(en > 1) { ^ 0; };
+  ?(en == 1) { ^ 1; };
+  ^ 0;
+}
+
+!cm_irm_ok(en: int) -> int {
+  ^ cm_flag_ok(en);
+}
+
+!cm_lltv_ok(en: int) -> int {
+  ^ cm_flag_ok(en);
+}
+
+!cm_already(last: int) -> int {
+  ?(last < 0) { ^ 0; };
+  ?(last == 0) { ^ 0; };
+  ^ 1;
+}
+
+!cm_now_ok(now: int) -> int {
+  ?(now <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!cm_zero_irm_ok(irm: int) -> int {
+  ?(irm < 0) { ^ 0; };
+  ^ 1;
+}
+
+!cm_irm_init(irm: int) -> int {
+  ?(irm < 0) { ^ 0; };
+  ?(irm == 0) { ^ 0; };
+  ^ 1;
+}
+
+!cm_anyone_ok() -> int {
+  ^ 1;
+}
+
+!cm_ok(irm_en: int, lltv_en: int, last: int, now: int) -> int {
+  ?(cm_irm_ok(irm_en) == 0) { ^ 0; };
+  ?(cm_lltv_ok(lltv_en) == 0) { ^ 0; };
+  ?(last < 0) { ^ 0; };
+  ?(cm_already(last) == 1) { ^ 0; };
+  ?(cm_now_ok(now) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!cm_next(irm_en: int, lltv_en: int, last: int, now: int) -> int {
+  ?(cm_ok(irm_en, lltv_en, last, now) == 0) { ^ 0; };
+  ^ now;
+}
+
+!cm_is_created(last: int) -> int {
+  ?(last <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!cm_recon() -> int {
+  ?(cm_irm_ok(0) != 0) { ^ 0; };
+  ?(cm_irm_ok(1) != 1) { ^ 0; };
+  ?(cm_lltv_ok(0) != 0) { ^ 0; };
+  ?(cm_lltv_ok(1) != 1) { ^ 0; };
+  ?(cm_already(0) != 0) { ^ 0; };
+  ?(cm_already(1) != 1) { ^ 0; };
+  ?(cm_already(1000) != 1) { ^ 0; };
+  ?(cm_zero_irm_ok(0) != 1) { ^ 0; };
+  ?(cm_irm_init(0) != 0) { ^ 0; };
+  ?(cm_irm_init(1) != 1) { ^ 0; };
+  ?(cm_anyone_ok() != 1) { ^ 0; };
+  ?(cm_now_ok(0) != 0) { ^ 0; };
+  ?(cm_now_ok(1000) != 1) { ^ 0; };
+  ?(cm_ok(1, 1, 0, 1000) != 1) { ^ 0; };
+  ?(cm_ok(0, 1, 0, 1000) != 0) { ^ 0; };
+  ?(cm_ok(1, 0, 0, 1000) != 0) { ^ 0; };
+  ?(cm_ok(1, 1, 1, 1000) != 0) { ^ 0; };
+  ?(cm_ok(1, 1, 0, 0) != 0) { ^ 0; };
+  ?(cm_next(1, 1, 0, 1000) != 1000) { ^ 0; };
+  ?(cm_next(1, 1, 1, 1000) != 0) { ^ 0; };
+  ?(cm_next(0, 1, 0, 1000) != 0) { ^ 0; };
+  ?(cm_next(1, 0, 0, 1000) != 0) { ^ 0; };
+  ?(cm_is_created(0) != 0) { ^ 0; };
+  ?(cm_is_created(1000) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!cm_gate() -> int {
+  nxt = cm_next(1, 1, 0, 1000);
+  ?(cm_irm_ok(0) != 0) { ^ 0; };
+  ?(cm_lltv_ok(0) != 0) { ^ 0; };
+  ?(cm_already(0) != 0) { ^ 0; };
+  ?(cm_anyone_ok() != 1) { ^ 0; };
+  ?(cm_now_ok(0) != 0) { ^ 0; };
+  ?(cm_zero_irm_ok(0) != 1) { ^ 0; };
+  ?(cm_irm_init(0) != 0) { ^ 0; };
+  ?(nxt != 1000) { ^ 0; };
+  ?(cm_next(1, 1, 1, 1000) != 0) { ^ 0; };
+  ?(cm_is_created(nxt) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!cm_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  ?(cm_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(cm_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(cm_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(cm_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(cm_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(cm_uses_yul() != 0) { ^ 0 - 6; };
+  ?(cm_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(cm_uses_address() != 0) { ^ 0 - 8; };
+  ?(cm_uses_owner() != 0) { ^ 0 - 9; };
+  ?(cm_uses_emit() != 0) { ^ 0 - 10; };
+  ?(cm_uses_callback() != 0) { ^ 0 - 11; };
+  ?(cm_irm_ok(0) != 0) { ^ 0 - 12; };
+  ?(cm_irm_ok(1) != 1) { ^ 0 - 13; };
+  ?(cm_lltv_ok(0) != 0) { ^ 0 - 14; };
+  ?(cm_lltv_ok(1) != 1) { ^ 0 - 15; };
+  ?(cm_already(0) != 0) { ^ 0 - 16; };
+  ?(cm_already(1) != 1) { ^ 0 - 17; };
+  ?(cm_already(1000) != 1) { ^ 0 - 18; };
+  ?(cm_zero_irm_ok(0) != 1) { ^ 0 - 19; };
+  ?(cm_irm_init(0) != 0) { ^ 0 - 20; };
+  ?(cm_irm_init(1) != 1) { ^ 0 - 21; };
+  ?(cm_anyone_ok() != 1) { ^ 0 - 22; };
+  ?(cm_now_ok(0) != 0) { ^ 0 - 23; };
+  ?(cm_now_ok(1000) != 1) { ^ 0 - 24; };
+  ?(cm_ok(1, 1, 0, 1000) != 1) { ^ 0 - 25; };
+  ?(cm_ok(0, 1, 0, 1000) != 0) { ^ 0 - 26; };
+  ?(cm_ok(1, 0, 0, 1000) != 0) { ^ 0 - 27; };
+  ?(cm_ok(1, 1, 1, 1000) != 0) { ^ 0 - 28; };
+  ?(cm_ok(1, 1, 0, 0) != 0) { ^ 0 - 29; };
+  ?(cm_next(1, 1, 0, 1000) != 1000) { ^ 0 - 30; };
+  ?(cm_next(1, 1, 1, 1000) != 0) { ^ 0 - 31; };
+  ?(cm_next(0, 1, 0, 1000) != 0) { ^ 0 - 32; };
+  ?(cm_next(1, 0, 0, 1000) != 0) { ^ 0 - 33; };
+  ?(cm_is_created(0) != 0) { ^ 0 - 34; };
+  ?(cm_is_created(1000) != 1) { ^ 0 - 35; };
+  ?(cm_ok(2, 1, 0, 1000) != 0) { ^ 0 - 36; };
+  ?(cm_ok(1, 2, 0, 1000) != 0) { ^ 0 - 37; };
+  ?(cm_ok(1, 1, wad, 1000) != 0) { ^ 0 - 38; };
+  ?(cm_already(minv) != 0) { ^ 0 - 39; };
+  ?(cm_next(1, 1, minv, 1000) != 0) { ^ 0 - 40; };
+  ?(cm_now_ok(minv) != 0) { ^ 0 - 41; };
+  ?(cm_zero_irm_ok(minv) != 0) { ^ 0 - 42; };
+  ?(cm_irm_init(minv) != 0) { ^ 0 - 43; };
+  ?(cm_recon() != 1) { ^ 0 - 44; };
+  ?(cm_gate() != 1) { ^ 0 - 45; };
+  ^ 1;
+}
+
+=ex{
+  cm_uses_uint256,
+  cm_uses_uint128,
+  cm_uses_keccak,
+  cm_uses_ecrecover,
+  cm_uses_mapping,
+  cm_uses_yul,
+  cm_uses_unchecked,
+  cm_uses_address,
+  cm_uses_owner,
+  cm_uses_emit,
+  cm_uses_callback,
+  cm_flag_ok,
+  cm_irm_ok,
+  cm_lltv_ok,
+  cm_already,
+  cm_now_ok,
+  cm_zero_irm_ok,
+  cm_irm_init,
+  cm_anyone_ok,
+  cm_ok,
+  cm_next,
+  cm_is_created,
+  cm_recon,
+  cm_gate,
+  cm_test_suite
+}
