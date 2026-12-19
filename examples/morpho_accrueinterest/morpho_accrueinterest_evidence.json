@@ -1,0 +1,311 @@
+{
+  "schema": "LIN_MORPHO_ACCRUEINTEREST_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked accrueInterest leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: public accrueInterest leftover (MARKET_NOT_CREATED + CALL _accrueInterest, no onlyOwner/ALREADY_SET) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned accrueInterest uses lastUpdate!=0 then CALL _accrueInterest; taylor/IIrm/keccak not executed in the wrapper (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_accrueinterest.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ai_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / keccak256 / ecrecover / address / onlyOwner / accrueInterest / _accrueInterest / IIrm / wTaylorCompounded / VIRTUAL",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "35/35 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "35/35 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "accrueInterest leftover: created(0)=0 leftover of MARKET_NOT_CREATED; created(1)=1 leftover of lastUpdate!=0; created(1000)=1 leftover of any nonzero; host I64MIN/WAD fail-close leftover of uint256; anyone=1 owner=0 leftover of no onlyOwner unlike setFee; already=0 leftover of NO ALREADY_SET unlike setFee; calls=1 skip=0 leftover of CALL _accrueInterest unlike supplyCollateral skip; wrapper_writes=0 leftover of wrapper does not itself write lastUpdate; taylor/fee/irm/keccak=0 leftover of private leftover / host; ok(1000)=1; next(0,2000)=0 leftover of not-created fail-close; next(1000,2000)=1000 leftover of wrapper does not write; next(1000,1000)=1000 leftover of wrapper does not skip elapsed itself; next(1000,0)=1000 leftover of wrapper ignores now; recon and ai_gate hold",
+      "note": "golden=(0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1000, 1000, 1000, 1, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue public accrueInterest leftover (not TVL): this is how a third party pokes Morpho Blue interest without supplying or borrowing \u2014 MARKET_NOT_CREATED if lastUpdate==0, anyone may call (no onlyOwner), poke twice is allowed (no ALREADY_SET), then CALL _accrueInterest. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of the created gate, permissionless poke, and wrapper-does-not-write lastUpdate. Host keccak, mapping, uint256, Yul, IIrm, wTaylorCompounded and VIRTUAL_SHARES=1e6 are not executed. Distinct from _accrueInterest leftover of taylor+fee shares and from setFee leftover of onlyOwner+ALREADY_SET+MAX_FEE.",
+      "note": "unit=accrueInterest leftover MARKET_NOT_CREATED + anyone poke + CALL _accrueInterest on uint64-scale; IIrm/VIRTUAL/keccak not executed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes lastUpdate and now as arguments (no host mapping/keccak/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 MarketParams.id is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover crypto is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed leftover of lastUpdate as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-IRM",
+      "status": "PASS",
+      "description": "IIrm.borrowRate is not executed leftover of wrapper CALL",
+      "note": ""
+    },
+    {
+      "id": "NO-TAYLOR",
+      "status": "PASS",
+      "description": "wTaylorCompounded is not executed leftover of private _accrueInterest",
+      "note": ""
+    },
+    {
+      "id": "NO-VIRTUAL",
+      "status": "PASS",
+      "description": "VIRTUAL_SHARES=1e6 is not executed",
+      "note": ""
+    },
+    {
+      "id": "YES-CREATED",
+      "status": "PASS",
+      "description": "created leftover of lastUpdate!=0 MARKET_NOT_CREATED",
+      "note": ""
+    },
+    {
+      "id": "YES-ANYONE",
+      "status": "PASS",
+      "description": "anyone leftover of no onlyOwner unlike setFee",
+      "note": ""
+    },
+    {
+      "id": "YES-CALL",
+      "status": "PASS",
+      "description": "calls leftover of CALL _accrueInterest unlike supplyCollateral skip",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / keccak / accrueInterest / _accrueInterest / IIrm / wTaylorCompounded / VIRTUAL / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-ACCRUE",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host accrueInterest leftover of _accrueInterest/IIrm/wTaylorCompounded/VIRTUAL_SHARES",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of market[id].lastUpdate",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_accrueinterest_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/IIrm/taylor/virtual shares or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol accrueInterest leftover: public wrapper leftover of lastUpdate!=0 MARKET_NOT_CREATED then CALL _accrueInterest; anyone leftover of no onlyOwner; NO ALREADY_SET; wrapper does not itself skip elapsed, fetch IIrm, compute wTaylorCompounded, mint fee shares, keccak MarketParams.id, or write lastUpdate",
+    "note": "accrueInterest leftover MARKET_NOT_CREATED + anyone poke + CALL _accrueInterest; host uint256/uint128/mapping/Yul/keccak/IIrm/VIRTUAL_SHARES/wTaylorCompounded not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_accrueinterest.lin",
+  "c11_oracle": "test/oracles/morpho_accrueinterest_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_accrueinterest_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "created_zero": 0,
+    "created_one": 1,
+    "created_1000": 1,
+    "created_i64min": 0,
+    "created_wad": 0,
+    "anyone_ok": 1,
+    "owner_ok": 0,
+    "already": 0,
+    "calls_accrue": 1,
+    "skip_accrue": 0,
+    "wrapper_writes": 0,
+    "uses_taylor": 0,
+    "uses_fee": 0,
+    "uses_irm": 0,
+    "uses_keccak": 0,
+    "ok_one": 1,
+    "ok_zero": 0,
+    "ok_1000": 1,
+    "next_not_created": 0,
+    "next_wrapper_no_write": 1000,
+    "next_same_now": 1000,
+    "next_ignores_now_zero": 1000,
+    "is_created": 1,
+    "recon": 1,
+    "ai_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-accrueinterest",
+  "clone_lin_head": "64f108489d22815e1a0709678c7a1987f90d936e",
+  "clone_lin_lin_commit": "64f108489d22815e1a0709678c7a1987f90d936e",
+  "clone_lin_lin_blob": "447cd920dec4d2e9041d3e01ddfd37e2a9b55f59",
+  "clone_lin_c_blob": "77abf1cb04ec2776f260c50d127e2b1ae80faa84"
+}
