@@ -1,0 +1,343 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_HEALTHY{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol _isHealthy leftover: 3-arg borrowShares==0 returns true WITHOUT IOracle.price then 4-arg borrowed leftover of toAssetsUp without VIRTUAL plus maxBorrow leftover of coll.mulDivDown(price, SCALE).wMulDown(lltv) VIEW maxb>=borrowed (not HEALTHY_POSITION invert, not LIF/seize)"
+  constants="src/libraries/ConstantsLib.sol ORACLE_PRICE_SCALE=1e36; src/libraries/SharesMathLib.sol VIRTUAL_SHARES=1e6 not executed"
+  math="src/libraries/MathLib.sol mulDivUp leftover of (x*y+d-1)/d; mulDivDown leftover of (x*y)/d; wMulDown leftover of (x*y)/WAD"
+  license="GPL-2.0-or-later (Morpho.sol); MIT (ConstantsLib.sol, SharesMathLib.sol, MathLib.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  constants_sol_sha256="d6010ca18f06c16d82fbf8c798ee0e59c7af0ff603f5a63234b33d8254cf6c89"
+  constants_sol_blob="4545b657b5c3b1ed1497aa949960d5434c554bfc"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_ishealthy_standalone_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner/msg.sender/emit/IOracle/VIRTUAL_SHARES=1e6/ORACLE_PRICE_SCALE=1e36. Specified leftover: WAD leftover of 10000 leftover of 1e18; SCALE leftover of 10000 leftover of 1e36; zero leftover of borrowShares==0 3-arg short-circuit WITHOUT oracle fetch; needs_oracle leftover of shares!=0 would fetch IOracle.price; assets_up leftover of toAssetsUp without VIRTUAL ceil(shares*tba/tbs); quoted leftover of coll.mulDivDown(price, SCALE); maxb leftover of quoted.wMulDown(lltv); healthy4 leftover of maxb>=borrowed VIEW; healthy3 leftover of zero? true : healthy4; view leftover of no write; seize leftover of no LIF/seize unlike liquidate leftover; invert leftover of no HEALTHY_POSITION invert unlike liquidate leftover; anyone leftover of no onlyOwner. Distinct from liquidate leftover of LIF compose + isHealthy invert + seize (clone-lin-morpho-liq), withdrawCollateral leftover of remaining coll.wMulDown(lltv)>=borrowed after sub without toAssetsUp (clone-lin-morpho-withdrawcoll), SharesMathLib leftover as standalone with VIRTUAL, and repay leftover of toAssetsUp on repay path then write. Host wide ints/Yul/keccak/ecrecover/mapping/oracle/virtual shares are fail-closed. Upstream Solidity is not vendored."
+}
+
+!ih_uses_uint256() -> int {
+  ^ 0;
+}
+
+!ih_uses_uint128() -> int {
+  ^ 0;
+}
+
+!ih_uses_keccak() -> int {
+  ^ 0;
+}
+
+!ih_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!ih_uses_mapping() -> int {
+  ^ 0;
+}
+
+!ih_uses_yul() -> int {
+  ^ 0;
+}
+
+!ih_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!ih_uses_address() -> int {
+  ^ 0;
+}
+
+!ih_uses_owner() -> int {
+  ^ 0;
+}
+
+!ih_uses_emit() -> int {
+  ^ 0;
+}
+
+!ih_uses_shares() -> int {
+  ^ 0;
+}
+
+!ih_uses_oracle() -> int {
+  ^ 0;
+}
+
+!ih_uses_virtual() -> int {
+  ^ 0;
+}
+
+!ih_wad() -> int {
+  ^ 10000;
+}
+
+!ih_scale() -> int {
+  ^ 10000;
+}
+
+!ih_amt_ok(a: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(a > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!ih_price_ok(p: int) -> int {
+  ?(p <= 0) { ^ 0; };
+  ?(p > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!ih_lltv_ok(lltv: int) -> int {
+  ?(lltv < 0) { ^ 0; };
+  ?(lltv >= 10000) { ^ 0; };
+  ^ 1;
+}
+
+!ih_mul_ok(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(b == 0) { ^ 1; };
+  ?(a > (9223372036854775807 / b)) { ^ 0; };
+  ^ 1;
+}
+
+!ih_zero(shares: int) -> int {
+  ?(shares < 0) { ^ 0; };
+  ?(shares == 0) { ^ 1; };
+  ^ 0;
+}
+
+!ih_needs_oracle(shares: int) -> int {
+  ?(shares < 0) { ^ 0; };
+  ?(shares == 0) { ^ 0; };
+  ^ 1;
+}
+
+!ih_assets_up(shares: int, tba: int, tbs: int) -> int {
+  prod = 0;
+  ?(ih_amt_ok(shares) == 0) { ^ 0; };
+  ?(ih_amt_ok(tba) == 0) { ^ 0; };
+  ?(ih_amt_ok(tbs) == 0) { ^ 0; };
+  ?(tbs == 0) { ^ 0; };
+  ?(ih_mul_ok(shares, tba) == 0) { ^ 0; };
+  prod = shares * tba;
+  ?(prod > (9223372036854775807 - (tbs - 1))) { ^ 0; };
+  ^ (prod + tbs - 1) / tbs;
+}
+
+!ih_quoted(coll: int, price: int) -> int {
+  ?(ih_amt_ok(coll) == 0) { ^ 0; };
+  ?(ih_price_ok(price) == 0) { ^ 0; };
+  ?(ih_mul_ok(coll, price) == 0) { ^ 0; };
+  ^ (coll * price) / 10000;
+}
+
+!ih_maxb(coll: int, price: int, lltv: int) -> int {
+  q = 0;
+  ?(ih_lltv_ok(lltv) == 0) { ^ 0; };
+  q = ih_quoted(coll, price);
+  ?(ih_mul_ok(q, lltv) == 0) { ^ 0; };
+  ^ (q * lltv) / 10000;
+}
+
+!ih_healthy4(coll: int, price: int, lltv: int, shares: int, tba: int, tbs: int) -> int {
+  borrowed = 0;
+  maxb = 0;
+  ?(ih_amt_ok(coll) == 0) { ^ 0; };
+  ?(ih_price_ok(price) == 0) { ^ 0; };
+  ?(ih_lltv_ok(lltv) == 0) { ^ 0; };
+  ?(ih_amt_ok(shares) == 0) { ^ 0; };
+  ?(tbs <= 0) { ^ 0; };
+  borrowed = ih_assets_up(shares, tba, tbs);
+  ?(shares > 0) {
+    ?(borrowed <= 0) { ^ 0; };
+  };
+  maxb = ih_maxb(coll, price, lltv);
+  ?(maxb >= borrowed) { ^ 1; };
+  ^ 0;
+}
+
+!ih_healthy3(coll: int, price: int, lltv: int, shares: int, tba: int, tbs: int) -> int {
+  ?(shares < 0) { ^ 0; };
+  ?(shares == 0) { ^ 1; };
+  ^ ih_healthy4(coll, price, lltv, shares, tba, tbs);
+}
+
+!ih_view() -> int {
+  ^ 1;
+}
+
+!ih_seize() -> int {
+  ^ 0;
+}
+
+!ih_invert() -> int {
+  ^ 0;
+}
+
+!ih_anyone_ok() -> int {
+  ^ 1;
+}
+
+!ih_owner_ok() -> int {
+  ^ 0;
+}
+
+!ih_oracle() -> int {
+  ^ 0;
+}
+
+!ih_recon() -> int {
+  ?(ih_zero(0) != 1) { ^ 0; };
+  ?(ih_zero(1) != 0) { ^ 0; };
+  ?(ih_needs_oracle(0) != 0) { ^ 0; };
+  ?(ih_needs_oracle(1) != 1) { ^ 0; };
+  ?(ih_assets_up(1000, 20000, 20000) != 1000) { ^ 0; };
+  ?(ih_assets_up(1, 20000, 3000) != 7) { ^ 0; };
+  ?(ih_quoted(1000, 10000) != 1000) { ^ 0; };
+  ?(ih_maxb(1000, 10000, 8600) != 860) { ^ 0; };
+  ?(ih_maxb(8, 10000, 8600) != 6) { ^ 0; };
+  ?(ih_healthy4(1000, 10000, 8600, 860, 20000, 20000) != 1) { ^ 0; };
+  ?(ih_healthy4(1000, 10000, 8600, 861, 20000, 20000) != 0) { ^ 0; };
+  ?(ih_healthy4(8, 10000, 8600, 1, 20000, 3000) != 0) { ^ 0; };
+  ?(ih_healthy3(0, 0, 0, 0, 0, 0) != 1) { ^ 0; };
+  ?(ih_view() != 1) { ^ 0; };
+  ?(ih_seize() != 0) { ^ 0; };
+  ?(ih_invert() != 0) { ^ 0; };
+  ?(ih_anyone_ok() != 1) { ^ 0; };
+  ?(ih_owner_ok() != 0) { ^ 0; };
+  ?(ih_oracle() != 0) { ^ 0; };
+  ^ 1;
+}
+
+!ih_gate() -> int {
+  h_eq = ih_healthy4(1000, 10000, 8600, 860, 20000, 20000);
+  h_over = ih_healthy4(1000, 10000, 8600, 861, 20000, 20000);
+  h_dust = ih_healthy4(8, 10000, 8600, 1, 20000, 3000);
+  h_okdust = ih_healthy4(1000, 10000, 8600, 1, 20000, 3000);
+  z3 = ih_healthy3(0, 0, 0, 0, 0, 0);
+  ?(ih_zero(0) != 1) { ^ 0; };
+  ?(ih_needs_oracle(0) != 0) { ^ 0; };
+  ?(ih_assets_up(1, 20000, 3000) != 7) { ^ 0; };
+  ?(ih_maxb(8, 10000, 8600) != 6) { ^ 0; };
+  ?(h_eq != 1) { ^ 0; };
+  ?(h_over != 0) { ^ 0; };
+  ?(h_dust != 0) { ^ 0; };
+  ?(h_okdust != 1) { ^ 0; };
+  ?(z3 != 1) { ^ 0; };
+  ?(ih_healthy3(1000, 10000, 8600, 861, 20000, 20000) != 0) { ^ 0; };
+  ?(ih_seize() != 0) { ^ 0; };
+  ?(ih_invert() != 0) { ^ 0; };
+  ^ 1;
+}
+
+!ih_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  maxv = 0;
+  maxv = 9223372036854775807;
+  ?(ih_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(ih_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(ih_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(ih_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(ih_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(ih_uses_yul() != 0) { ^ 0 - 6; };
+  ?(ih_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(ih_uses_address() != 0) { ^ 0 - 8; };
+  ?(ih_uses_owner() != 0) { ^ 0 - 9; };
+  ?(ih_uses_emit() != 0) { ^ 0 - 10; };
+  ?(ih_uses_shares() != 0) { ^ 0 - 11; };
+  ?(ih_uses_oracle() != 0) { ^ 0 - 12; };
+  ?(ih_uses_virtual() != 0) { ^ 0 - 13; };
+  ?(ih_wad() != 10000) { ^ 0 - 14; };
+  ?(ih_scale() != 10000) { ^ 0 - 15; };
+  ?(ih_zero(0) != 1) { ^ 0 - 16; };
+  ?(ih_zero(1) != 0) { ^ 0 - 17; };
+  ?(ih_zero(minv) != 0) { ^ 0 - 18; };
+  ?(ih_needs_oracle(0) != 0) { ^ 0 - 19; };
+  ?(ih_needs_oracle(1) != 1) { ^ 0 - 20; };
+  ?(ih_assets_up(1000, 20000, 20000) != 1000) { ^ 0 - 21; };
+  ?(ih_assets_up(1, 20000, 3000) != 7) { ^ 0 - 22; };
+  ?(ih_assets_up(1, 20000, 20000) != 1) { ^ 0 - 23; };
+  ?(ih_assets_up(0, 20000, 20000) != 0) { ^ 0 - 24; };
+  ?(ih_assets_up(1, 20000, 0) != 0) { ^ 0 - 25; };
+  ?(ih_quoted(1000, 10000) != 1000) { ^ 0 - 26; };
+  ?(ih_quoted(1000, 20000) != 2000) { ^ 0 - 27; };
+  ?(ih_maxb(1000, 10000, 8600) != 860) { ^ 0 - 28; };
+  ?(ih_maxb(8, 10000, 8600) != 6) { ^ 0 - 29; };
+  ?(ih_healthy4(1000, 10000, 8600, 860, 20000, 20000) != 1) { ^ 0 - 30; };
+  ?(ih_healthy4(1000, 10000, 8600, 861, 20000, 20000) != 0) { ^ 0 - 31; };
+  ?(ih_healthy4(1000, 10000, 8600, 1000, 20000, 20000) != 0) { ^ 0 - 32; };
+  ?(ih_healthy4(8, 10000, 8600, 1, 20000, 3000) != 0) { ^ 0 - 33; };
+  ?(ih_healthy4(1000, 10000, 8600, 1, 20000, 3000) != 1) { ^ 0 - 34; };
+  ?(ih_healthy3(0, 0, 0, 0, 0, 0) != 1) { ^ 0 - 35; };
+  ?(ih_healthy3(minv, minv, minv, 0, 0, 0) != 1) { ^ 0 - 36; };
+  ?(ih_healthy3(1000, 10000, 8600, 860, 20000, 20000) != 1) { ^ 0 - 37; };
+  ?(ih_healthy3(1000, 10000, 8600, 861, 20000, 20000) != 0) { ^ 0 - 38; };
+  ?(ih_healthy4(minv, 10000, 8600, 860, 20000, 20000) != 0) { ^ 0 - 39; };
+  ?(ih_healthy4(1000, 10000, 8600, 860, 20000, 20000) != 1) { ^ 0 - 40; };
+  ?(ih_healthy4(wad, 10000, 8600, 860, 20000, 20000) != 0) { ^ 0 - 41; };
+  ?(ih_healthy4(1000, 0, 8600, 860, 20000, 20000) != 0) { ^ 0 - 42; };
+  ?(ih_healthy4(1000, 10000, 10000, 860, 20000, 20000) != 0) { ^ 0 - 43; };
+  ?(ih_view() != 1) { ^ 0 - 44; };
+  ?(ih_seize() != 0) { ^ 0 - 45; };
+  ?(ih_invert() != 0) { ^ 0 - 46; };
+  ?(ih_anyone_ok() != 1) { ^ 0 - 47; };
+  ?(ih_owner_ok() != 0) { ^ 0 - 48; };
+  ?(ih_oracle() != 0) { ^ 0 - 49; };
+  ?(ih_lltv_ok(8600) != 1) { ^ 0 - 50; };
+  ?(ih_lltv_ok(10000) != 0) { ^ 0 - 51; };
+  ?(ih_price_ok(0) != 0) { ^ 0 - 52; };
+  ?(ih_amt_ok(65535) != 1) { ^ 0 - 53; };
+  ?(ih_amt_ok(65536) != 0) { ^ 0 - 54; };
+  ?(ih_assets_up(minv, 20000, 20000) != 0) { ^ 0 - 55; };
+  ?(ih_quoted(minv, 10000) != 0) { ^ 0 - 56; };
+  ?(ih_quoted(1000, wad) != 0) { ^ 0 - 57; };
+  ?(ih_recon() != 1) { ^ 0 - 58; };
+  ?(ih_gate() != 1) { ^ 0 - 59; };
+  ^ 1;
+}
+
+=ex{
+  ih_uses_uint256,
+  ih_uses_uint128,
+  ih_uses_keccak,
+  ih_uses_ecrecover,
+  ih_uses_mapping,
+  ih_uses_yul,
+  ih_uses_unchecked,
+  ih_uses_address,
+  ih_uses_owner,
+  ih_uses_emit,
+  ih_uses_shares,
+  ih_uses_oracle,
+  ih_uses_virtual,
+  ih_wad,
+  ih_scale,
+  ih_amt_ok,
+  ih_price_ok,
+  ih_lltv_ok,
+  ih_mul_ok,
+  ih_zero,
+  ih_needs_oracle,
+  ih_assets_up,
+  ih_quoted,
+  ih_maxb,
+  ih_healthy4,
+  ih_healthy3,
+  ih_view,
+  ih_seize,
+  ih_invert,
+  ih_anyone_ok,
+  ih_owner_ok,
+  ih_oracle,
+  ih_recon,
+  ih_gate,
+  ih_test_suite
+}
