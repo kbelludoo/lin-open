@@ -1,0 +1,283 @@
+{
+  "schema": "LIN_MORPHO_CREATEMARKET_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked createMarket leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: createMarket leftover (IRM_NOT_ENABLED, LLTV_NOT_ENABLED, MARKET_ALREADY_CREATED, lastUpdate=now, no onlyOwner) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned createMarket uses IRM_NOT_ENABLED + LLTV_NOT_ENABLED + MARKET_ALREADY_CREATED then lastUpdate write; anyone may call; zero IRM skips borrowRate (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_createmarket.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "cm_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover / address / onlyOwner / IIrm.borrowRate",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "38/38 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "38/38 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "createMarket leftover: irm_ok(0)=0 leftover of IRM_NOT_ENABLED; irm_ok(1)=1 leftover of enabled IRM; lltv_ok(0)=0 leftover of LLTV_NOT_ENABLED; lltv_ok(1)=1 leftover of enabled LLTV; already(0)=0 leftover of lastUpdate==0; already(1)=1 leftover of MARKET_ALREADY_CREATED; zero_irm_ok(0)=1 leftover of address(0) IRM allowed; irm_init(0)=0 leftover of skip borrowRate; anyone_ok()=1 leftover of no onlyOwner; now_ok(0)=0 leftover of timestamp 0; ok(1,1,0,1000)=1 leftover of first create; ok(0,1,0,1000)=0 leftover of IRM_NOT_ENABLED; ok(1,0,0,1000)=0 leftover of LLTV_NOT_ENABLED; ok(1,1,1,1000)=0 leftover of MARKET_ALREADY_CREATED; next(1,1,0,1000)=1000 leftover of lastUpdate write; next(1,1,1,1000)=0 leftover of already fail-close; is_created(1000)=1 leftover of lastUpdate!=0; host I64MIN fail-close leftover of uint256; recon and cm_gate hold",
+      "note": "golden=(0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1000, 0, 0, 0, 0, 1, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue createMarket leftover (not TVL): this is the market factory that requires both IRM and LLTV allowlists then writes lastUpdate. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of IRM_NOT_ENABLED, LLTV_NOT_ENABLED, MARKET_ALREADY_CREATED invert of lastUpdate==0, lastUpdate 0->now, anyone may call unlike enableIrm/enableLltv onlyOwner, and zero IRM skip of IIrm.borrowRate. Host keccak MarketParams.id, mapping, uint256, uint128, Yul, address and callback are not executed.",
+      "note": "unit=createMarket leftover IRM_NOT_ENABLED + LLTV_NOT_ENABLED + MARKET_ALREADY_CREATED then lastUpdate write on uint64-scale; no onlyOwner; zero IRM skips callback"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes IRM/LLTV flags, lastUpdate and now as arguments (no host mapping/keccak/address/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 MarketParams.id is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit CreateMarket is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CALLBACK",
+      "status": "PASS",
+      "description": "IIrm.borrowRate is not executed",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / address / onlyOwner / IIrm.borrowRate / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-CALLBACK",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host IIrm.borrowRate leftover of createMarket",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of isIrmEnabled/isLltvEnabled/market",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_createmarket_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/owner/address/mapping/callback or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol createMarket leftover: require isIrmEnabled[irm] IRM_NOT_ENABLED then require isLltvEnabled[lltv] LLTV_NOT_ENABLED then require lastUpdate==0 MARKET_ALREADY_CREATED then lastUpdate=uint128(now) (keccak id/mapping/IIrm.borrowRate/emit/uint256/uint128 not executed)",
+    "note": "createMarket leftover IRM_NOT_ENABLED + LLTV_NOT_ENABLED + MARKET_ALREADY_CREATED invert of lastUpdate==0 then lastUpdate 0->now; anyone may call unlike enableIrm/enableLltv onlyOwner; zero IRM skips IIrm.borrowRate; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/callback not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_createmarket.lin",
+  "c11_oracle": "test/oracles/morpho_createmarket_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_createmarket_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "irm_ok_off": 0,
+    "irm_ok_on": 1,
+    "lltv_ok_off": 0,
+    "lltv_ok_on": 1,
+    "already_unset": 0,
+    "already_set": 1,
+    "already_stamp": 1,
+    "zero_irm_ok": 1,
+    "irm_init_zero": 0,
+    "irm_init_set": 1,
+    "anyone_ok": 1,
+    "now_ok_zero": 0,
+    "now_ok_stamp": 1,
+    "ok_first": 1,
+    "ok_irm": 0,
+    "ok_lltv": 0,
+    "ok_already": 0,
+    "ok_now_zero": 0,
+    "next_write": 1000,
+    "next_already": 0,
+    "next_irm": 0,
+    "next_lltv": 0,
+    "is_created_unset": 0,
+    "is_created_set": 1,
+    "already_i64min": 0,
+    "recon": 1,
+    "cm_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-createmarket",
+  "clone_lin_head": "e8ae24a9b135c3420b174404c4aaf423b1899ac4",
+  "clone_lin_lin_commit": "e8ae24a9b135c3420b174404c4aaf423b1899ac4",
+  "clone_lin_lin_blob": "1afa4dfc45c102bf80ea3d64b8cdf8f3012b1ae3",
+  "clone_lin_c_blob": "a8c88ee3586d726a0bb6b150757e683018d63276"
+}
