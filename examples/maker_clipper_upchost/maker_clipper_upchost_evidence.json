@@ -1,0 +1,354 @@
+{
+  "schema": "LIN_MAKER_CLIPPER_UPCHOST_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked Clipper.upchost leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned sky-ecosystem/dss clip.sol matches hash pin",
+      "note": "commit=fa4f6630afb0624d04a003e920b0d71a00331d98 blob=c43d8fff46a4ad225d1fa031b4b1de618345cba7"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned clip.sol: upchost leftover (anyone + NO auth + NO lock + NO isStopped + no ++kicks + wmul(dust,chop) write) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of clip.sol",
+      "note": "c43d8fff46a4ad225d1fa031b4b1de618345cba7"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned upchost uses anyone then vat.ilks dust + dog.chop then wmul write; yank contrast is auth+lock+digs+flux+_remove; kick contrast is auth+isStopped(1)+++kicks; redo contrast is anyone+isStopped(2)+chost skip (uses chost, does not write it); take contrast is isStopped(3)+chost floor (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_maker_clipper_upchost.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "uc_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / keccak256 / ecrecover / address / onlyOwner / upchost / vat.ilks / dog.chop / chost",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "49/49 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "49/49 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "upchost leftover: anyone=1 leftover of no auth unlike yank; auth_ok=0 leftover of no wards unlike yank/kick/file; stopped_ok(0..3)=1 leftover of NO isStopped unlike kick/redo/take; host I64MIN/WAD fail-close leftover of uint256; is_stopped_gate=0 leftover of no breaker; lock_gate=0 leftover of no lock unlike yank; kicks_inc=0 leftover of NO ++kicks unlike kick; coin=0 leftover of no tip/chip unlike kick/redo; running_required=0 leftover of no usr!=0 unlike yank; flux/digs/yank_delete=0 leftover of no vat.flux/dog.digs/delete unlike yank; wmul(50000,1130)=56500 leftover of dust*chop/WAD; rem(1,1)=1 leftover of floor; next_chost=56500 leftover of chost write; mul overflow=0 leftover of uint256; recon and uc_gate hold",
+      "note": "golden=(1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 56500, 0, 10000, 0, 0, 0, 1, 1, 1, 0, 0, 56500, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Maker / Sky Clipper.upchost leftover (not TVL): this is how keepers refresh the cached dust*chop floor that Clipper.take uses to block leftover-dust auctions and Clipper.redo uses to skip keeper coin when tab<chost \u2014 anyone may poke (no wards unlike yank/kick/file), no isStopped so it still works at stopped=3 unlike kick/redo/take, no lock, no ++kicks, no keeper coin, no flux/digs/delete, then chost=wmul(dust,chop). Independent C11, __int128, Python bigint and lin_c0 recompute leftover of the cache write. Host vat.ilks, dog.chop, uint256 and mapping are not executed. Distinct from Clipper.yank leftover of auth cancel + flux-to-sender + digs-tab + delete, Clipper.kick leftover of ++kicks+auth+isStopped(1)+always-pay, Clipper.redo leftover of anyone+isStopped(2)+cannot-reset+chost skip (uses chost, does not write it), and Clipper.take leftover of !done buy (uses chost as a partial-purchase floor, does not write it).",
+      "note": "unit=Clipper.upchost leftover anyone + NO auth + NO lock + NO isStopped + wmul(dust,chop) write on uint64-scale; vat.ilks/dog.chop not executed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes dust/chop as arguments (no host vat.ilks/dog.chop/chost storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover crypto is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-AUTH",
+      "status": "PASS",
+      "description": "wards mapping / auth modifier is not executed leftover of anyone",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed leftover of dust/chop as arguments",
+      "note": ""
+    },
+    {
+      "id": "NO-ABACUS",
+      "status": "PASS",
+      "description": "AbacusLike.price is not executed leftover of upchost has no Dutch price",
+      "note": ""
+    },
+    {
+      "id": "NO-OSM",
+      "status": "PASS",
+      "description": "OSM peek / getFeedPrice is not executed leftover of upchost has no feed",
+      "note": ""
+    },
+    {
+      "id": "NO-SUCK",
+      "status": "PASS",
+      "description": "vat.suck is not executed leftover of upchost pays no coin",
+      "note": ""
+    },
+    {
+      "id": "NO-DIGS",
+      "status": "PASS",
+      "description": "dog.digs is not executed leftover of no tab cancel",
+      "note": ""
+    },
+    {
+      "id": "NO-FLUX",
+      "status": "PASS",
+      "description": "vat.flux is not executed leftover of no gem move",
+      "note": ""
+    },
+    {
+      "id": "NO-ILKS",
+      "status": "PASS",
+      "description": "vat.ilks is not executed leftover of dust as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-CHOP",
+      "status": "PASS",
+      "description": "dog.chop is not executed leftover of chop as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-CHOST",
+      "status": "PASS",
+      "description": "chost storage is not executed leftover of next_chost return",
+      "note": ""
+    },
+    {
+      "id": "YES-ANYONE",
+      "status": "PASS",
+      "description": "anyone leftover of no auth unlike yank",
+      "note": ""
+    },
+    {
+      "id": "YES-WMUL",
+      "status": "PASS",
+      "description": "wmul leftover of dust*chop/WAD floor",
+      "note": ""
+    },
+    {
+      "id": "YES-STOPPED",
+      "status": "PASS",
+      "description": "stopped leftover of NO isStopped unlike kick/redo/take",
+      "note": ""
+    },
+    {
+      "id": "YES-LOCK",
+      "status": "PASS",
+      "description": "lock leftover of NO lock unlike yank",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / keccak / upchost / vat.ilks / dog.chop / chost / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-UPCHOST",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host upchost leftover of vat.ilks/dog.chop/chost",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of sales[] / wards",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (maker_clipper_upchost_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/vat.ilks/dog.chop or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/sky-ecosystem/dss",
+    "commit": "fa4f6630afb0624d04a003e920b0d71a00331d98",
+    "path": "src/clip.sol",
+    "usage": "src/clip.sol upchost leftover: anyone leftover of no auth unlike yank leftover of wards==1; stopped leftover of NO isStopped unlike kick/redo/take; lock leftover of NO lock unlike yank; kicks leftover of NO ++kicks unlike kick; coin leftover of NO tip/chip; running leftover of NO usr!=0 unlike yank; flux leftover of NO vat.flux unlike yank; digs leftover of NO dog.digs unlike yank; then chost leftover of wmul(dust,chop) write",
+    "note": "upchost leftover anyone + NO auth + NO lock + NO isStopped + no ++kicks + wmul(dust,chop) write; host uint256/mapping/Yul/vat.ilks/dog.chop not executed",
+    "git_blob_sha": "c43d8fff46a4ad225d1fa031b4b1de618345cba7",
+    "file_sha256": "1ea897fc0e8e0964a2e5098716d86fdcd93d11e0b2e4f65998eb1b7650d167de",
+    "license": "AGPL-3.0-or-later (clip.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_maker_clipper_upchost.lin",
+  "c11_oracle": "test/oracles/maker_clipper_upchost_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/maker_clipper_upchost_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "anyone_ok": 1,
+    "auth_ok": 0,
+    "stopped_ok_zero": 1,
+    "stopped_ok_one": 1,
+    "stopped_ok_two": 1,
+    "stopped_ok_three": 1,
+    "stopped_ok_i64min": 0,
+    "stopped_ok_wad": 0,
+    "is_stopped_gate": 0,
+    "lock_gate": 0,
+    "kicks_inc": 0,
+    "coin": 0,
+    "running_required": 0,
+    "flux": 0,
+    "digs": 0,
+    "yank_delete": 0,
+    "wmul_dust_chop": 56500,
+    "rem_exact": 0,
+    "wmul_one": 10000,
+    "wmul_zero_dust": 0,
+    "wmul_zero_chop": 0,
+    "wmul_floor": 0,
+    "rem_floor": 1,
+    "ok": 1,
+    "ok_zero_dust": 1,
+    "ok_i64min": 0,
+    "ok_wad": 0,
+    "next_chost": 56500,
+    "next_chost_zero": 0,
+    "mul_overflow": 0,
+    "recon": 1,
+    "uc_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-maker-clipper-upchost",
+  "clone_lin_head": "875296d472fa894810b4cb3f94c67235ffed56d9",
+  "clone_lin_lin_commit": "875296d472fa894810b4cb3f94c67235ffed56d9",
+  "clone_lin_lin_blob": "7f58e77f5b90f09e7293da1ad5a2d0f71453585d",
+  "clone_lin_c_blob": "a983d8dfff223147dfe11bcf3c392ec11221d975"
+}
