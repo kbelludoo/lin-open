@@ -1,0 +1,282 @@
+@LIN:L1c:0.2
+@MORPHO_BLUE_FLASHLOAN{
+  version=1
+  repo="morpho-org/morpho-blue"
+  source="src/Morpho.sol"
+  usage="src/Morpho.sol flashLoan leftover: require assets!=0 ZERO_ASSETS then emit FlashLoan then IERC20(token).safeTransfer(msg.sender, assets) then ALWAYS IMorphoFlashLoanCallback(msg.sender).onMorphoFlashLoan(assets, data) then IERC20(token).safeTransferFrom(msg.sender, address(this), assets) (no market/lastUpdate/onBehalf/isAuthorized/accrue/share conversion; keccak/mapping/uint256/address/safeTransfer/callback not executed)"
+  license="GPL-2.0-or-later (Morpho.sol)"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  morpho_sol_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  morpho_sol_blob="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_morpho_blue_flashloan_zero_assets_no_market_always_callback_cash_sandwich_leftover"
+  note="Not mainnet uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner/msg.sender/emit/onMorphoFlashLoan/safeTransfer/safeTransferFrom/IERC20. Specified leftover: zero leftover of assets!=0 (ZERO_ASSETS unlike supply leftover of exactlyOneZero xor assets/shares); market leftover of no lastUpdate/MARKET_NOT_CREATED (unlike every Morpho market function); onb leftover of no onBehalf (unlike supply/repay); anyone leftover of no isAuthorized (unlike withdrawCollateral); accrue leftover of skip _accrueInterest (like supplyCollateral, unlike withdrawCollateral); shares leftover of no toSharesUp/toAssetsDown; always_cb leftover of ALWAYS onMorphoFlashLoan (unlike supply leftover of data.length>0); token leftover of arbitrary token with no ZERO_ADDRESS require (unlike receiver); cash leftover of cash>=assets then sandwich restore cash (implicit ERC20 balance); repay leftover of repaid==assets after callback. Distinct from supplyCollateral leftover of skip accrue + anyone + coll+=assets (clone-lin-morpho-supplycoll), withdrawCollateral leftover of ZERO_ASSETS + isAuthorized + CALL accrue + _isHealthy + coll-=assets (clone-lin-morpho-withdrawcoll), withdraw leftover of exactlyOneZero + toSharesUp/toAssetsDown, supply leftover, borrow leftover, repay leftover, createMarket leftover, setFee leftover, _accrueInterest leftover as standalone, liquidate leftover LIF/isHealthy/seize, liquidate leftover bad-debt, MathLib leftover, AdaptiveCurveIRM leftover, and SharesMathLib leftover. Host wide ints/Yul/keccak/ecrecover/mapping/callback/safeTransfer are fail-closed. Upstream Solidity is not vendored."
+}
+
+!fl_uses_uint256() -> int {
+  ^ 0;
+}
+
+!fl_uses_uint128() -> int {
+  ^ 0;
+}
+
+!fl_uses_keccak() -> int {
+  ^ 0;
+}
+
+!fl_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!fl_uses_mapping() -> int {
+  ^ 0;
+}
+
+!fl_uses_yul() -> int {
+  ^ 0;
+}
+
+!fl_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!fl_uses_address() -> int {
+  ^ 0;
+}
+
+!fl_uses_owner() -> int {
+  ^ 0;
+}
+
+!fl_uses_emit() -> int {
+  ^ 0;
+}
+
+!fl_uses_callback() -> int {
+  ^ 0;
+}
+
+!fl_uses_transfer() -> int {
+  ^ 0;
+}
+
+!fl_zero(assets: int) -> int {
+  ?(assets < 0) { ^ 0; };
+  ?(assets == 0) { ^ 1; };
+  ^ 0;
+}
+
+!fl_zero_ok(assets: int) -> int {
+  ?(assets <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!fl_market_ok() -> int {
+  ^ 1;
+}
+
+!fl_onb_ok() -> int {
+  ^ 1;
+}
+
+!fl_anyone_ok() -> int {
+  ^ 1;
+}
+
+!fl_accrue() -> int {
+  ^ 0;
+}
+
+!fl_uses_shares() -> int {
+  ^ 0;
+}
+
+!fl_always_cb() -> int {
+  ^ 1;
+}
+
+!fl_token_ok(token: int) -> int {
+  ?(token < 0) { ^ 0; };
+  ^ 1;
+}
+
+!fl_cash_ok(cash: int, assets: int) -> int {
+  ?(cash < 0) { ^ 0; };
+  ?(assets <= 0) { ^ 0; };
+  ?(cash < assets) { ^ 0; };
+  ^ 1;
+}
+
+!fl_repay_ok(assets: int, repaid: int) -> int {
+  ?(assets <= 0) { ^ 0; };
+  ?(repaid < 0) { ^ 0; };
+  ?(repaid != assets) { ^ 0; };
+  ^ 1;
+}
+
+!fl_ok(cash: int, assets: int, repaid: int) -> int {
+  ?(fl_zero_ok(assets) == 0) { ^ 0; };
+  ?(fl_cash_ok(cash, assets) == 0) { ^ 0; };
+  ?(fl_repay_ok(assets, repaid) == 0) { ^ 0; };
+  ^ 1;
+}
+
+!fl_next(cash: int, assets: int, repaid: int) -> int {
+  ?(fl_ok(cash, assets, repaid) == 0) { ^ 0; };
+  ^ cash;
+}
+
+!fl_is_cash(cash: int) -> int {
+  ?(cash <= 0) { ^ 0; };
+  ^ 1;
+}
+
+!fl_recon() -> int {
+  ?(fl_zero(0) != 1) { ^ 0; };
+  ?(fl_zero(1000) != 0) { ^ 0; };
+  ?(fl_zero_ok(0) != 0) { ^ 0; };
+  ?(fl_zero_ok(1000) != 1) { ^ 0; };
+  ?(fl_market_ok() != 1) { ^ 0; };
+  ?(fl_onb_ok() != 1) { ^ 0; };
+  ?(fl_anyone_ok() != 1) { ^ 0; };
+  ?(fl_accrue() != 0) { ^ 0; };
+  ?(fl_uses_shares() != 0) { ^ 0; };
+  ?(fl_always_cb() != 1) { ^ 0; };
+  ?(fl_token_ok(0) != 1) { ^ 0; };
+  ?(fl_token_ok(1) != 1) { ^ 0; };
+  ?(fl_cash_ok(10000, 1000) != 1) { ^ 0; };
+  ?(fl_cash_ok(999, 1000) != 0) { ^ 0; };
+  ?(fl_cash_ok(1000, 1000) != 1) { ^ 0; };
+  ?(fl_repay_ok(1000, 1000) != 1) { ^ 0; };
+  ?(fl_repay_ok(1000, 999) != 0) { ^ 0; };
+  ?(fl_ok(10000, 1000, 1000) != 1) { ^ 0; };
+  ?(fl_ok(10000, 0, 0) != 0) { ^ 0; };
+  ?(fl_ok(999, 1000, 1000) != 0) { ^ 0; };
+  ?(fl_ok(10000, 1000, 999) != 0) { ^ 0; };
+  ?(fl_next(10000, 1000, 1000) != 10000) { ^ 0; };
+  ?(fl_next(10000, 0, 0) != 0) { ^ 0; };
+  ?(fl_next(999, 1000, 1000) != 0) { ^ 0; };
+  ?(fl_next(10000, 1000, 999) != 0) { ^ 0; };
+  ?(fl_is_cash(0) != 0) { ^ 0; };
+  ?(fl_is_cash(10000) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!fl_gate() -> int {
+  nxt = fl_next(10000, 1000, 1000);
+  drain = fl_next(1000, 1000, 1000);
+  ?(fl_zero(0) != 1) { ^ 0; };
+  ?(fl_market_ok() != 1) { ^ 0; };
+  ?(fl_onb_ok() != 1) { ^ 0; };
+  ?(fl_anyone_ok() != 1) { ^ 0; };
+  ?(fl_accrue() != 0) { ^ 0; };
+  ?(fl_uses_shares() != 0) { ^ 0; };
+  ?(fl_always_cb() != 1) { ^ 0; };
+  ?(fl_token_ok(0) != 1) { ^ 0; };
+  ?(fl_cash_ok(999, 1000) != 0) { ^ 0; };
+  ?(fl_repay_ok(1000, 999) != 0) { ^ 0; };
+  ?(nxt != 10000) { ^ 0; };
+  ?(drain != 1000) { ^ 0; };
+  ?(fl_ok(10000, 0, 0) != 0) { ^ 0; };
+  ?(fl_next(10000, 1000, 999) != 0) { ^ 0; };
+  ?(fl_is_cash(nxt) != 1) { ^ 0; };
+  ?(fl_is_cash(drain) != 1) { ^ 0; };
+  ^ 1;
+}
+
+!fl_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  maxv = 0;
+  maxv = 9223372036854775807;
+  ?(fl_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(fl_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(fl_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(fl_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(fl_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(fl_uses_yul() != 0) { ^ 0 - 6; };
+  ?(fl_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(fl_uses_address() != 0) { ^ 0 - 8; };
+  ?(fl_uses_owner() != 0) { ^ 0 - 9; };
+  ?(fl_uses_emit() != 0) { ^ 0 - 10; };
+  ?(fl_uses_callback() != 0) { ^ 0 - 11; };
+  ?(fl_uses_transfer() != 0) { ^ 0 - 12; };
+  ?(fl_zero(0) != 1) { ^ 0 - 13; };
+  ?(fl_zero(1000) != 0) { ^ 0 - 14; };
+  ?(fl_zero_ok(0) != 0) { ^ 0 - 15; };
+  ?(fl_zero_ok(1000) != 1) { ^ 0 - 16; };
+  ?(fl_market_ok() != 1) { ^ 0 - 17; };
+  ?(fl_onb_ok() != 1) { ^ 0 - 18; };
+  ?(fl_anyone_ok() != 1) { ^ 0 - 19; };
+  ?(fl_accrue() != 0) { ^ 0 - 20; };
+  ?(fl_uses_shares() != 0) { ^ 0 - 21; };
+  ?(fl_always_cb() != 1) { ^ 0 - 22; };
+  ?(fl_token_ok(0) != 1) { ^ 0 - 23; };
+  ?(fl_token_ok(1) != 1) { ^ 0 - 24; };
+  ?(fl_cash_ok(10000, 1000) != 1) { ^ 0 - 25; };
+  ?(fl_cash_ok(999, 1000) != 0) { ^ 0 - 26; };
+  ?(fl_cash_ok(1000, 1000) != 1) { ^ 0 - 27; };
+  ?(fl_repay_ok(1000, 1000) != 1) { ^ 0 - 28; };
+  ?(fl_repay_ok(1000, 999) != 0) { ^ 0 - 29; };
+  ?(fl_ok(10000, 1000, 1000) != 1) { ^ 0 - 30; };
+  ?(fl_ok(10000, 0, 0) != 0) { ^ 0 - 31; };
+  ?(fl_ok(999, 1000, 1000) != 0) { ^ 0 - 32; };
+  ?(fl_ok(10000, 1000, 999) != 0) { ^ 0 - 33; };
+  ?(fl_next(10000, 1000, 1000) != 10000) { ^ 0 - 34; };
+  ?(fl_next(1000, 1000, 1000) != 1000) { ^ 0 - 35; };
+  ?(fl_next(10000, 0, 0) != 0) { ^ 0 - 36; };
+  ?(fl_next(999, 1000, 1000) != 0) { ^ 0 - 37; };
+  ?(fl_next(10000, 1000, 999) != 0) { ^ 0 - 38; };
+  ?(fl_is_cash(0) != 0) { ^ 0 - 39; };
+  ?(fl_is_cash(10000) != 1) { ^ 0 - 40; };
+  ?(fl_ok(wad, 1000, 1000) != 1) { ^ 0 - 41; };
+  ?(fl_ok(1000, wad, wad) != 0) { ^ 0 - 42; };
+  ?(fl_zero(minv) != 0) { ^ 0 - 43; };
+  ?(fl_zero_ok(minv) != 0) { ^ 0 - 44; };
+  ?(fl_token_ok(minv) != 0) { ^ 0 - 45; };
+  ?(fl_cash_ok(minv, 1000) != 0) { ^ 0 - 46; };
+  ?(fl_repay_ok(1000, minv) != 0) { ^ 0 - 47; };
+  ?(fl_ok(minv, 1000, 1000) != 0) { ^ 0 - 48; };
+  ?(fl_next(minv, 1000, 1000) != 0) { ^ 0 - 49; };
+  ?(fl_ok(maxv, 1, 1) != 1) { ^ 0 - 50; };
+  ?(fl_recon() != 1) { ^ 0 - 51; };
+  ?(fl_gate() != 1) { ^ 0 - 52; };
+  ^ 1;
+}
+
+=ex{
+  fl_uses_uint256,
+  fl_uses_uint128,
+  fl_uses_keccak,
+  fl_uses_ecrecover,
+  fl_uses_mapping,
+  fl_uses_yul,
+  fl_uses_unchecked,
+  fl_uses_address,
+  fl_uses_owner,
+  fl_uses_emit,
+  fl_uses_callback,
+  fl_uses_transfer,
+  fl_zero,
+  fl_zero_ok,
+  fl_market_ok,
+  fl_onb_ok,
+  fl_anyone_ok,
+  fl_accrue,
+  fl_uses_shares,
+  fl_always_cb,
+  fl_token_ok,
+  fl_cash_ok,
+  fl_repay_ok,
+  fl_ok,
+  fl_next,
+  fl_is_cash,
+  fl_recon,
+  fl_gate,
+  fl_test_suite
+}

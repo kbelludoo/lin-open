@@ -1,0 +1,330 @@
+{
+  "schema": "LIN_MORPHO_FLASHLOAN_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked flashLoan leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: flashLoan leftover (ZERO_ASSETS, no market, always callback, cash sandwich) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned flashLoan uses ZERO_ASSETS then ALWAYS onMorphoFlashLoan with no market/onBehalf/auth/accrue; transfer not executed (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_flashloan.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "fl_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover / address / onlyOwner / onMorphoFlashLoan / safeTransfer / bytes calldata",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "40/40 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "40/40 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "flashLoan leftover: zero(0)=1 leftover of ZERO_ASSETS; zero_ok(1000)=1 leftover of assets path; market_ok()=1 leftover of no MARKET_NOT_CREATED; onb_ok()=1 leftover of no onBehalf; anyone_ok()=1 leftover of no isAuthorized unlike withdrawCollateral; accrue()=0 leftover of skip _accrueInterest unlike withdrawCollateral; uses_shares()=0 leftover of no share conversion; always_cb()=1 leftover of ALWAYS onMorphoFlashLoan unlike supply data.length>0; token_ok(0)=1 leftover of no ZERO_ADDRESS on token; cash_ok(10000,1000)=1 leftover of cash>=assets; cash_ok(999,1000)=0 leftover of insufficient cash; repay_ok(1000,1000)=1 leftover of exact repay; repay_ok(1000,999)=0 leftover of underpay; ok first flash=1; zero/cash/underpay fail-close; next 10000 leftover of cash sandwich restore; drain 1000 leftover of exact cash; is_cash(10000)=1 leftover of Morpho still holds cash; host I64MIN fail-close leftover of uint256; recon and fl_gate hold",
+      "note": "golden=(1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 10000, 1000, 0, 0, 0, 0, 1, 0, 1, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue flashLoan leftover (not TVL): this is how Morpho Blue lends any ERC20 it holds for one callback without a market, onBehalf, or share conversion, distinct from supplyCollateral leftover of anyone-may-post and from withdrawCollateral leftover of authorized coll sub. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of ZERO_ASSETS, no MARKET_NOT_CREATED, always onMorphoFlashLoan, cash>=assets, repaid==assets, and cash sandwich restore. Host keccak, mapping, uint256, Yul, IMorphoFlashLoanCallback and safeTransfer are not executed.",
+      "note": "unit=flashLoan leftover ZERO_ASSETS + no market + always callback + cash sandwich on uint64-scale; no share conversion; transfer not executed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes cash, assets and repaid as arguments (no host mapping/keccak/address/storage/callback/transfer)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit FlashLoan is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed leftover of no market",
+      "note": ""
+    },
+    {
+      "id": "NO-CALLBACK",
+      "status": "PASS",
+      "description": "host IMorphoFlashLoanCallback is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TRANSFER",
+      "status": "PASS",
+      "description": "safeTransfer/safeTransferFrom are not executed",
+      "note": ""
+    },
+    {
+      "id": "YES-ALWAYS-CB",
+      "status": "PASS",
+      "description": "always callback leftover of flashLoan unlike supply data.length>0",
+      "note": ""
+    },
+    {
+      "id": "NO-SHARES",
+      "status": "PASS",
+      "description": "toShares/toAssets are not executed leftover of no share conversion",
+      "note": ""
+    },
+    {
+      "id": "NO-MARKET",
+      "status": "PASS",
+      "description": "MARKET_NOT_CREATED is not executed leftover of no market",
+      "note": ""
+    },
+    {
+      "id": "NO-ACCRUE",
+      "status": "PASS",
+      "description": "_accrueInterest is skipped leftover of flashLoan unlike withdrawCollateral",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / address / onlyOwner / onMorphoFlashLoan / safeTransfer / bytes calldata / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-CALLBACK",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host onMorphoFlashLoan leftover of flashLoan always-callback",
+      "note": ""
+    },
+    {
+      "id": "TR-TRANSFER",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host safeTransfer leftover of flashLoan cash sandwich",
+      "note": ""
+    },
+    {
+      "id": "TR-BYTES",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host bytes calldata leftover of flashLoan data",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of Morpho storage (flashLoan uses none)",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_flashloan_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/owner/address/mapping/callback/transfer or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol flashLoan leftover: require assets!=0 ZERO_ASSETS then emit FlashLoan then IERC20(token).safeTransfer then ALWAYS onMorphoFlashLoan then safeTransferFrom (no market/onBehalf/auth/accrue/shares; keccak/mapping/uint256/address/callback/transfer not executed)",
+    "note": "flashLoan leftover ZERO_ASSETS plus always callback plus cash sandwich with no market; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/callback/safeTransfer not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_flashloan.lin",
+  "c11_oracle": "test/oracles/morpho_flashloan_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_flashloan_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "zero_assets": 1,
+    "zero_nonzero": 0,
+    "zero_ok_zero": 0,
+    "zero_ok_assets": 1,
+    "market_ok": 1,
+    "onb_ok": 1,
+    "anyone_ok": 1,
+    "accrue_skip": 0,
+    "uses_shares": 0,
+    "always_cb": 1,
+    "token_zero": 1,
+    "token_set": 1,
+    "cash_ok": 1,
+    "cash_short": 0,
+    "cash_exact": 1,
+    "repay_ok": 1,
+    "repay_under": 0,
+    "ok_first": 1,
+    "ok_zero": 0,
+    "ok_cash": 0,
+    "ok_repay": 0,
+    "next_restore": 10000,
+    "next_drain": 1000,
+    "next_zero": 0,
+    "next_cash": 0,
+    "next_repay": 0,
+    "is_cash_empty": 0,
+    "is_cash_set": 1,
+    "zero_ok_i64min": 0,
+    "ok_i64max": 1,
+    "recon": 1,
+    "fl_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-flashloan",
+  "clone_lin_head": "d18a113e46c7d9dc60a4dcbb313b097841f0d248",
+  "clone_lin_lin_commit": "d18a113e46c7d9dc60a4dcbb313b097841f0d248",
+  "clone_lin_lin_blob": "82577accd5c5e9a9cd0f982036efbd28d34ee55e",
+  "clone_lin_c_blob": "f2dad31cb7424b23e58315ef4ca80bfddc37fe1a"
+}
