@@ -1,0 +1,59 @@
+@RULEL:MORPHO_AUTHSIG_CLONE_LIN:1.0.0
+@CHALLENGE_ID="LIN-MORPHO-BLUE-AUTHSIG"
+@TITLE="Clone-lin of Morpho Blue setAuthorizationWithSig leftover with C11 Compiler 0 proofs"
+@STATUS="EXPERIMENTAL_UINT64_SCALE"
+@DATE="2026-12-19"
+@CLONE_LIN="https://github.com/kbelludoo/clone-lin-morpho-authsig"
+@CLONE_LIN_HEAD="4293436880cea1f982ec7275def7d8d52827fbce"
+
+~R{.s=spec .u=upstream .l=lin .c=compiler0 .p=proofs .n=non_goals .v=verdict}
+
+.s{
+  purpose="transpile Morpho Blue setAuthorizationWithSig leftover into deterministic LIN, compile in memory with C11 compiler 0, and publish only auditable results in lin-open"
+  class="EXPERIMENTAL"
+  class_definition="TOY = sized down for teaching | EXPERIMENTAL = real published algorithm on a deliberately reduced operand width | REAL_WORLD = as deployed on Ethereum mainnet"
+  operand_width="uint64-scale timestamps/nonces/addresses as i64; Solidity uint256/keccak256/ecrecover/EIP-712 are NOT claimed"
+  commercial_hook="setAuthorizationWithSig is how Morpho Blue lets a third party submit an EIP-712 grant/revoke without onlyOwner; LIN makes deadline/nonce/signatory match explicit arguments and fail-closes host keccak/ecrecover. Not a TVL claim."
+}
+
+.u{
+  repo="https://github.com/morpho-org/morpho-blue"
+  path="src/Morpho.sol"
+  license="GPL-2.0-or-later"
+  commit="a4e7e59d1260200a3e40ada6de1a4414d151ac25"
+  git_blob_sha="ab064b646bf161b1510e2575a99412cdc2a43ebb"
+  file_sha256="bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6"
+  vendored=false
+}
+
+.l{
+  clone="src/lin_morpho_authsig.lin"
+  transpiler_delta="src/lin_from_solidity.lin fail-closes uint256/uint128/unchecked/keccak256/ecrecover/address/onlyOwner/bytes32/bytes.concat/setAuthorizationWithSig/AUTHORIZATION_TYPEHASH/DOMAIN_SEPARATOR; src/lin_from_c.lin fail-closes __int128/asm/overflow builtin; src/lin_from_rust.lin fail-closes i128/asm!/wrapping_mul"
+  leftover="deadline SIGNATURE_EXPIRED + nonce INVALID_NONCE then ++ + ecrecover INVALID_SIGNATURE + NO ALREADY_SET unlike setAuthorization"
+}
+
+.c{
+  host="transpile/c/bin/lin_c0 (C11, no Zig)"
+  in_memory_jit="libtcc via lin_c0 jit / roundtrip-jit"
+  oracle="test/oracles/morpho_authsig_c11.c (gcc -O2 -std=c11, __int128 XOR schoolbook)"
+  gate="test/verify_morpho_authsig.sh"
+}
+
+.p{
+  harness="test/prove_morpho_authsig_external.py"
+  evidence_json="examples/morpho_authsig/morpho_authsig_evidence.json"
+  clone_lin_repo="https://github.com/kbelludoo/clone-lin-morpho-authsig"
+}
+
+.n{
+  not_claimed_1="full uint256 / keccak256 / ecrecover / EIP-712 DOMAIN_SEPARATOR parity"
+  not_claimed_2="LIN replacing Morpho Blue or the EVM"
+  not_claimed_3="this clone is a production authorization path"
+  not_claimed_4="zk / computational soundness of Merkle receipts"
+  not_claimed_5="TVL or dollar savings"
+}
+
+.v{
+  method="PINNED_BYTES && C11_I128_EQ_SCHOOL && LIN_C0_VM_EQ_C11 && PY_BIGINT_EQ_C11 && OPTIONAL_JIT_CONSENSUS"
+  on_fail="do not publish a PASS status"
+}

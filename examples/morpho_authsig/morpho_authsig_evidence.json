@@ -1,0 +1,319 @@
+{
+  "schema": "LIN_MORPHO_AUTHSIG_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked setAuthorizationWithSig leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: setAuthorizationWithSig leftover (deadline/nonce/ecrecover, no ALREADY_SET) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned withSig uses SIGNATURE_EXPIRED + INVALID_NONCE then ++ + ecrecover INVALID_SIGNATURE then write; keccak/EIP-712 not executed (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_authsig.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "sw_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / keccak256 / ecrecover / address / onlyOwner / setAuthorizationWithSig / bytes32 / EIP-712",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "50/50 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "50/50 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "withSig leftover: deadline_ok(1000,1000)=1 leftover of inclusive now<=deadline; deadline_ok(1001,1000)=0 leftover of SIGNATURE_EXPIRED; nonce_ok(0,0)=1 leftover of first nonce; nonce_ok(1,0)=0 leftover of INVALID_NONCE; sig_ok(1,1)=1 leftover of authorizer==signatory; sig_ok(1,2)=0 leftover of INVALID_SIGNATURE; sig_ok(1,0)=0 leftover of ecrecover address(0); already(1,1)=0 leftover of NO ALREADY_SET unlike setAuthorization; owner_ok()=0 leftover of no onlyOwner; anyone_ok()=1 leftover of third-party submitter; zero_ok(0)=1 leftover of authorized may be 0; sender_is_authorizer()=0 leftover of authorizer is not caller; ok first grant=1; ok rewrite already-set=1 leftover of nonce side effect; expired/bad-nonce/bad-sig fail-close; next_auth grant=1; next_nonce 0->1 leftover of ++; next_nonce 5->6 leftover of increment even if already set; is_auth(1)=1 leftover of mapping write; host I64MIN/WAD/neu=2 fail-close leftover of uint256/address/bool; recon and sw_gate hold",
+      "note": "golden=(1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 6, 0, 1, 0, 0, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue setAuthorizationWithSig leftover (not TVL): this is how Morpho Blue lets any account submit an EIP-712 grant/revoke for an authorizer without onlyOwner, with deadline/nonce/ecrecover gates and no ALREADY_SET because nonce increment is a desired side effect, distinct from setAuthorization leftover of ALREADY_SET nested mapping with authorizer-is-caller. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of SIGNATURE_EXPIRED, INVALID_NONCE, INVALID_SIGNATURE, rewrite-already-set, and nonce++. Host keccak, mapping, uint256, Yul, ecrecover crypto and EIP-712 DOMAIN_SEPARATOR are not executed.",
+      "note": "unit=setAuthorizationWithSig leftover deadline/nonce/ecrecover + no ALREADY_SET on uint64-scale; keccak/EIP-712 not executed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes now, deadline, nonce, authorizer, signatory, authorized and neu as arguments (no host mapping/keccak/address/storage/ecrecover)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover crypto is not executed leftover of signatory as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit SetAuthorization is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed leftover of nested isAuthorized as arguments",
+      "note": ""
+    },
+    {
+      "id": "NO-BYTES32",
+      "status": "PASS",
+      "description": "bytes32 digest / hashStruct are not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EIP712",
+      "status": "PASS",
+      "description": "EIP-712 DOMAIN_SEPARATOR / bytes.concat are not executed",
+      "note": ""
+    },
+    {
+      "id": "YES-DISABLE",
+      "status": "PASS",
+      "description": "revoke leftover of can write 1->0 unlike enableIrm one-way latch",
+      "note": ""
+    },
+    {
+      "id": "YES-ANYONE",
+      "status": "PASS",
+      "description": "anyone leftover of third-party submitter unlike setAuthorization",
+      "note": ""
+    },
+    {
+      "id": "YES-NO-ALREADY",
+      "status": "PASS",
+      "description": "already leftover of NO ALREADY_SET unlike setAuthorization",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / keccak / ecrecover / withSig / bytes32 / EIP-712 / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-AUTHSIG",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host setAuthorizationWithSig leftover of EIP-712 deadline/nonce/ecrecover",
+      "note": ""
+    },
+    {
+      "id": "TR-EIP712",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host EIP-712 bytes.concat leftover of digest assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of isAuthorized[authorizer][authorized]",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_authsig_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/owner/address/mapping/EIP-712 or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol setAuthorizationWithSig leftover: require now<=deadline SIGNATURE_EXPIRED then nonce==nact++ INVALID_NONCE then ecrecover authorizer==signatory!=0 INVALID_SIGNATURE then write WITHOUT ALREADY_SET (keccak/mapping/uint256/EIP-712 not executed)",
+    "note": "setAuthorizationWithSig leftover deadline/nonce/ecrecover plus no ALREADY_SET; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/onlyOwner/bytes32 not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_authsig.lin",
+  "c11_oracle": "test/oracles/morpho_authsig_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_authsig_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "deadline_eq": 1,
+    "deadline_expired": 0,
+    "nonce_first": 1,
+    "nonce_stale": 0,
+    "sig_match": 1,
+    "sig_mismatch": 0,
+    "sig_zero": 0,
+    "already_same": 0,
+    "owner_ok": 0,
+    "anyone_ok": 1,
+    "zero_ok": 1,
+    "self_ok": 1,
+    "disable_ok": 1,
+    "sender_is_authorizer": 0,
+    "ok_grant": 1,
+    "ok_rewrite": 1,
+    "ok_expired": 0,
+    "ok_bad_nonce": 0,
+    "ok_bad_sig": 0,
+    "ok_zero_sig": 0,
+    "ok_zero_authorized": 1,
+    "next_auth_grant": 1,
+    "next_auth_revoke": 0,
+    "next_nonce_first": 1,
+    "next_nonce_rewrite": 6,
+    "next_nonce_expired": 0,
+    "is_auth_set": 1,
+    "is_auth_unset": 0,
+    "ok_i64min": 0,
+    "ok_wad": 0,
+    "ok_neu2": 0,
+    "recon": 1,
+    "sw_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-authsig",
+  "clone_lin_head": "4293436880cea1f982ec7275def7d8d52827fbce",
+  "clone_lin_lin_commit": "4293436880cea1f982ec7275def7d8d52827fbce",
+  "clone_lin_lin_blob": "91cc34650985e6a2e91e27fc943a20df387ff4ac",
+  "clone_lin_c_blob": "35dc888527d9d8455dc98cdbbd838f10f196cf2f"
+}
