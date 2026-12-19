@@ -1,0 +1,307 @@
+{
+  "schema": "LIN_MORPHO_SUPPLYCOLL_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked supplyCollateral leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: supplyCollateral leftover (MARKET_NOT_CREATED, ZERO_ASSETS, ZERO_ADDRESS, skip accrue, coll+=assets) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned supplyCollateral uses MARKET_NOT_CREATED + ZERO_ASSETS + ZERO_ADDRESS then skip accrue then coll+=assets; anyone may call; callback/transfer not executed (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_supplycoll.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "sc_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / uint128 / unchecked / keccak256 / ecrecover / address / onlyOwner / onMorphoSupplyCollateral / safeTransferFrom",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "33/33 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "33/33 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "supplyCollateral leftover: created(0)=0 leftover of MARKET_NOT_CREATED; created(1)=1 leftover of lastUpdate!=0; zero(0)=1 leftover of ZERO_ASSETS; zero_ok(1000)=1 leftover of assets path; onb(0)=0 leftover of ZERO_ADDRESS; accrue()=0 leftover of skip _accrueInterest; uses_shares()=0 leftover of no share conversion; anyone_ok()=1 leftover of no isAuthorized unlike withdrawCollateral; ok(1000,1000,1)=1 leftover of first supplyCollateral; ok(0,1000,1)=0 leftover of MARKET_NOT_CREATED; ok(1000,0,1)=0 leftover of ZERO_ASSETS; ok(1000,1000,0)=0 leftover of ZERO_ADDRESS; next(0,1000,1000,1)=1000 leftover of coll 0\u21921000; next(500,1000,1000,1)=1500 leftover of add; next not-created/zero/onb fail-close; is_coll(1000)=1 leftover of mapping write; host I64MIN/I64MAX+1 fail-close leftover of uint256/uint128; recon and sc_gate hold",
+      "note": "golden=(0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1000, 1500, 0, 0, 0, 0, 1, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue supplyCollateral leftover (not TVL): this is how borrowers post collateral that backs Morpho Blue loans, distinct from supply leftover of loan-token shares. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of MARKET_NOT_CREATED, ZERO_ASSETS, ZERO_ADDRESS, skip of _accrueInterest, and direct coll+=assets without share conversion. Host keccak MarketParams.id, mapping, uint256, uint128, Yul, onMorphoSupplyCollateral and safeTransferFrom are not executed.",
+      "note": "unit=supplyCollateral leftover ZERO_ASSETS + onBehalf + skip accrue + direct coll add on uint64-scale; no isAuthorized; callback/transfer not executed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes coll, assets, lastUpdate and onBehalf as arguments (no host mapping/keccak/address/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 MarketParams.id is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit SupplyCollateral is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-CALLBACK",
+      "status": "PASS",
+      "description": "onMorphoSupplyCollateral is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-TRANSFER",
+      "status": "PASS",
+      "description": "safeTransferFrom is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ACCRUE",
+      "status": "PASS",
+      "description": "_accrueInterest is skipped leftover of supplyCollateral",
+      "note": ""
+    },
+    {
+      "id": "NO-SHARES",
+      "status": "PASS",
+      "description": "toSharesDown/toAssetsUp are not executed leftover of direct coll add",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / uint128 / keccak / ecrecover / unchecked / address / onlyOwner / onMorphoSupplyCollateral / safeTransferFrom / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-CALLBACK",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host onMorphoSupplyCollateral leftover of supplyCollateral",
+      "note": ""
+    },
+    {
+      "id": "TR-TRANSFER",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host safeTransferFrom leftover of supplyCollateral",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of position/market",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_supplycoll_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/ecrecover/owner/address/mapping/callback/transfer or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol supplyCollateral leftover: require lastUpdate!=0 MARKET_NOT_CREATED then require assets!=0 ZERO_ASSETS then require onBehalf!=0 ZERO_ADDRESS then skip _accrueInterest then collateral+=assets.toUint128 (keccak id/mapping/callback/safeTransferFrom/uint256/uint128 not executed)",
+    "note": "supplyCollateral leftover MARKET_NOT_CREATED invert of lastUpdate==0 plus ZERO_ASSETS plus ZERO_ADDRESS then skip accrue then coll+=assets; anyone may call unlike withdrawCollateral isAuthorized; host uint256/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/callback/safeTransferFrom not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_supplycoll.lin",
+  "c11_oracle": "test/oracles/morpho_supplycoll_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_supplycoll_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "created_unset": 0,
+    "created_set": 1,
+    "created_stamp": 1,
+    "zero_assets": 1,
+    "zero_nonzero": 0,
+    "zero_ok_zero": 0,
+    "zero_ok_assets": 1,
+    "onb_zero": 0,
+    "onb_set": 1,
+    "accrue_skip": 0,
+    "uses_shares": 0,
+    "anyone_ok": 1,
+    "ok_first": 1,
+    "ok_not_created": 0,
+    "ok_zero": 0,
+    "ok_onb": 0,
+    "next_write": 1000,
+    "next_add": 1500,
+    "next_not_created": 0,
+    "next_zero": 0,
+    "next_onb": 0,
+    "is_coll_empty": 0,
+    "is_coll_set": 1,
+    "created_i64min": 0,
+    "next_overflow": 0,
+    "recon": 1,
+    "sc_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-supplycoll",
+  "clone_lin_head": "464163494fe75c3c6780f5ad2b9685cbb6ef068b",
+  "clone_lin_lin_commit": "464163494fe75c3c6780f5ad2b9685cbb6ef068b",
+  "clone_lin_lin_blob": "e436b554096e0f343b896a1fcd6536aefbd3da9f",
+  "clone_lin_c_blob": "ac8e08ecc5c83ce14285cb76aa078d4db238d02e"
+}
