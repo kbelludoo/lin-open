@@ -1,0 +1,314 @@
+{
+  "schema": "LIN_MORPHO_HEALTHY_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked _isHealthy leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned morpho-org/morpho-blue Morpho.sol matches hash pin",
+      "note": "commit=a4e7e59d1260200a3e40ada6de1a4414d151ac25 blob=ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned Morpho.sol: _isHealthy leftover (3-arg zero-borrow short-circuit + 4-arg toAssetsUp VIEW) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of Morpho.sol",
+      "note": "ab064b646bf161b1510e2575a99412cdc2a43ebb"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned _isHealthy uses borrowShares==0 then IOracle then toAssetsUp + mulDivDown(price,SCALE).wMulDown(lltv); VIRTUAL/keccak not executed (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_morpho_healthy.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "ih_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / keccak256 / ecrecover / address / onlyOwner / _isHealthy / IOracle / toAssetsUp / VIRTUAL",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "45/45 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "45/45 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "healthy leftover: zero(0)=1 leftover of borrowShares==0; zero(1)=0 leftover of must convert shares; needs_oracle(0)=0 leftover of 3-arg skip IOracle; needs_oracle(1)=1 leftover of 3-arg would fetch; assets_up(1000,20000,20000)=1000 leftover of 1:1 ceil; assets_up(1,20000,3000)=7 leftover of ceil vs floor=6; quoted(1000,10000)=1000 leftover of 1.0*SCALE; maxb(1000,10000,8600)=860 leftover of 86%; maxb(8,10000,8600)=6 leftover of floor 86% of 8; healthy4 exact=1 leftover of maxb>=borrowed; over 861=0 leftover of one unit; 1:1 1000 vs 86%=0; dust ceil7 vs floor6=0 leftover of protocol rounds against borrower; dust on 1000 coll=1 leftover of 7<=860; healthy3 shares=0 even I64MIN=1 leftover of short-circuit; view=1 seize=0 invert=0 leftover of no LIF/HEALTHY_POSITION; anyone=1 owner=0 leftover of no onlyOwner; oracle()=0 leftover of IOracle not executed; host I64MIN/WAD fail-close leftover of uint256; recon and ih_gate hold",
+      "note": "golden=(1, 0, 0, 1, 1000, 7, 1000, 860, 6, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Morpho Blue _isHealthy leftover (not TVL): this is how Morpho Blue decides a position is solvent \u2014 zero borrow shares skip the oracle, otherwise ceil convert borrow shares without VIRTUAL then floor quote collateral at the oracle and haircut by LLTV. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of the 3-arg short-circuit, toAssetsUp ceil vs maxBorrow floor, and the exact-at-86% LLTV gate. Host keccak, mapping, uint256, Yul, IOracle and VIRTUAL_SHARES=1e6 are not executed. Distinct from liquidate leftover of LIF/seize invert and from withdrawCollateral leftover of remaining coll after sub without share conversion.",
+      "note": "unit=_isHealthy leftover 3-arg zero-borrow + 4-arg toAssetsUp/maxBorrow on uint64-scale; IOracle/VIRTUAL not executed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes coll, price, lltv, shares, tba and tbs as arguments (no host mapping/oracle/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 MarketParams.id is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover crypto is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-OWNER",
+      "status": "PASS",
+      "description": "onlyOwner / msg.sender is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed leftover of position as arguments",
+      "note": ""
+    },
+    {
+      "id": "NO-ORACLE",
+      "status": "PASS",
+      "description": "IOracle.price is not executed leftover of price as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-VIRTUAL",
+      "status": "PASS",
+      "description": "VIRTUAL_SHARES=1e6 is not executed leftover of toAssetsUp without VIRTUAL",
+      "note": ""
+    },
+    {
+      "id": "NO-SHARES",
+      "status": "PASS",
+      "description": "SharesMathLib VIRTUAL is not executed",
+      "note": ""
+    },
+    {
+      "id": "YES-ZERO",
+      "status": "PASS",
+      "description": "zero leftover of borrowShares==0 3-arg short-circuit",
+      "note": ""
+    },
+    {
+      "id": "YES-VIEW",
+      "status": "PASS",
+      "description": "view leftover of no write/seize",
+      "note": ""
+    },
+    {
+      "id": "YES-NO-SEIZE",
+      "status": "PASS",
+      "description": "seize leftover of no LIF unlike liquidate leftover",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / keccak / _isHealthy / IOracle / toAssetsUp / VIRTUAL / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-HEALTH",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host _isHealthy leftover of IOracle/toAssetsUp/ORACLE_PRICE_SCALE/VIRTUAL_SHARES",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of position[id][borrower]",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (morpho_healthy_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/oracle/virtual shares or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "a4e7e59d1260200a3e40ada6de1a4414d151ac25",
+    "path": "src/Morpho.sol",
+    "usage": "src/Morpho.sol _isHealthy leftover: 3-arg borrowShares==0 returns true WITHOUT IOracle then 4-arg toAssetsUp without VIRTUAL plus coll.mulDivDown(price,SCALE).wMulDown(lltv) VIEW (keccak/mapping/uint256/VIRTUAL not executed)",
+    "note": "_isHealthy leftover 3-arg zero-borrow short-circuit plus 4-arg ceil shares vs floor maxBorrow; host uint256/uint128/mapping/Yul/keccak/IOracle/VIRTUAL_SHARES not executed",
+    "git_blob_sha": "ab064b646bf161b1510e2575a99412cdc2a43ebb",
+    "file_sha256": "bc0f0e49d54ccc94557b20b1a1d962f6b64bb3cd7c57c1e74f76e51a47ffa0f6",
+    "license": "GPL-2.0-or-later (Morpho.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_morpho_healthy.lin",
+  "c11_oracle": "test/oracles/morpho_healthy_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/morpho_healthy_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "zero_ok": 1,
+    "zero_nonzero": 0,
+    "needs_oracle_skip": 0,
+    "needs_oracle_fetch": 1,
+    "assets_up_one_one": 1000,
+    "assets_up_ceil_dust": 7,
+    "quoted_one": 1000,
+    "maxb_86": 860,
+    "maxb_dust_floor": 6,
+    "healthy4_exact": 1,
+    "healthy4_over": 0,
+    "healthy4_one_one": 0,
+    "healthy4_ceil_vs_floor": 0,
+    "healthy4_ok_dust": 1,
+    "healthy3_zero": 1,
+    "healthy3_zero_i64min": 1,
+    "healthy3_exact": 1,
+    "healthy3_over": 0,
+    "healthy4_i64min": 0,
+    "healthy4_wad": 0,
+    "view": 1,
+    "seize": 0,
+    "invert": 0,
+    "anyone_ok": 1,
+    "owner_ok": 0,
+    "oracle": 0,
+    "recon": 1,
+    "ih_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-morpho-healthy",
+  "clone_lin_head": "4f2d8839ac18c9a85e6ff319442cfb73c23c5d3c",
+  "clone_lin_lin_commit": "4f2d8839ac18c9a85e6ff319442cfb73c23c5d3c",
+  "clone_lin_lin_blob": "35efe55c931ae25410cbc5b0bdf4b9b2d57afe2e",
+  "clone_lin_c_blob": "4e646eba7dd8d1e6aba9013c302fb49f04457503"
+}
