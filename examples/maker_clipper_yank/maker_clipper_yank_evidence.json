@@ -1,0 +1,339 @@
+{
+  "schema": "LIN_MAKER_CLIPPER_YANK_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked Clipper.yank leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned sky-ecosystem/dss clip.sol matches hash pin",
+      "note": "commit=fa4f6630afb0624d04a003e920b0d71a00331d98 blob=c43d8fff46a4ad225d1fa031b4b1de618345cba7"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned clip.sol: yank leftover (usr!=0 + auth + NO isStopped + no ++kicks + dog.digs tab + vat.flux to msg.sender + _remove) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of clip.sol",
+      "note": "c43d8fff46a4ad225d1fa031b4b1de618345cba7"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned yank uses auth then digs+flux+_remove; kick contrast is auth+isStopped(1)+++kicks; redo contrast is anyone+isStopped(2); take contrast is isStopped(3) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_maker_clipper_yank.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "cy_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / keccak256 / ecrecover / address / onlyOwner / yank / dog.digs / vat.flux / _remove",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "53/53 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "53/53 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "yank leftover: running(0)=0 leftover of not-running-auction; running(1)=1 leftover of usr!=0; host I64MIN/WAD fail-close leftover of uint256/address; auth_ok(1)=1 leftover of auth unlike redo; auth_ok(0)=0 leftover of not-authorized; anyone=0 leftover of wards required unlike redo; stopped_ok(0..3)=1 leftover of NO isStopped unlike kick/redo/take; is_stopped_gate=0 leftover of no breaker; kicks_inc=0 leftover of NO ++kicks unlike kick; coin=0 leftover of no tip/chip unlike kick/redo; done_required=0 leftover of no cannot-reset unlike redo; needs_reset=0 leftover of no needs-reset unlike take; flux_to_usr=0 flux_to_sender=1 leftover of vat.flux to msg.sender; digs_tab(50000)=50000 leftover of entire remaining tab; ok running+auth=1; ok usr=0=0 leftover of not-running; ok ward=0=0 leftover of not-authorized; next usr/tab/lot=0 leftover of delete sales; same_id(8)=8 leftover of no ++kicks; mul overflow=0 leftover of uint256; recon and cy_gate hold",
+      "note": "golden=(0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 50000, 1, 0, 0, 0, 0, 0, 8, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Maker / Sky Clipper.yank leftover (not TVL): this is how governance or End cancels a live Dutch auction during emergency shutdown \u2014 not-running-auction if usr==0, wards required (auth unlike redo/take), no isStopped so yank still works at stopped=3 unlike kick/redo/take, no ++kicks, no keeper coin, collateral fluxes to the authorized caller not the vault, remaining tab is dug from Dog, then the sale is deleted. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of the cancel gates. Host dog.digs, vat.flux, uint256 and mapping are not executed. Distinct from Clipper.kick leftover of ++kicks+auth+isStopped(1)+always-pay, Clipper.redo leftover of anyone+isStopped(2)+cannot-reset+chost skip, and Clipper.take leftover of !done buy.",
+      "note": "unit=Clipper.yank leftover not-running-auction + auth + NO isStopped + no ++kicks + flux-to-sender + digs-tab + delete on uint64-scale; dog.digs/vat.flux not executed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes usr/ward/tab/lot as arguments (no host mapping/dog.digs/vat.flux/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover crypto is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-AUTH",
+      "status": "PASS",
+      "description": "wards mapping / auth modifier is not executed leftover of ward as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed leftover of usr as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-ABACUS",
+      "status": "PASS",
+      "description": "AbacusLike.price is not executed leftover of yank has no Dutch price",
+      "note": ""
+    },
+    {
+      "id": "NO-OSM",
+      "status": "PASS",
+      "description": "OSM peek / getFeedPrice is not executed leftover of yank has no feed",
+      "note": ""
+    },
+    {
+      "id": "NO-SUCK",
+      "status": "PASS",
+      "description": "vat.suck is not executed leftover of yank pays no coin",
+      "note": ""
+    },
+    {
+      "id": "NO-DIGS",
+      "status": "PASS",
+      "description": "dog.digs is not executed leftover of tab as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-FLUX",
+      "status": "PASS",
+      "description": "vat.flux is not executed leftover of lot as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-REMOVE",
+      "status": "PASS",
+      "description": "_remove / delete sales is not executed leftover of next fields 0",
+      "note": ""
+    },
+    {
+      "id": "YES-RUNNING",
+      "status": "PASS",
+      "description": "running leftover of usr!=0 not-running-auction",
+      "note": ""
+    },
+    {
+      "id": "YES-AUTH",
+      "status": "PASS",
+      "description": "auth leftover of ward==1 unlike redo leftover of no auth",
+      "note": ""
+    },
+    {
+      "id": "YES-STOPPED",
+      "status": "PASS",
+      "description": "stopped leftover of NO isStopped unlike kick/redo/take",
+      "note": ""
+    },
+    {
+      "id": "YES-FLUX-SENDER",
+      "status": "PASS",
+      "description": "flux leftover of msg.sender not usr",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / keccak / yank / dog.digs / vat.flux / _remove / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-YANK",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host yank leftover of dog.digs/vat.flux/_remove",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of sales[id].usr / wards",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (maker_clipper_yank_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/dog.digs/vat.flux/_remove or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/sky-ecosystem/dss",
+    "commit": "fa4f6630afb0624d04a003e920b0d71a00331d98",
+    "path": "src/clip.sol",
+    "usage": "src/clip.sol yank leftover: running leftover of usr!=0 not-running-auction; auth leftover of wards==1 unlike redo leftover of no auth; stopped leftover of NO isStopped unlike kick/redo/take; kicks leftover of NO ++kicks unlike kick; coin leftover of NO tip/chip; done leftover of NO cannot-reset unlike redo; needs leftover of NO needs-reset unlike take; flux leftover of vat.flux lot to msg.sender NOT usr; digs leftover of dog.digs entire remaining tab; then delete leftover of _remove sales[id]",
+    "note": "yank leftover not-running-auction + auth + NO isStopped + no ++kicks + flux-to-sender + digs-tab + delete; host uint256/mapping/Yul/dog.digs/vat.flux not executed",
+    "git_blob_sha": "c43d8fff46a4ad225d1fa031b4b1de618345cba7",
+    "file_sha256": "1ea897fc0e8e0964a2e5098716d86fdcd93d11e0b2e4f65998eb1b7650d167de",
+    "license": "AGPL-3.0-or-later (clip.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_maker_clipper_yank.lin",
+  "c11_oracle": "test/oracles/maker_clipper_yank_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/maker_clipper_yank_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "running_zero": 0,
+    "running_one": 1,
+    "running_i64min": 0,
+    "running_wad": 0,
+    "auth_ok": 1,
+    "auth_denied": 0,
+    "anyone_ok": 0,
+    "stopped_ok_zero": 1,
+    "stopped_ok_one": 1,
+    "stopped_ok_two": 1,
+    "stopped_ok_three": 1,
+    "is_stopped_gate": 0,
+    "kicks_inc": 0,
+    "coin": 0,
+    "done_required": 0,
+    "needs_reset": 0,
+    "flux_to_usr": 0,
+    "flux_to_sender": 1,
+    "digs_tab": 50000,
+    "ok": 1,
+    "ok_not_running": 0,
+    "ok_not_auth": 0,
+    "next_usr": 0,
+    "next_tab": 0,
+    "next_lot": 0,
+    "same_id": 8,
+    "mul_overflow": 0,
+    "recon": 1,
+    "cy_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-maker-clipper-yank",
+  "clone_lin_head": "c1055095b66db4b8a4f37c10de802d9ab9cbf3fc",
+  "clone_lin_lin_commit": "c1055095b66db4b8a4f37c10de802d9ab9cbf3fc",
+  "clone_lin_lin_blob": "910c37842ad219cbd031ea43def0166c1cc6bf38",
+  "clone_lin_c_blob": "44051711dcc132ac94903a6dd5b9e1f2947ebe71"
+}

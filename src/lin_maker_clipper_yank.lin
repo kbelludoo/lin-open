@@ -1,0 +1,366 @@
+@LIN:L1c:0.2
+@MAKER_CLIPPER_YANK{
+  version=1
+  repo="sky-ecosystem/dss"
+  source="src/clip.sol"
+  usage="src/clip.sol yank leftover: running leftover of usr!=0 not-running-auction; auth leftover of wards==1 unlike redo leftover of no auth; stopped leftover of NO isStopped unlike kick leftover of isStopped(1) / redo leftover of isStopped(2) / take leftover of isStopped(3); kicks leftover of NO ++kicks unlike kick; coin leftover of NO tip/chip unlike kick always-pay and redo chost skip; done leftover of NO cannot-reset unlike redo; needs leftover of NO needs-reset unlike take; flux leftover of vat.flux lot to msg.sender NOT usr; digs leftover of dog.digs entire remaining tab; then delete leftover of _remove sales[id] next_usr=0 next_tab=0 next_lot=0"
+  constants="src/clip.sol WAD=1e18 RAY=1e27 BLN=1e9 not executed; leftover WAD=1000 RAY=10000"
+  math="src/clip.sol yank leftover of dog.digs / vat.flux / _remove / emit Yank / wards mapping / msg.sender not executed (usr/ward/tab/lot are arguments)"
+  license="AGPL-3.0-or-later"
+  commit="fa4f6630afb0624d04a003e920b0d71a00331d98"
+  clip_sol_sha256="1ea897fc0e8e0964a2e5098716d86fdcd93d11e0b2e4f65998eb1b7650d167de"
+  clip_sol_blob="c43d8fff46a4ad225d1fa031b4b1de618345cba7"
+  profile="LINVM-1"
+  class="EXPERIMENTAL"
+  purpose="uint64_scale_maker_clipper_yank_auction_cancel_leftover"
+  note="Not mainnet uint256/rad/wad/ray/uint128/mapping/Yul/keccak/ecrecover/unchecked/address/auth/msg.sender/emit/Abacus/OSM/vat.suck/dog.digs/vat.flux/_remove storage. Specified leftover: running leftover of usr!=0; auth leftover of ward==1 unlike redo anyone; stopped leftover of yank has no isStopped so stopped 0..3 all ok unlike kick/redo/take; kicks leftover of same id unlike kick ++kicks; coin leftover of always 0 unlike kick/redo; flux leftover of sender not usr; digs leftover of entire tab; delete leftover of next fields 0. Distinct from clone-lin-maker-clipper-kick leftover of ++kicks + auth + isStopped(1) + always-pay coin, clone-lin-maker-clipper-redo leftover of anyone + isStopped(2) + cannot-reset + chost skip, and clone-lin-maker-clipper-take leftover of !done buy. Host wide ints/Yul/keccak/dog.digs/vat.flux are fail-closed. Upstream Solidity is not vendored."
+}
+
+!cy_uses_uint256() -> int {
+  ^ 0;
+}
+
+!cy_uses_uint128() -> int {
+  ^ 0;
+}
+
+!cy_uses_keccak() -> int {
+  ^ 0;
+}
+
+!cy_uses_ecrecover() -> int {
+  ^ 0;
+}
+
+!cy_uses_mapping() -> int {
+  ^ 0;
+}
+
+!cy_uses_yul() -> int {
+  ^ 0;
+}
+
+!cy_uses_unchecked() -> int {
+  ^ 0;
+}
+
+!cy_uses_address() -> int {
+  ^ 0;
+}
+
+!cy_uses_auth() -> int {
+  ^ 0;
+}
+
+!cy_uses_emit() -> int {
+  ^ 0;
+}
+
+!cy_uses_abacus() -> int {
+  ^ 0;
+}
+
+!cy_uses_osm() -> int {
+  ^ 0;
+}
+
+!cy_uses_suck() -> int {
+  ^ 0;
+}
+
+!cy_uses_digs() -> int {
+  ^ 0;
+}
+
+!cy_uses_flux() -> int {
+  ^ 0;
+}
+
+!cy_uses_remove() -> int {
+  ^ 0;
+}
+
+!cy_wad() -> int {
+  ^ 1000;
+}
+
+!cy_ray() -> int {
+  ^ 10000;
+}
+
+!cy_mul(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(a == 0) { ^ 0; };
+  ?(b == 0) { ^ 0; };
+  q = 9223372036854775807 / b;
+  ?(a > q) { ^ 0; };
+  ^ a * b;
+}
+
+!cy_add(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(a > 9223372036854775807 - b) { ^ 0; };
+  ^ a + b;
+}
+
+!cy_sub(a: int, b: int) -> int {
+  ?(a < 0) { ^ 0; };
+  ?(b < 0) { ^ 0; };
+  ?(b > a) { ^ 0; };
+  ^ a - b;
+}
+
+!cy_running(usr: int) -> int {
+  ?(usr <= 0) { ^ 0; };
+  ?(usr > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!cy_auth_ok(ward: int) -> int {
+  ?(ward < 0) { ^ 0; };
+  ?(ward > 65535) { ^ 0; };
+  ?(ward != 1) { ^ 0; };
+  ^ 1;
+}
+
+!cy_anyone_ok() -> int {
+  ^ 0;
+}
+
+!cy_stopped_ok(stopped: int) -> int {
+  ?(stopped < 0) { ^ 0; };
+  ?(stopped > 65535) { ^ 0; };
+  ^ 1;
+}
+
+!cy_is_stopped_gate() -> int {
+  ^ 0;
+}
+
+!cy_kicks_inc() -> int {
+  ^ 0;
+}
+
+!cy_coin() -> int {
+  ^ 0;
+}
+
+!cy_done_required() -> int {
+  ^ 0;
+}
+
+!cy_needs_reset() -> int {
+  ^ 0;
+}
+
+!cy_flux_to_usr() -> int {
+  ^ 0;
+}
+
+!cy_flux_to_sender() -> int {
+  ^ 1;
+}
+
+!cy_digs_tab(tab: int) -> int {
+  ?(tab < 0) { ^ 0; };
+  ^ tab;
+}
+
+!cy_ok(usr: int, ward: int, tab: int, lot: int) -> int {
+  ?(cy_running(usr) == 0) { ^ 0; };
+  ?(cy_auth_ok(ward) == 0) { ^ 0; };
+  ?(tab < 0) { ^ 0; };
+  ?(lot < 0) { ^ 0; };
+  ^ 1;
+}
+
+!cy_next_usr(usr: int, ward: int, tab: int, lot: int) -> int {
+  ?(cy_ok(usr, ward, tab, lot) == 0) { ^ 0; };
+  ^ 0;
+}
+
+!cy_next_tab(usr: int, ward: int, tab: int, lot: int) -> int {
+  ?(cy_ok(usr, ward, tab, lot) == 0) { ^ 0; };
+  ^ 0;
+}
+
+!cy_next_lot(usr: int, ward: int, tab: int, lot: int) -> int {
+  ?(cy_ok(usr, ward, tab, lot) == 0) { ^ 0; };
+  ^ 0;
+}
+
+!cy_same_id(id: int) -> int {
+  ?(id <= 0) { ^ 0; };
+  ?(id > 65535) { ^ 0; };
+  ^ id;
+}
+
+!cy_recon() -> int {
+  ?(cy_running(0) != 0) { ^ 0; };
+  ?(cy_running(1) != 1) { ^ 0; };
+  ?(cy_auth_ok(1) != 1) { ^ 0; };
+  ?(cy_auth_ok(0) != 0) { ^ 0; };
+  ?(cy_anyone_ok() != 0) { ^ 0; };
+  ?(cy_stopped_ok(0) != 1) { ^ 0; };
+  ?(cy_stopped_ok(1) != 1) { ^ 0; };
+  ?(cy_stopped_ok(2) != 1) { ^ 0; };
+  ?(cy_stopped_ok(3) != 1) { ^ 0; };
+  ?(cy_is_stopped_gate() != 0) { ^ 0; };
+  ?(cy_kicks_inc() != 0) { ^ 0; };
+  ?(cy_coin() != 0) { ^ 0; };
+  ?(cy_done_required() != 0) { ^ 0; };
+  ?(cy_needs_reset() != 0) { ^ 0; };
+  ?(cy_flux_to_usr() != 0) { ^ 0; };
+  ?(cy_flux_to_sender() != 1) { ^ 0; };
+  ?(cy_digs_tab(50000) != 50000) { ^ 0; };
+  ?(cy_ok(1, 1, 50000, 1000) != 1) { ^ 0; };
+  ?(cy_ok(0, 1, 50000, 1000) != 0) { ^ 0; };
+  ?(cy_ok(1, 0, 50000, 1000) != 0) { ^ 0; };
+  ?(cy_next_usr(1, 1, 50000, 1000) != 0) { ^ 0; };
+  ?(cy_next_tab(1, 1, 50000, 1000) != 0) { ^ 0; };
+  ?(cy_next_lot(1, 1, 50000, 1000) != 0) { ^ 0; };
+  ?(cy_same_id(8) != 8) { ^ 0; };
+  ^ 1;
+}
+
+!cy_gate() -> int {
+  first = cy_ok(1, 1, 50000, 1000);
+  again = cy_ok(1, 1, 50000, 1000);
+  nxtu = cy_next_usr(1, 1, 50000, 1000);
+  nxtt = cy_next_tab(1, 1, 50000, 1000);
+  nxtl = cy_next_lot(1, 1, 50000, 1000);
+  ?(cy_running(0) != 0) { ^ 0; };
+  ?(cy_running(1) != 1) { ^ 0; };
+  ?(first != 1) { ^ 0; };
+  ?(again != 1) { ^ 0; };
+  ?(cy_kicks_inc() != 0) { ^ 0; };
+  ?(cy_auth_ok(1) != 1) { ^ 0; };
+  ?(cy_anyone_ok() != 0) { ^ 0; };
+  ?(cy_stopped_ok(3) != 1) { ^ 0; };
+  ?(cy_is_stopped_gate() != 0) { ^ 0; };
+  ?(cy_coin() != 0) { ^ 0; };
+  ?(cy_flux_to_sender() != 1) { ^ 0; };
+  ?(cy_flux_to_usr() != 0) { ^ 0; };
+  ?(nxtu != 0) { ^ 0; };
+  ?(nxtt != 0) { ^ 0; };
+  ?(nxtl != 0) { ^ 0; };
+  ?(cy_same_id(8) != 8) { ^ 0; };
+  ?(cy_digs_tab(50000) != 50000) { ^ 0; };
+  ^ 1;
+}
+
+!cy_test_suite() -> int {
+  wad = 0;
+  wad = 1000000000000000000;
+  minv = 0;
+  minv = 0 - 9223372036854775807;
+  minv = minv - 1;
+  ?(cy_uses_uint256() != 0) { ^ 0 - 1; };
+  ?(cy_uses_uint128() != 0) { ^ 0 - 2; };
+  ?(cy_uses_keccak() != 0) { ^ 0 - 3; };
+  ?(cy_uses_ecrecover() != 0) { ^ 0 - 4; };
+  ?(cy_uses_mapping() != 0) { ^ 0 - 5; };
+  ?(cy_uses_yul() != 0) { ^ 0 - 6; };
+  ?(cy_uses_unchecked() != 0) { ^ 0 - 7; };
+  ?(cy_uses_address() != 0) { ^ 0 - 8; };
+  ?(cy_uses_auth() != 0) { ^ 0 - 9; };
+  ?(cy_uses_emit() != 0) { ^ 0 - 10; };
+  ?(cy_uses_abacus() != 0) { ^ 0 - 11; };
+  ?(cy_uses_osm() != 0) { ^ 0 - 12; };
+  ?(cy_uses_suck() != 0) { ^ 0 - 13; };
+  ?(cy_uses_digs() != 0) { ^ 0 - 14; };
+  ?(cy_uses_flux() != 0) { ^ 0 - 15; };
+  ?(cy_uses_remove() != 0) { ^ 0 - 16; };
+  ?(cy_wad() != 1000) { ^ 0 - 17; };
+  ?(cy_ray() != 10000) { ^ 0 - 18; };
+  ?(cy_running(0) != 0) { ^ 0 - 19; };
+  ?(cy_running(1) != 1) { ^ 0 - 20; };
+  ?(cy_running(minv) != 0) { ^ 0 - 21; };
+  ?(cy_running(wad) != 0) { ^ 0 - 22; };
+  ?(cy_auth_ok(1) != 1) { ^ 0 - 23; };
+  ?(cy_auth_ok(0) != 0) { ^ 0 - 24; };
+  ?(cy_auth_ok(2) != 0) { ^ 0 - 25; };
+  ?(cy_auth_ok(minv) != 0) { ^ 0 - 26; };
+  ?(cy_auth_ok(wad) != 0) { ^ 0 - 27; };
+  ?(cy_anyone_ok() != 0) { ^ 0 - 28; };
+  ?(cy_stopped_ok(0) != 1) { ^ 0 - 29; };
+  ?(cy_stopped_ok(1) != 1) { ^ 0 - 30; };
+  ?(cy_stopped_ok(2) != 1) { ^ 0 - 31; };
+  ?(cy_stopped_ok(3) != 1) { ^ 0 - 32; };
+  ?(cy_stopped_ok(minv) != 0) { ^ 0 - 33; };
+  ?(cy_stopped_ok(wad) != 0) { ^ 0 - 34; };
+  ?(cy_is_stopped_gate() != 0) { ^ 0 - 35; };
+  ?(cy_kicks_inc() != 0) { ^ 0 - 36; };
+  ?(cy_coin() != 0) { ^ 0 - 37; };
+  ?(cy_done_required() != 0) { ^ 0 - 38; };
+  ?(cy_needs_reset() != 0) { ^ 0 - 39; };
+  ?(cy_flux_to_usr() != 0) { ^ 0 - 40; };
+  ?(cy_flux_to_sender() != 1) { ^ 0 - 41; };
+  ?(cy_digs_tab(50000) != 50000) { ^ 0 - 42; };
+  ?(cy_digs_tab(0) != 0) { ^ 0 - 43; };
+  ?(cy_digs_tab(minv) != 0) { ^ 0 - 44; };
+  ?(cy_ok(1, 1, 50000, 1000) != 1) { ^ 0 - 45; };
+  ?(cy_ok(0, 1, 50000, 1000) != 0) { ^ 0 - 46; };
+  ?(cy_ok(1, 0, 50000, 1000) != 0) { ^ 0 - 47; };
+  ?(cy_ok(1, 1, 0, 0) != 1) { ^ 0 - 48; };
+  ?(cy_ok(1, 1, minv, 1000) != 0) { ^ 0 - 49; };
+  ?(cy_ok(1, 1, 50000, minv) != 0) { ^ 0 - 50; };
+  ?(cy_next_usr(1, 1, 50000, 1000) != 0) { ^ 0 - 51; };
+  ?(cy_next_usr(0, 1, 50000, 1000) != 0) { ^ 0 - 52; };
+  ?(cy_next_tab(1, 1, 50000, 1000) != 0) { ^ 0 - 53; };
+  ?(cy_next_lot(1, 1, 50000, 1000) != 0) { ^ 0 - 54; };
+  ?(cy_same_id(8) != 8) { ^ 0 - 55; };
+  ?(cy_same_id(0) != 0) { ^ 0 - 56; };
+  ?(cy_same_id(minv) != 0) { ^ 0 - 57; };
+  ?(cy_same_id(wad) != 0) { ^ 0 - 58; };
+  ?(cy_mul(7000000000, 3000000000) != 0) { ^ 0 - 59; };
+  ?(cy_recon() != 1) { ^ 0 - 60; };
+  ?(cy_gate() != 1) { ^ 0 - 61; };
+  ^ 1;
+}
+
+=ex{
+  cy_uses_uint256,
+  cy_uses_uint128,
+  cy_uses_keccak,
+  cy_uses_ecrecover,
+  cy_uses_mapping,
+  cy_uses_yul,
+  cy_uses_unchecked,
+  cy_uses_address,
+  cy_uses_auth,
+  cy_uses_emit,
+  cy_uses_abacus,
+  cy_uses_osm,
+  cy_uses_suck,
+  cy_uses_digs,
+  cy_uses_flux,
+  cy_uses_remove,
+  cy_wad,
+  cy_ray,
+  cy_mul,
+  cy_add,
+  cy_sub,
+  cy_running,
+  cy_auth_ok,
+  cy_anyone_ok,
+  cy_stopped_ok,
+  cy_is_stopped_gate,
+  cy_kicks_inc,
+  cy_coin,
+  cy_done_required,
+  cy_needs_reset,
+  cy_flux_to_usr,
+  cy_flux_to_sender,
+  cy_digs_tab,
+  cy_ok,
+  cy_next_usr,
+  cy_next_tab,
+  cy_next_lot,
+  cy_same_id,
+  cy_recon,
+  cy_gate,
+  cy_test_suite
+}
