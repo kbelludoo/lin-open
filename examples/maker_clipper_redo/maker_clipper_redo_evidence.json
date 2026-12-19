@@ -1,0 +1,311 @@
+{
+  "schema": "LIN_MAKER_CLIPPER_REDO_EVIDENCE_1.0",
+  "claims": [
+    {
+      "id": "C11-SELFTEST",
+      "status": "PASS",
+      "description": "C11 checked Clipper.redo leftover agrees with __int128 range fence",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-SHA",
+      "status": "PASS",
+      "description": "git fetch of pinned sky-ecosystem/dss clip.sol matches hash pin",
+      "note": "commit=fa4f6630afb0624d04a003e920b0d71a00331d98 blob=c43d8fff46a4ad225d1fa031b4b1de618345cba7"
+    },
+    {
+      "id": "UPSTREAM-BOOK",
+      "status": "PASS",
+      "description": "pinned clip.sol: redo leftover (usr!=0 + cannot-reset + isStopped(2) + no auth + no ++kicks + chost skip) (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "UPSTREAM-BLOB",
+      "status": "PASS",
+      "description": "git blob sha of clip.sol",
+      "note": "c43d8fff46a4ad225d1fa031b4b1de618345cba7"
+    },
+    {
+      "id": "UPSTREAM-CALLER",
+      "status": "PASS",
+      "description": "pinned redo uses status done then rmul(feed,buf); kick contrast is auth+isStopped(1)+++kicks+always-pay (not vendored)",
+      "note": ""
+    },
+    {
+      "id": "LIN-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 typecheck of src/lin_maker_clipper_redo.lin",
+      "note": ""
+    },
+    {
+      "id": "SOL-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_solidity.lin",
+      "note": ""
+    },
+    {
+      "id": "C-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_c.lin",
+      "note": ""
+    },
+    {
+      "id": "RS-TR-CHECK",
+      "status": "PASS",
+      "description": "Compiler 0 check of lin_from_rust.lin",
+      "note": ""
+    },
+    {
+      "id": "LIN-SUITE",
+      "status": "PASS",
+      "description": "cr_test_suite == 1 on Compiler 0 interpreter",
+      "note": ""
+    },
+    {
+      "id": "SOL-GATE",
+      "status": "PASS",
+      "description": "sol_parse_test_gate source rejects uint256 / keccak256 / ecrecover / address / onlyOwner / redo / getFeedPrice / AbacusLike / vat.suck / chost / isStopped",
+      "note": ""
+    },
+    {
+      "id": "RS-GATE",
+      "status": "PASS",
+      "description": "rs_parse_test_gate source rejects i128 / asm! / wrapping_mul",
+      "note": ""
+    },
+    {
+      "id": "C-GATE",
+      "status": "PASS",
+      "description": "cfs_parse_test_gate source rejects __int128 / asm / overflow builtin",
+      "note": ""
+    },
+    {
+      "id": "VEC-CONSENSUS",
+      "status": "PASS",
+      "description": "49/49 vectors: C11 school == __int128 == LIN vm",
+      "note": ""
+    },
+    {
+      "id": "PY-BIGINT",
+      "status": "PASS",
+      "description": "49/49 vectors: Python bigint matches C11 and LIN",
+      "note": ""
+    },
+    {
+      "id": "NAMED-GOLDEN",
+      "status": "PASS",
+      "description": "redo leftover: running(0)=0 leftover of not-running-auction; running(1)=1 leftover of usr!=0; host I64MIN/WAD fail-close leftover of uint256; stale(101,0,100)=1 leftover of age>tail exclusive; cheap(3999)=1 leftover of rdiv<cusp exclusive; stopped_ok(1)=1 leftover of isStopped(2) unlike kick leftover of isStopped(1); stopped_ok(2)=0 leftover of breaker; anyone=1 auth=0 leftover of no auth unlike kick; kicks_inc=0 leftover of NO ++kicks unlike kick; reset_top(20000,11000)=22000 leftover of rmul(feed,buf); coin tab>=chost=600 leftover of tip+wmul; coin tab=9999=0 leftover of chost skip unlike kick always-pay; ok stopped=1 leftover of redo allowed; ok stopped=2 leftover of fail-close; next_tic=101 leftover of tic=now; next_top=22000 leftover of rmul; same_id(8)=8 leftover of no ++kicks; mul overflow=0 leftover of uint256; recon and cr_gate hold",
+      "note": "golden=(0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 22000, 600, 0, 1, 1, 0, 101, 22000, 8, 0, 1, 1)"
+    },
+    {
+      "id": "COMMERCIAL",
+      "status": "PASS",
+      "description": "measured Maker / Sky Clipper.redo leftover (not TVL): this is how a keeper resets a stalled Dutch auction without starting a new id \u2014 not-running-auction if usr==0, cannot-reset unless stale or cheap, anyone may call (no auth unlike kick), isStopped(2) unlike kick leftover of isStopped(1), no ++kicks, then tic=now and top=rmul(feed,buf); coin is skipped when tab or lot*feed is below chost unlike kick which always pays. Independent C11, __int128, Python bigint and lin_c0 recompute leftover of the reset gates and chost skip. Host Abacus, OSM, vat.suck, uint256 and mapping are not executed. Distinct from Clipper.kick leftover of ++kicks+auth+isStopped(1)+always-pay and Clipper.take leftover of !done buy.",
+      "note": "unit=Clipper.redo leftover not-running-auction + cannot-reset + isStopped(2) + no auth + no ++kicks + chost skip on uint64-scale; Abacus/OSM/vat.suck not executed"
+    },
+    {
+      "id": "EXPLICIT-ARGS",
+      "status": "PASS",
+      "description": "LIN clone takes usr/now/price/feed as arguments (no host mapping/OSM/Abacus/storage)",
+      "note": ""
+    },
+    {
+      "id": "NO-YUL",
+      "status": "PASS",
+      "description": "Yul host assembly is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT256",
+      "status": "PASS",
+      "description": "uint256 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UINT128",
+      "status": "PASS",
+      "description": "uint128 host width is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-KECCAK",
+      "status": "PASS",
+      "description": "keccak256 is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ECRECOVER",
+      "status": "PASS",
+      "description": "ecrecover crypto is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-UNCHECKED",
+      "status": "PASS",
+      "description": "unchecked wrapping is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-ADDRESS",
+      "status": "PASS",
+      "description": "host address type is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-AUTH",
+      "status": "PASS",
+      "description": "wards / auth modifier is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-EMIT",
+      "status": "PASS",
+      "description": "emit is not executed",
+      "note": ""
+    },
+    {
+      "id": "NO-MAPPING",
+      "status": "PASS",
+      "description": "host mapping is not executed leftover of usr as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-ABACUS",
+      "status": "PASS",
+      "description": "AbacusLike.price is not executed leftover of price as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-OSM",
+      "status": "PASS",
+      "description": "OSM peek / getFeedPrice is not executed leftover of feed as argument",
+      "note": ""
+    },
+    {
+      "id": "NO-SUCK",
+      "status": "PASS",
+      "description": "vat.suck is not executed leftover of coin as a value",
+      "note": ""
+    },
+    {
+      "id": "YES-RUNNING",
+      "status": "PASS",
+      "description": "running leftover of usr!=0 not-running-auction",
+      "note": ""
+    },
+    {
+      "id": "YES-STOPPED",
+      "status": "PASS",
+      "description": "stopped leftover of isStopped(2) unlike kick leftover of isStopped(1)",
+      "note": ""
+    },
+    {
+      "id": "YES-CHOST",
+      "status": "PASS",
+      "description": "coin leftover of chost skip unlike kick always-pay",
+      "note": ""
+    },
+    {
+      "id": "TR-FAILCLOSE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / keccak / redo / getFeedPrice / AbacusLike / vat.suck / chost / isStopped / __int128 / overflow builtin / wrapping_mul (host, not LIN emit)",
+      "note": ""
+    },
+    {
+      "id": "TR-ASM",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close host assembly",
+      "note": ""
+    },
+    {
+      "id": "TR-WIDE",
+      "status": "PASS",
+      "description": "Solidity/C/Rust transpilers fail-close uint256 / __int128 / i128",
+      "note": ""
+    },
+    {
+      "id": "TR-REDO",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host redo leftover of getFeedPrice/AbacusLike/vat.suck/chost/isStopped",
+      "note": ""
+    },
+    {
+      "id": "TR-MAP",
+      "status": "PASS",
+      "description": "Solidity transpiler fail-closes host mapping leftover of sales[id].usr",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL",
+      "status": "PASS",
+      "description": "pointer-free C kernel (maker_clipper_redo_kernel.c) is eligible for lin_from_c; oracle __int128 is not in the kernel",
+      "note": ""
+    },
+    {
+      "id": "C-KERNEL-CLEAN",
+      "status": "PASS",
+      "description": "pointer-free kernel has no host uint256/uint128/Yul/keccak/Abacus/OSM/vat.suck/chost or pointers",
+      "note": ""
+    },
+    {
+      "id": "JUMPRATE-REG",
+      "status": "PASS",
+      "description": "Compound JumpRate still PASS after the transpiler delta",
+      "note": ""
+    },
+    {
+      "id": "C0-JIT",
+      "status": "SKIP",
+      "description": "in-memory JIT not exercised",
+      "note": "libtcc missing or JIT rejected the module"
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/sky-ecosystem/dss",
+    "commit": "fa4f6630afb0624d04a003e920b0d71a00331d98",
+    "path": "src/clip.sol",
+    "usage": "src/clip.sol redo leftover: running leftover of usr!=0 not-running-auction; done leftover of (now-tic>tail) OR (rdiv(price,top)<cusp) cannot-reset; stopped leftover of isStopped(2) unlike kick leftover of isStopped(1); anyone leftover of no auth unlike kick; kicks leftover of NO ++kicks unlike kick; then tic=now and top=rmul(feed,buf); coin leftover of tip+wmul(tab,chip) ONLY if tab>=chost AND mul(lot,feed)>=chost unlike kick which always pays when tip||chip",
+    "note": "redo leftover not-running-auction + cannot-reset + isStopped(2) + no auth + no ++kicks + chost skip; host uint256/mapping/Yul/Abacus/OSM/vat.suck not executed",
+    "git_blob_sha": "c43d8fff46a4ad225d1fa031b4b1de618345cba7",
+    "file_sha256": "1ea897fc0e8e0964a2e5098716d86fdcd93d11e0b2e4f65998eb1b7650d167de",
+    "license": "AGPL-3.0-or-later (clip.sol)",
+    "vendored": false
+  },
+  "lin_clone": "src/lin_maker_clipper_redo.lin",
+  "c11_oracle": "test/oracles/maker_clipper_redo_c11.c",
+  "c_kernel_for_transpiler": "test/oracles/maker_clipper_redo_kernel.c",
+  "compiler0": "transpile/c/bin/lin_c0",
+  "class": "EXPERIMENTAL",
+  "named_goldens": {
+    "running_zero": 0,
+    "running_one": 1,
+    "running_i64min": 0,
+    "running_wad": 0,
+    "stale_exclusive": 1,
+    "not_stale_equal_tail": 0,
+    "cheap_exclusive": 1,
+    "not_cheap_equal_cusp": 0,
+    "stopped_ok_one": 1,
+    "stopped_ok_two": 0,
+    "anyone_ok": 1,
+    "auth_ok": 0,
+    "kicks_inc": 0,
+    "reset_top": 22000,
+    "coin_pay": 600,
+    "coin_chost_skip": 0,
+    "ok": 1,
+    "ok_stopped_one": 1,
+    "ok_stopped_two": 0,
+    "next_tic": 101,
+    "next_top": 22000,
+    "same_id": 8,
+    "mul_overflow": 0,
+    "recon": 1,
+    "cr_gate": 1
+  },
+  "clone_lin_repo": "https://github.com/kbelludoo/clone-lin-maker-clipper-redo",
+  "clone_lin_head": "b0bf0c2a515094a7ef234fc0e8d4c585a2757eaa",
+  "clone_lin_lin_commit": "b0bf0c2a515094a7ef234fc0e8d4c585a2757eaa",
+  "clone_lin_lin_blob": "5584fd802c41ffa701a743cfd66e0b4b9bd9530f",
+  "clone_lin_c_blob": "d0d949606cd5b09df560db6b8d7e85bb017dd987"
+}
